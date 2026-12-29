@@ -29,5 +29,10 @@ npm run dev
 | `npm run typecheck` | Revisión de tipos                               |
 | `npm test`          | Pruebas unitarias                               |
 | `npm run test:e2e`  | Pruebas en navegador, en escritorio y móvil     |
+| `npm run test:db`   | Pruebas de las reglas de acceso (se revierten)  |
+| `npm run db:types`  | Genera los tipos a partir de la base de datos   |
 
 La primera vez, las pruebas en navegador necesitan `npx playwright install chromium`.
+
+Los comandos de base de datos usan la CLI de Supabase con la sesión iniciada
+(`supabase login`). Las migraciones están en `supabase/migrations`.
