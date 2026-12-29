@@ -61,6 +61,19 @@ export async function listCategories(): Promise<Category[]> {
   return data;
 }
 
+/** Todas, porque lo publicado conserva las que se desactivaron después. */
+export async function listCategoriesToFilter(): Promise<Category[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, name")
+    .order("is_active", { ascending: false })
+    .order("position")
+    .order("name");
+  if (error) throw new Error("No se pudieron leer las categorías", { cause: error });
+  return data;
+}
+
 export type PostPage = { posts: PostSummary[]; nextCursor: string | null };
 
 type ListOptions = Partial<PostFilters> & {

@@ -9,7 +9,7 @@ import { PostSearch } from "@/features/posts/components/post-search";
 import { parseCursor } from "@/features/posts/cursor";
 import { filterParams, parseFilters } from "@/features/posts/filters";
 import { feedPath, NEW_POST_PATH } from "@/features/posts/paths";
-import { listCategories, listPosts } from "@/features/posts/queries";
+import { listCategoriesToFilter, listPosts } from "@/features/posts/queries";
 import { cn } from "@/lib/utils";
 
 type Props = PageProps<"/">;
@@ -46,7 +46,7 @@ async function Feed({ searchParams }: Pick<Props, "searchParams">) {
   const isFiltered = Object.values(query).some((value) => value !== null);
   const [page, categories, members] = await Promise.all([
     listPosts({ cursor, ...filters }),
-    listCategories(),
+    listCategoriesToFilter(),
     listMembers(),
   ]);
 
