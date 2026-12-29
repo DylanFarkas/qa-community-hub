@@ -14,7 +14,8 @@ export const test = base.extend<{ accounts: TestAccounts }>({
     try {
       await provide(accounts);
     } finally {
-      await accounts.deleteAll();
+      // Un corte de red no debe dejar datos de prueba: se puede repetir.
+      await accounts.deleteAll().catch(() => accounts.deleteAll());
     }
   },
 });
