@@ -80,8 +80,11 @@ export type Database = {
           category_id: number
           created_at: string
           edited_at: string | null
+          first_answered_at: string | null
           id: number
           kind: Database["public"]["Enums"]["post_kind"]
+          solution_id: number | null
+          status: Database["public"]["Enums"]["post_status"] | null
           title: string
           updated_at: string
         }
@@ -92,8 +95,11 @@ export type Database = {
           category_id: number
           created_at?: string
           edited_at?: string | null
+          first_answered_at?: string | null
           id?: never
           kind: Database["public"]["Enums"]["post_kind"]
+          solution_id?: number | null
+          status?: never
           title: string
           updated_at?: string
         }
@@ -103,8 +109,11 @@ export type Database = {
           category_id?: number
           created_at?: string
           edited_at?: string | null
+          first_answered_at?: string | null
           id?: never
           kind?: Database["public"]["Enums"]["post_kind"]
+          solution_id?: number | null
+          status?: never
           title?: string
           updated_at?: string
         }
@@ -122,6 +131,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_solution_fkey"
+            columns: ["solution_id", "id"]
+            isOneToOne: false
+            referencedRelation: "replies"
+            referencedColumns: ["id", "post_id"]
           },
         ]
       }
@@ -299,6 +315,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_solution: {
+        Args: { post_id: number; reply_id?: number }
+        Returns: undefined
+      }
       update_post: {
         Args: {
           body: string
@@ -316,6 +336,7 @@ export type Database = {
     }
     Enums: {
       post_kind: "question" | "contribution"
+      post_status: "pending" | "in_conversation" | "solved"
       user_role: "member" | "admin"
       user_status: "pending" | "active" | "inactive"
     }
@@ -446,6 +467,7 @@ export const Constants = {
   public: {
     Enums: {
       post_kind: ["question", "contribution"],
+      post_status: ["pending", "in_conversation", "solved"],
       user_role: ["member", "admin"],
       user_status: ["pending", "active", "inactive"],
     },
