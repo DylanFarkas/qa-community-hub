@@ -104,6 +104,8 @@ test("los resultados también se paginan y una dirección rara no falla", async 
   page,
   accounts,
 }) => {
+  // Crea 22 publicaciones: con la red lenta no caben en el tiempo normal.
+  test.slow();
   const word = uniqueWord();
   const ana = await accounts.create("Prueba Páginas", { status: "active" });
   await accounts.publish(
