@@ -256,7 +256,9 @@ test("para un integrante, la administración no existe", async ({
   await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
   await expect(sessionMenu(page)).toBeVisible();
-  await expect(page.getByRole("link", { name: /Cuentas/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Administración/ })).toHaveCount(
+    0,
+  );
 
   await page.goto("/admin/accounts");
   await expect(
@@ -265,4 +267,12 @@ test("para un integrante, la administración no existe", async ({
   await expectAccessible(page);
   const response = await page.request.get("/admin/accounts");
   expect(await response.text()).not.toContain(other);
+
+  await page.goto("/admin/categories");
+  await expect(
+    page.getByRole("heading", { name: "No encontramos esta página" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Administración" }),
+  ).toHaveCount(0);
 });

@@ -40,6 +40,7 @@ export class TestAccounts {
   readonly password = `Prueba#${randomUUID().slice(0, 8)}`;
   private readonly emails = new Set<string>();
   private readonly tags = new Set<string>();
+  private readonly categories = new Set<string>();
   private readonly sessions = new Map<string, ReturnType<typeof startSession>>();
   private readonly admin = createClient<Database>(
     requiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
@@ -59,6 +60,13 @@ export class TestAccounts {
     const tag = `e2e-${randomUUID().slice(0, 13)}`;
     this.tags.add(tag);
     return tag;
+  }
+
+  /** Nombre de categoría que nadie más usa, para borrarla al terminar. */
+  newCategory(): string {
+    const name = `Prueba ${randomUUID().slice(0, 13)}`;
+    this.categories.add(name);
+    return name;
   }
 
   async create(
@@ -220,6 +228,12 @@ export class TestAccounts {
       .delete()
       .in("slug", [...this.tags]);
     if (tags.error) throw tags.error;
+
+    const categories = await this.admin
+      .from("categories")
+      .delete()
+      .in("name", [...this.categories]);
+    if (categories.error) throw categories.error;
   }
 
   private async updateProfile(
