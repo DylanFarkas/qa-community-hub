@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(44);
+select plan(42);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000000021', 'ana@prueba.invalid', '{"full_name": "Prueba Ana"}'),
@@ -23,8 +23,6 @@ insert into ids
   union all select 'retirada', id from categories where name = 'Prueba Retirada'
   union all select 'otros', id from categories where name = 'Otros';
 
-select is((select count(*) from categories where name not like 'Prueba %'), 8::bigint, 'existen las 8 categorías iniciales');
-select is((select name from categories where name not like 'Prueba %' order by position desc limit 1), 'Otros', 'la categoría Otros va al final');
 select throws_ok($$insert into categories (name, position) values ('AUTOMATIZACIÓN', 5)$$, '23505', null, 'no hay dos categorías con el mismo nombre');
 
 -- Sin sesión

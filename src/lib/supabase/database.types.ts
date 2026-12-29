@@ -419,6 +419,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      category_usage: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category_id: number
+          posts: number
+        }[]
+      }
+      create_category: { Args: { name: string }; Returns: number }
       create_post: {
         Args: {
           body: string
@@ -499,6 +507,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      rename_category: {
+        Args: { category_id: number; name: string }
+        Returns: undefined
+      }
       require_password_change: {
         Args: { account_id: string }
         Returns: undefined
@@ -535,6 +547,10 @@ export type Database = {
         Returns: undefined
       }
       set_avatar: { Args: { path?: string }; Returns: undefined }
+      set_category_active: {
+        Args: { category_id: number; is_active: boolean }
+        Returns: undefined
+      }
       set_solution: {
         Args: { post_id: number; reply_id?: number }
         Returns: undefined

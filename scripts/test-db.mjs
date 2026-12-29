@@ -19,6 +19,13 @@ const TESTS_DIR = "supabase/tests";
 const ASSERTION =
   /^select (?=(?:plan|ok|is|isnt|matches|results_eq|set_eq|is_empty|isnt_empty|throws_ok|lives_ok|has_\w+|\* from finish)\()/gm;
 
+// Las pruebas publican en "Otros", que un administrador podría renombrar o
+// desactivar.
+const CATEGORY = `insert into public.categories (name, position)
+values ('Otros', 1000)
+on conflict (lower(name)) do update
+  set name = excluded.name, position = excluded.position, is_active = true;`;
+
 const { values } = parseArgs({
   options: { draft: { type: "string", multiple: true, default: [] } },
 });
@@ -34,6 +41,7 @@ function wrap(sql, name) {
   const drafts = values.draft.map((file) => readFileSync(file, "utf8"));
   const setup = `begin;
 ${drafts.join("\n")}
+${CATEGORY}
 create temp table tap_output (id bigint generated always as identity, line text);
 grant all on tap_output to public;
 `;
