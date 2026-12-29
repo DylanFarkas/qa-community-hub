@@ -26,6 +26,10 @@ export async function signIn(page: Page, email: string, password: string) {
 }
 
 export async function expectAccessible(page: Page) {
+  // A mitad de una animación los colores todavía son semitransparentes.
+  await page.evaluate(() =>
+    Promise.allSettled(document.getAnimations().map(({ finished }) => finished)),
+  );
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 }
