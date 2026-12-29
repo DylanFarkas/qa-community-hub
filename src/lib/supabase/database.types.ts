@@ -138,6 +138,59 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          created_at: string
+          id: number
+          kind: Database["public"]["Enums"]["notification_kind"]
+          post_id: number
+          read_at: string | null
+          reply_id: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          kind: Database["public"]["Enums"]["notification_kind"]
+          post_id: number
+          read_at?: string | null
+          reply_id?: number | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          post_id?: number
+          read_at?: string | null
+          reply_id?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_reply_fkey"
+            columns: ["reply_id", "post_id"]
+            isOneToOne: false
+            referencedRelation: "replies"
+            referencedColumns: ["id", "post_id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       post_tags: {
         Row: {
           post_id: number
@@ -402,6 +455,14 @@ export type Database = {
         }[]
       }
       list_unused_files: { Args: Record<PropertyKey, never>; Returns: string[] }
+      mark_all_notifications_read: {
+        Args: { up_to: number }
+        Returns: undefined
+      }
+      mark_notification_read: {
+        Args: { notification_id: number }
+        Returns: undefined
+      }
       my_account: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -494,6 +555,7 @@ export type Database = {
       }
     }
     Enums: {
+      notification_kind: "answer" | "comment" | "mention"
       post_kind: "question" | "contribution"
       post_status: "pending" | "in_conversation" | "solved"
       user_role: "member" | "admin"
@@ -625,6 +687,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      notification_kind: ["answer", "comment", "mention"],
       post_kind: ["question", "contribution"],
       post_status: ["pending", "in_conversation", "solved"],
       user_role: ["member", "admin"],

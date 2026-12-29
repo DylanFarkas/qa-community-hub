@@ -11,6 +11,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { createClient } from "@supabase/supabase-js";
 import { getProjectRef } from "./project-ref.mjs";
 
 const TESTS_DIR = "supabase/tests";
@@ -57,6 +58,24 @@ function run(sql) {
     rmSync(dir, { recursive: true, force: true });
   }
 }
+
+/**
+ * Realtime crea las tablas de sus mensajes cuando alguien se conecta. Sin
+ * ellas no se puede probar qué se anuncia.
+ */
+async function wakeRealtime() {
+  const { NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key } =
+    process.env;
+  const supabase = createClient(url, key, { auth: { persistSession: false } });
+  const status = await new Promise((resolve) => {
+    supabase.channel("test-db").subscribe(resolve);
+  });
+  await supabase.removeAllChannels();
+  supabase.realtime.disconnect();
+  if (status !== "SUBSCRIBED") console.warn(`Realtime no respondió: ${status}`);
+}
+
+await wakeRealtime();
 
 let failed = false;
 for (const name of readdirSync(TESTS_DIR).filter((f) => f.endsWith(".sql")).sort()) {
