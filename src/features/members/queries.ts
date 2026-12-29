@@ -38,3 +38,20 @@ export const getMember = cache(
     );
   },
 );
+
+/** Integrantes aprobados, por nombre, para elegir uno de una lista. */
+export async function listMembers(): Promise<
+  Pick<Member, "username" | "fullName">[]
+> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("username, full_name")
+    .neq("status", "pending")
+    .order("full_name");
+  if (error) throw new Error("No se pudo leer el equipo", { cause: error });
+  return data.map(({ username, full_name }) => ({
+    username,
+    fullName: full_name,
+  }));
+}

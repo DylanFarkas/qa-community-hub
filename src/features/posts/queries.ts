@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { formatCursor, type PostCursor } from "@/features/posts/cursor";
+import { getMember } from "@/features/members/queries";
+import { dateRange, type PostFilters } from "@/features/posts/filters";
 import type { QuestionStatus } from "@/features/posts/labels";
 import type { PostOrder } from "@/features/posts/order";
 import type { PostKind } from "@/features/posts/schemas";
@@ -34,7 +36,7 @@ export type Post = PostSummary & {
 
 const PAGE_SIZE = 20;
 
-const SUMMARY_COLUMNS = `id, kind, status, title, created_at, edited_at,
+export const SUMMARY_COLUMNS = `id, kind, status, title, created_at, edited_at,
   category:categories!posts_category_id_fkey (id, name),
   author:profiles!posts_author_id_fkey (id, full_name, username, job_title),
   tags (name)` as const;
@@ -54,29 +56,52 @@ export async function listCategories(): Promise<Category[]> {
 
 export type PostPage = { posts: PostSummary[]; nextCursor: string | null };
 
+type ListOptions = Partial<PostFilters> & {
+  cursor: PostCursor | null;
+  order?: PostOrder;
+  authorId?: string;
+};
+
 /** Una página de publicaciones; sin filtros, las de todo el equipo. */
 export async function listPosts({
   cursor,
   order = "newest",
-  status,
   authorId,
-}: {
-  cursor: PostCursor | null;
-  order?: PostOrder;
-  status?: QuestionStatus;
-  authorId?: string;
-}): Promise<PostPage> {
+  q,
+  kind,
+  status,
+  category,
+  author,
+  from = null,
+  to = null,
+}: ListOptions): Promise<PostPage> {
+  if (author) {
+    const member = await getMember(author);
+    if (!member) return { posts: [], nextCursor: null };
+    authorId = member.id;
+  }
+
   const ascending = order === "oldest";
   const supabase = await createClient();
-  let query = supabase
-    .from("posts")
-    .select(SUMMARY_COLUMNS)
+  const all = supabase.from("posts").select(SUMMARY_COLUMNS);
+  // La búsqueda devuelve filas de posts: admite los mismos filtros.
+  const source = q
+    ? (supabase
+        .rpc("search_posts", { query: q })
+        .select(SUMMARY_COLUMNS) as unknown as typeof all)
+    : all;
+  let query = source
     .order("created_at", { ascending })
     .order("id", { ascending })
     // Una de más, para saber si hay otra página.
     .limit(PAGE_SIZE + 1);
+  if (kind) query = query.eq("kind", kind);
   if (status) query = query.eq("status", status);
+  if (category) query = query.eq("category_id", category);
   if (authorId) query = query.eq("author_id", authorId);
+  const { since, until } = dateRange({ from, to });
+  if (since) query = query.gte("created_at", since);
+  if (until) query = query.lt("created_at", until);
   if (cursor) {
     // Dos publicaciones pueden tener la misma fecha: desempata el id.
     const { createdAt, id } = cursor;
@@ -99,6 +124,18 @@ export async function listPosts({
     posts,
     nextCursor: last && data.length > PAGE_SIZE ? formatCursor(last) : null,
   };
+}
+
+/** Hasta cinco que comparten etiquetas o categoría, de más a menos afines. */
+export async function listRelatedPosts(postId: number): Promise<PostSummary[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc("related_posts", { post_id: postId })
+    .select(SUMMARY_COLUMNS);
+  if (error) {
+    throw new Error("No se pudieron leer las relacionadas", { cause: error });
+  }
+  return data.map(toSummary);
 }
 
 /** Una publicación, o null si no existe o quien pregunta no puede verla. */
@@ -137,7 +174,7 @@ type SummaryRow = {
   tags: { name: string }[];
 };
 
-function toSummary(row: SummaryRow): PostSummary {
+export function toSummary(row: SummaryRow): PostSummary {
   return {
     id: row.id,
     kind: row.kind,
