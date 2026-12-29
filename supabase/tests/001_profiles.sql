@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(29);
+select plan(31);
 
 -- Datos: cada cuenta se crea como lo hace Supabase Auth.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -73,6 +73,12 @@ reset role;
 update profiles set status = 'inactive' where id = '00000000-0000-4000-8000-000000000003';
 set local role authenticated;
 select results_eq('select id::text from public.profiles', array['00000000-0000-4000-8000-000000000003'], 'un administrador desactivado pierde el acceso de inmediato');
+reset role;
+
+-- Servidor, con la clave secreta
+set local role service_role;
+select lives_ok($$update public.profiles set status = 'active', role = 'member' where id = '00000000-0000-4000-8000-000000000001'$$, 'el servidor cambia el estado y el rol de una cuenta');
+select throws_ok($$update public.profiles set full_name = 'Otro Nombre' where id = '00000000-0000-4000-8000-000000000001'$$, '42501', null, 'el servidor no cambia otros datos del perfil');
 reset role;
 
 delete from auth.users where id = '00000000-0000-4000-8000-000000000005';
