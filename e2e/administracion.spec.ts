@@ -140,6 +140,113 @@ test("una contraseña temporal cierra las sesiones y obliga a cambiarla", async 
   await expect(row.getByText("Debe cambiar la contraseña")).toBeHidden();
 });
 
+test("un administrador registra una cuenta y esa persona crea su contraseña", async ({
+  page,
+  browser,
+  accounts,
+}) => {
+  const adminEmail = await openAccountsAsAdmin(page, accounts);
+  const email = accounts.newEmail();
+  const dialog = page.getByRole("alertdialog");
+  const open = page.getByRole("button", { name: "Registrar cuenta" });
+  const submit = dialog.getByRole("button", { name: "Registrar" });
+
+  await open.click();
+  await expect(field(page, "Nombre completo")).toBeFocused();
+  await expectAccessible(page);
+  await submit.click();
+  await expect(field(page, "Nombre completo")).toHaveAccessibleDescription(
+    /Escribe el nombre completo/,
+  );
+
+  await field(page, "Nombre completo").fill("  Prueba   Registrada ");
+  await field(page, "Correo").fill(adminEmail);
+  await submit.click();
+  await expect(field(page, "Correo")).toHaveAccessibleDescription(
+    /Ya existe una cuenta/,
+  );
+
+  await field(page, "Correo").fill(email);
+  await submit.click();
+  await expect(dialog).toContainText("Contraseña temporal de Prueba Registrada");
+  const temporary = await field(page, "Contraseña temporal").inputValue();
+  await dialog.getByRole("button", { name: "Listo" }).click();
+  await expect(open).toBeFocused();
+
+  const row = accountIn(page, "Activas", email);
+  await expect(row).toContainText("Prueba Registrada");
+  await expect(row.getByText("Debe cambiar la contraseña")).toBeVisible();
+
+  // Al abrirlo de nuevo no queda nada de la cuenta anterior.
+  await open.click();
+  await expect(field(page, "Nombre completo")).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  const person = await (await browser.newContext()).newPage();
+  await person.goto("/sign-in");
+  await signIn(person, email, temporary);
+  await expect(person).toHaveURL("/change-password");
+  await field(person, "Contraseña nueva").fill("Definitiva#2026");
+  await person.getByRole("button", { name: /Guardar/ }).click();
+  await expect(sessionMenu(person)).toBeVisible();
+});
+
+test("un administrador corrige los datos de otra persona y le da el rol", async ({
+  page,
+  browser,
+  accounts,
+}) => {
+  const email = await accounts.create("Prueba Equivocada", {
+    status: "active",
+  });
+  const username = await accounts.usernameOf(email);
+  await openAccountsAsAdmin(page, accounts);
+  const row = accountIn(page, "Activas", email);
+  const dialog = page.getByRole("alertdialog");
+  const save = dialog.getByRole("button", { name: "Guardar" });
+
+  await row.getByRole("button", { name: "Editar" }).click();
+  await expect(field(page, "Nombre completo")).toHaveValue("Prueba Equivocada");
+  await expect(dialog).toContainText(`@${username}, no cambia`);
+  await expectAccessible(page);
+  await field(page, "Nombre completo").fill("a");
+  await save.click();
+  await expect(field(page, "Nombre completo")).toBeFocused();
+  await expect(dialog).toBeVisible();
+
+  await field(page, "Nombre completo").fill("Prueba Corregida");
+  await field(page, "Cargo (opcional)").fill("Analista QA");
+  await dialog.getByRole("combobox", { name: "Rol" }).selectOption("admin");
+  await save.click();
+  const notice = page.getByText("Guardaste los datos de Prueba Corregida.");
+  await expect(notice).toBeFocused();
+  await expect(row).toContainText("Prueba Corregida");
+  await expect(row).toContainText("Analista QA");
+  await expect(row.getByText("Administrador", { exact: true })).toBeVisible();
+
+  const person = await (await browser.newContext()).newPage();
+  await openAs(person, accounts, email, "/admin/accounts");
+  await expect(
+    person.getByRole("heading", { level: 1, name: "Cuentas" }),
+  ).toBeVisible();
+
+  // Quitar el rol surte efecto en la sesión que ya estaba abierta.
+  await row.getByRole("button", { name: "Editar" }).click();
+  await dialog.getByRole("combobox", { name: "Rol" }).selectOption("member");
+  await save.click();
+  await expect(notice).toBeFocused();
+  await person.reload();
+  await expect(
+    person.getByRole("heading", { name: "No encontramos esta página" }),
+  ).toBeVisible();
+
+  await person.goto(`/members/${username}`);
+  await expect(
+    person.getByRole("heading", { name: "Prueba Corregida" }),
+  ).toBeVisible();
+});
+
 test("para un integrante, la administración no existe", async ({
   page,
   accounts,
