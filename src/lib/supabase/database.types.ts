@@ -14,6 +14,117 @@ export type Database = {
   }
   public: {
     Tables: {
+      categories: {
+        Row: {
+          created_at: string
+          id: number
+          is_active: boolean
+          name: string
+          position: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          is_active?: boolean
+          name: string
+          position: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          is_active?: boolean
+          name?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      post_tags: {
+        Row: {
+          post_id: number
+          tag_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          post_id: number
+          tag_id: number
+        }
+        Update: {
+          post_id?: number
+          tag_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_tags_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      posts: {
+        Row: {
+          author_id: string
+          body: string
+          category_id: number
+          created_at: string
+          edited_at: string | null
+          id: number
+          kind: Database["public"]["Enums"]["post_kind"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          category_id: number
+          created_at?: string
+          edited_at?: string | null
+          id?: never
+          kind: Database["public"]["Enums"]["post_kind"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          category_id?: number
+          created_at?: string
+          edited_at?: string | null
+          id?: never
+          kind?: Database["public"]["Enums"]["post_kind"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "posts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -51,11 +162,44 @@ export type Database = {
         }
         Relationships: []
       }
+      tags: {
+        Row: {
+          created_at: string
+          id: number
+          name: string
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      create_post: {
+        Args: {
+          body: string
+          category_id: number
+          kind: Database["public"]["Enums"]["post_kind"]
+          tags?: string[]
+          title: string
+        }
+        Returns: number
+      }
+      delete_post: { Args: { post_id: number }; Returns: undefined }
       list_accounts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -91,8 +235,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      update_post: {
+        Args: {
+          body: string
+          category_id: number
+          post_id: number
+          tags?: string[]
+          title: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
+      post_kind: "question" | "contribution"
       user_role: "member" | "admin"
       user_status: "pending" | "active" | "inactive"
     }
@@ -222,6 +377,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      post_kind: ["question", "contribution"],
       user_role: ["member", "admin"],
       user_status: ["pending", "active", "inactive"],
     },
