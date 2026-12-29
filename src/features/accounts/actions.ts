@@ -1,8 +1,15 @@
 "use server";
 
 import { refresh } from "next/cache";
+import {
+  accountSchema,
+  newAccountSchema,
+  type AccountValues,
+  type NewAccountValues,
+} from "@/features/accounts/schemas";
 import { generateTemporaryPassword } from "@/features/accounts/temporary-password";
 import { authFailure } from "@/features/auth/auth-failure";
+import { requireAdmin } from "@/features/auth/session";
 import {
   invalidInput,
   type ActionFailure,
@@ -17,6 +24,7 @@ import { z } from "@/lib/zod";
 const MESSAGES: Record<string, string> = {
   "42501": "No tienes permiso para administrar cuentas. Recarga la página.",
   P0002: "Esta cuenta cambió o ya no existe. Recarga la página.",
+  "23514": "Revisa el nombre y el cargo: hay caracteres que no se admiten.",
 };
 
 function databaseFailure(error: { code: string }): ActionFailure {
@@ -43,6 +51,71 @@ export async function setAccountStatus(
 
   refresh();
   return { ok: true, data: undefined };
+}
+
+/** Corrige los datos de otra persona. */
+export async function updateAccount(
+  accountId: string,
+  values: AccountValues,
+): Promise<ActionResult> {
+  const input = accountSchema
+    .extend({ accountId: z.uuid() })
+    .safeParse({ ...values, accountId });
+  if (!input.success) return invalidInput(input.error);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_account", {
+    account_id: input.data.accountId,
+    new_full_name: input.data.fullName,
+    new_job_title: input.data.jobTitle,
+    new_role: input.data.role,
+  });
+  if (error) return databaseFailure(error);
+
+  refresh();
+  return { ok: true, data: undefined };
+}
+
+/** Registra una cuenta activa y devuelve su contraseña temporal. */
+export async function createAccount(
+  values: NewAccountValues,
+): Promise<ActionResult<{ password: string }>> {
+  const input = newAccountSchema.safeParse(values);
+  if (!input.success) return invalidInput(input.error);
+  // Lo que sigue usa la clave secreta, que no comprueba permisos.
+  await requireAdmin();
+
+  const password = generateTemporaryPassword();
+  const { data, error } = await createAdminClient().auth.admin.createUser({
+    email: input.data.email,
+    password,
+    email_confirm: true,
+    user_metadata: { full_name: input.data.fullName },
+  });
+  if (error) return authFailure(error);
+
+  // Nace pendiente, sin acceso. Si algo falla de aquí en adelante, nadie
+  // conoce la contraseña: basta con generar otra desde la lista.
+  const supabase = await createClient();
+  const account = { account_id: data.user.id };
+  const activation = await supabase.rpc("set_account_status", {
+    ...account,
+    new_status: "active",
+  });
+  const { error: databaseError } = activation.error
+    ? activation
+    : await supabase.rpc("require_password_change", account);
+
+  refresh();
+  if (databaseError) {
+    console.error("No se pudo terminar el registro", databaseError);
+    return {
+      ok: false,
+      message:
+        "La cuenta se creó, pero falta activarla o darle una contraseña temporal. Búscala en la lista.",
+    };
+  }
+  return { ok: true, data: { password } };
 }
 
 /** Cambia la contraseña por una temporal y la devuelve; no se guarda. */

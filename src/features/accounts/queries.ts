@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 export type AccountSummary = {
   id: string;
   fullName: string;
+  username: string;
+  jobTitle: string | null;
   email: string;
   role: Database["public"]["Enums"]["user_role"];
   status: Database["public"]["Enums"]["user_status"];
@@ -22,6 +24,8 @@ export async function listAccounts(): Promise<AccountSummary[]> {
   return data.map((account) => ({
     id: account.id,
     fullName: account.full_name,
+    username: account.username,
+    jobTitle: account.job_title,
     email: account.email,
     role: account.role,
     status: account.status,

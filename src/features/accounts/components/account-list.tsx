@@ -8,6 +8,7 @@ import {
   type AccountAction,
   type AccountRequest,
 } from "@/features/accounts/components/account-dialog";
+import { EditAccountDialog } from "@/features/accounts/components/edit-account-dialog";
 import type { AccountSummary } from "@/features/accounts/queries";
 
 type Status = AccountSummary["status"];
@@ -51,6 +52,8 @@ export function AccountList({
   const [request, setRequest] = useState<AccountRequest | null>(null);
   const [requestCount, setRequestCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
+  const [edited, setEdited] = useState<AccountSummary | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
   const [notice, setNotice] = useState("");
   const noticeRef = useRef<HTMLParagraphElement>(null);
 
@@ -59,6 +62,13 @@ export function AccountList({
     setRequestCount((count) => count + 1);
     setNotice("");
     setIsOpen(true);
+  }
+
+  function openEditor(account: AccountSummary) {
+    setEdited(account);
+    setRequestCount((count) => count + 1);
+    setNotice("");
+    setIsEditing(true);
   }
 
   return (
@@ -92,6 +102,7 @@ export function AccountList({
                     account={account}
                     isViewer={account.id === viewerId}
                     onAction={(action) => openDialog(account, action)}
+                    onEdit={() => openEditor(account)}
                   />
                 ))}
               </ul>
@@ -113,6 +124,19 @@ export function AccountList({
           noticeRef={noticeRef}
         />
       )}
+      {edited && (
+        <EditAccountDialog
+          key={`edit-${requestCount}`}
+          account={edited}
+          open={isEditing}
+          onClose={() => setIsEditing(false)}
+          onDone={(message) => {
+            setIsEditing(false);
+            setNotice(message);
+          }}
+          noticeRef={noticeRef}
+        />
+      )}
     </>
   );
 }
@@ -121,10 +145,12 @@ function AccountItem({
   account,
   isViewer,
   onAction,
+  onEdit,
 }: {
   account: AccountSummary;
   isViewer: boolean;
   onAction: (action: AccountAction) => void;
+  onEdit: () => void;
 }) {
   return (
     <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -139,6 +165,9 @@ function AccountItem({
             <Badge variant="outline">Debe cambiar la contraseña</Badge>
           )}
         </div>
+        {account.jobTitle && (
+          <p className="text-sm break-words">{account.jobTitle}</p>
+        )}
         <p className="text-sm break-all text-muted-foreground">
           {account.email}
         </p>
@@ -159,6 +188,10 @@ function AccountItem({
               <span className="sr-only"> ({account.fullName})</span>
             </Button>
           ))}
+          <Button variant="outline" onClick={onEdit}>
+            Editar
+            <span className="sr-only"> ({account.fullName})</span>
+          </Button>
         </div>
       )}
     </li>
