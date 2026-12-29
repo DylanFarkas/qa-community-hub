@@ -1,0 +1,47 @@
+export type Reply = {
+  id: number;
+  parentId: number | null;
+  author: { id: string; fullName: string };
+  /** Null si se eliminó: en el hilo queda un aviso. */
+  body: string | null;
+  createdAt: string;
+  editedAt: string | null;
+};
+
+export type Comment = Reply & {
+  /** El comentario al que contesta, si no contesta a la respuesta. */
+  replyingTo: Reply | null;
+};
+
+export type Answer = Reply & { comments: Comment[] };
+
+/**
+ * Agrupa los mensajes por respuesta. Debajo de cada una, todos sus comentarios
+ * van seguidos y en orden, aunque contesten a otro comentario: así el hilo no
+ * se estrecha hasta ser ilegible en un móvil.
+ *
+ * Recibe los mensajes del más antiguo al más reciente.
+ */
+export function buildThread(replies: Reply[]): Answer[] {
+  const answers: Answer[] = [];
+  const byId = new Map<number, { reply: Reply; answer: Answer }>();
+
+  for (const reply of replies) {
+    if (reply.parentId === null) {
+      const answer = { ...reply, comments: [] };
+      answers.push(answer);
+      byId.set(reply.id, { reply, answer });
+      continue;
+    }
+    // Un mensaje siempre es posterior a aquel al que contesta.
+    const parent = byId.get(reply.parentId);
+    if (!parent) continue;
+    const { answer } = parent;
+    answer.comments.push({
+      ...reply,
+      replyingTo: parent.reply.id === answer.id ? null : parent.reply,
+    });
+    byId.set(reply.id, { reply, answer });
+  }
+  return answers;
+}

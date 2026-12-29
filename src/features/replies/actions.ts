@@ -1,0 +1,84 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { replySchema, type ReplyValues } from "@/features/replies/schemas";
+import {
+  invalidInput,
+  NO_ACCESS_MESSAGE,
+  type ActionFailure,
+  type ActionResult,
+} from "@/lib/action-result";
+import { createClient } from "@/lib/supabase/server";
+import { z } from "@/lib/zod";
+
+// La base de datos comprueba que la cuenta esté activa, que el mensaje sea de
+// quien lo cambia y que el hilo sea coherente; aquí solo se traduce el error.
+const MESSAGES: Record<string, string> = {
+  "42501": NO_ACCESS_MESSAGE,
+  P0002: "Ese mensaje o la publicación ya no existe. Recarga la página.",
+  "23514": "El mensaje no es válido. Revísalo.",
+};
+
+function databaseFailure(error: { code: string }): ActionFailure {
+  return { ok: false, message: MESSAGES[error.code] };
+}
+
+const idSchema = z.int().positive();
+const targetSchema = z.object({
+  postId: idSchema,
+  parentId: idSchema.nullable(),
+});
+
+/** Sin `parentId` es una respuesta; con él, un comentario a ese mensaje. */
+export async function createReply(
+  target: { postId: number; parentId: number | null },
+  values: ReplyValues,
+): Promise<ActionResult<{ id: number }>> {
+  const to = targetSchema.safeParse(target);
+  if (!to.success) return invalidInput(to.error);
+  const input = replySchema.safeParse(values);
+  if (!input.success) return invalidInput(input.error);
+
+  const supabase = await createClient();
+  const { data: id, error } = await supabase.rpc("create_reply", {
+    post_id: to.data.postId,
+    parent_id: to.data.parentId ?? undefined,
+    body: input.data.body,
+  });
+  if (error) return databaseFailure(error);
+
+  refresh();
+  return { ok: true, data: { id } };
+}
+
+export async function updateReply(
+  replyId: number,
+  values: ReplyValues,
+): Promise<ActionResult> {
+  const id = idSchema.safeParse(replyId);
+  if (!id.success) return invalidInput(id.error);
+  const input = replySchema.safeParse(values);
+  if (!input.success) return invalidInput(input.error);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_reply", {
+    reply_id: id.data,
+    body: input.data.body,
+  });
+  if (error) return databaseFailure(error);
+
+  refresh();
+  return { ok: true, data: undefined };
+}
+
+export async function deleteReply(replyId: number): Promise<ActionResult> {
+  const id = idSchema.safeParse(replyId);
+  if (!id.success) return invalidInput(id.error);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_reply", { reply_id: id.data });
+  if (error) return databaseFailure(error);
+
+  refresh();
+  return { ok: true, data: undefined };
+}
