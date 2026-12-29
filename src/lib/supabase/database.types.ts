@@ -138,12 +138,69 @@ export type Database = {
           },
         ]
       }
+      moderation_actions: {
+        Row: {
+          author_id: string
+          created_at: string
+          id: number
+          moderator_id: string | null
+          post_id: number | null
+          published_at: string | null
+          reason: string
+          target: Database["public"]["Enums"]["moderation_target"]
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          created_at?: string
+          id?: never
+          moderator_id?: string | null
+          post_id?: number | null
+          published_at?: string | null
+          reason: string
+          target: Database["public"]["Enums"]["moderation_target"]
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          id?: never
+          moderator_id?: string | null
+          post_id?: number | null
+          published_at?: string | null
+          reason?: string
+          target?: Database["public"]["Enums"]["moderation_target"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderation_actions_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_moderator_id_fkey"
+            columns: ["moderator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           created_at: string
           id: number
           kind: Database["public"]["Enums"]["notification_kind"]
-          post_id: number
+          moderation_id: number | null
+          post_id: number | null
           read_at: string | null
           reply_id: number | null
           user_id: string
@@ -153,7 +210,8 @@ export type Database = {
           created_at?: string
           id?: never
           kind: Database["public"]["Enums"]["notification_kind"]
-          post_id: number
+          moderation_id?: number | null
+          post_id?: number | null
           read_at?: string | null
           reply_id?: number | null
           user_id: string
@@ -162,12 +220,20 @@ export type Database = {
           created_at?: string
           id?: never
           kind?: Database["public"]["Enums"]["notification_kind"]
-          post_id?: number
+          moderation_id?: number | null
+          post_id?: number | null
           read_at?: string | null
           reply_id?: number | null
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "notifications_moderation_id_fkey"
+            columns: ["moderation_id"]
+            isOneToOne: false
+            referencedRelation: "moderation_actions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "notifications_post_id_fkey"
             columns: ["post_id"]
@@ -341,6 +407,7 @@ export type Database = {
           deleted_at: string | null
           edited_at: string | null
           id: number
+          is_moderated: boolean
           parent_id: number | null
           post_id: number
           updated_at: string
@@ -353,6 +420,7 @@ export type Database = {
           deleted_at?: string | null
           edited_at?: string | null
           id?: never
+          is_moderated?: boolean
           parent_id?: number | null
           post_id: number
           updated_at?: string
@@ -364,6 +432,7 @@ export type Database = {
           deleted_at?: string | null
           edited_at?: string | null
           id?: never
+          is_moderated?: boolean
           parent_id?: number | null
           post_id?: number
           updated_at?: string
@@ -470,6 +539,18 @@ export type Database = {
       }
       mark_notification_read: {
         Args: { notification_id: number }
+        Returns: undefined
+      }
+      moderate_avatar: {
+        Args: { account_id: string; reason: string }
+        Returns: undefined
+      }
+      moderate_post: {
+        Args: { post_id: number; reason: string }
+        Returns: undefined
+      }
+      moderate_reply: {
+        Args: { reason: string; reply_id: number }
         Returns: undefined
       }
       my_account: {
@@ -581,7 +662,8 @@ export type Database = {
       }
     }
     Enums: {
-      notification_kind: "answer" | "comment" | "mention"
+      moderation_target: "post" | "answer" | "comment" | "photo"
+      notification_kind: "answer" | "comment" | "mention" | "moderation"
       post_kind: "question" | "contribution"
       post_status: "pending" | "in_conversation" | "solved"
       user_role: "member" | "admin"
@@ -713,7 +795,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      notification_kind: ["answer", "comment", "mention"],
+      moderation_target: ["post", "answer", "comment", "photo"],
+      notification_kind: ["answer", "comment", "mention", "moderation"],
       post_kind: ["question", "contribution"],
       post_status: ["pending", "in_conversation", "solved"],
       user_role: ["member", "admin"],

@@ -5,16 +5,32 @@ import { createClient } from "@/lib/supabase/server";
 
 const PAGE_SIZE = 20;
 
-export type Notification = {
-  id: number;
-  kind: Database["public"]["Enums"]["notification_kind"];
-  createdAt: string;
-  isRead: boolean;
+type NotificationKind = Database["public"]["Enums"]["notification_kind"];
+
+export type MessageNotification = {
+  kind: Exclude<NotificationKind, "moderation">;
   /** Quien respondió, comentó o mencionó. */
   actorName: string;
   post: { id: number; title: string };
   /** Null si viene del texto de la publicación. */
   replyId: number | null;
+};
+
+export type ModerationNotification = {
+  kind: "moderation";
+  target: Database["public"]["Enums"]["moderation_target"];
+  reason: string;
+  /** Cuándo se había publicado; null en una fotografía. */
+  publishedAt: string | null;
+  /** Dónde estaba el mensaje; null si ya no existe. */
+  post: { id: number; title: string } | null;
+};
+
+export type Notification = {
+  id: number;
+  createdAt: string;
+  isRead: boolean;
+  source: MessageNotification | ModerationNotification;
 };
 
 export type UnreadNotifications = {
@@ -37,6 +53,10 @@ export async function listNotifications(
       ),
       reply:replies!notifications_reply_fkey (
         id, author:profiles!replies_author_id_fkey (full_name)
+      ),
+      moderation:moderation_actions!notifications_moderation_id_fkey (
+        target, reason, published_at,
+        post:posts!moderation_actions_post_id_fkey (id, title)
       )`,
     )
     .order("id", { ascending: false })
@@ -48,18 +68,40 @@ export async function listNotifications(
   }
 
   return {
-    notifications: data
-      .slice(0, PAGE_SIZE)
-      .map(({ id, kind, created_at, read_at, post, reply }) => ({
-        id,
-        kind,
-        createdAt: created_at,
-        isRead: read_at !== null,
-        actorName: (reply ?? post).author.full_name,
-        post: { id: post.id, title: post.title },
-        replyId: reply?.id ?? null,
-      })),
+    notifications: data.slice(0, PAGE_SIZE).map((row) => ({
+      id: row.id,
+      createdAt: row.created_at,
+      isRead: row.read_at !== null,
+      source: toSource(row),
+    })),
     nextBefore: data.length > PAGE_SIZE ? data[PAGE_SIZE - 1].id : null,
+  };
+}
+
+type SourceRow = {
+  kind: NotificationKind;
+  post: { id: number; title: string; author: { full_name: string } } | null;
+  reply: { id: number; author: { full_name: string } } | null;
+  moderation: {
+    target: ModerationNotification["target"];
+    reason: string;
+    published_at: string | null;
+    post: { id: number; title: string } | null;
+  } | null;
+};
+
+function toSource({ kind, post, reply, moderation }: SourceRow) {
+  if (kind === "moderation" && moderation) {
+    const { target, reason, published_at: publishedAt } = moderation;
+    return { kind, target, reason, publishedAt, post: moderation.post };
+  }
+  // La base de datos garantiza que cada tipo tiene su origen.
+  if (kind === "moderation" || !post) throw new Error("Notificación sin origen");
+  return {
+    kind,
+    actorName: (reply ?? post).author.full_name,
+    post: { id: post.id, title: post.title },
+    replyId: reply?.id ?? null,
   };
 }
 

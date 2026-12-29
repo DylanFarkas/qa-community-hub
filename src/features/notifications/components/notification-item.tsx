@@ -10,10 +10,12 @@ import { submitAction } from "@/lib/submit-action";
 
 type NotificationItemProps = {
   id: number;
-  href: string;
+  /** Null si no hay nada que abrir. */
+  href: string | null;
   isRead: boolean;
   /** Cuándo llegó. */
   time: ReactNode;
+  detail?: ReactNode;
   children: ReactNode;
 };
 
@@ -23,9 +25,10 @@ export function NotificationItem({
   href,
   isRead,
   time,
+  detail,
   children,
 }: NotificationItemProps) {
-  const linkRef = useRef<HTMLAnchorElement>(null);
+  const itemRef = useRef<HTMLLIElement>(null);
   const [error, setError] = useState<string>();
   const [isPending, startTransition] = useTransition();
 
@@ -38,23 +41,35 @@ export function NotificationItem({
         return;
       }
       // El botón, que tenía el foco, desaparece.
-      linkRef.current?.focus();
+      itemRef.current?.querySelector<HTMLElement>("[data-title]")?.focus();
     });
   }
 
   return (
-    <li className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <li
+      ref={itemRef}
+      className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between"
+    >
       <div className="flex min-w-0 flex-col gap-1">
-        <Link
-          ref={linkRef}
-          href={href}
-          onClick={() => {
-            if (!isRead) void submitAction(() => markNotificationRead(id));
-          }}
-          className="break-words underline-offset-3 hover:underline"
-        >
-          {children}
-        </Link>
+        {href ? (
+          <Link
+            data-title
+            href={href}
+            onClick={() => {
+              if (!isRead) void submitAction(() => markNotificationRead(id));
+            }}
+            className="break-words underline-offset-3 hover:underline"
+          >
+            {children}
+          </Link>
+        ) : (
+          <p data-title tabIndex={-1} className="break-words outline-none">
+            {children}
+          </p>
+        )}
+        {detail && (
+          <p className="text-sm break-words whitespace-pre-line">{detail}</p>
+        )}
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           {time}
           {!isRead && <Badge>Sin leer</Badge>}
