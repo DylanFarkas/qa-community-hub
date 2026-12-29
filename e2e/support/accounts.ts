@@ -19,6 +19,7 @@ function requiredEnv(name: string): string {
 export class TestAccounts {
   readonly password = `Prueba#${randomUUID().slice(0, 8)}`;
   private readonly emails = new Set<string>();
+  private readonly tags = new Set<string>();
   private readonly admin = createClient<Database>(
     requiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
     requiredEnv("SUPABASE_SECRET_KEY"),
@@ -30,6 +31,13 @@ export class TestAccounts {
     const email = `e2e-${randomUUID()}@prueba.invalid`;
     this.emails.add(email);
     return email;
+  }
+
+  /** Etiqueta que nadie más usa, para poder borrarla al terminar. */
+  newTag(): string {
+    const tag = `e2e-${randomUUID().slice(0, 13)}`;
+    this.tags.add(tag);
+    return tag;
   }
 
   async create(
@@ -55,10 +63,28 @@ export class TestAccounts {
   }
 
   async deleteAll() {
-    for (const user of await this.findUsers([...this.emails])) {
+    const users = await this.findUsers([...this.emails]);
+
+    // Una cuenta con publicaciones no se puede borrar.
+    const posts = await this.admin
+      .from("posts")
+      .delete()
+      .in(
+        "author_id",
+        users.map(({ id }) => id),
+      );
+    if (posts.error) throw posts.error;
+
+    for (const user of users) {
       const { error } = await this.admin.auth.admin.deleteUser(user.id);
       if (error) throw error;
     }
+
+    const tags = await this.admin
+      .from("tags")
+      .delete()
+      .in("slug", [...this.tags]);
+    if (tags.error) throw tags.error;
   }
 
   private async updateProfile(
