@@ -9,6 +9,7 @@ function reply(id: number, parentId: number | null): Reply {
     body: "Texto",
     createdAt: "2026-12-29T12:00:00+00:00",
     editedAt: null,
+    attachments: [],
   };
 }
 

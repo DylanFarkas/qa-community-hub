@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  ATTACHMENT_COLUMNS,
+  toAttachments,
+} from "@/features/attachments/files";
 import type { Reply } from "@/features/replies/thread";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,7 +19,8 @@ export async function listReplies(postId: number): Promise<Reply[]> {
       .from("replies")
       .select(
         `id, parent_id, body, created_at, edited_at,
-        author:profiles!replies_author_id_fkey (id, full_name, username)`,
+        author:profiles!replies_author_id_fkey (id, full_name, username),
+        ${ATTACHMENT_COLUMNS}`,
       )
       .eq("post_id", postId)
       .gt("id", lastId)
@@ -33,6 +38,7 @@ export async function listReplies(postId: number): Promise<Reply[]> {
           username: row.author.username,
         },
         body: row.body,
+        attachments: toAttachments(row.attachments),
         createdAt: row.created_at,
         editedAt: row.edited_at,
       });

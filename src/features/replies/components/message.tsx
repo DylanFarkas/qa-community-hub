@@ -4,6 +4,7 @@ import { CheckIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { Button } from "@/components/ui/button";
+import type { Attachment } from "@/features/attachments/files";
 import { FavoriteButton } from "@/features/favorites/components/favorite-button";
 import {
   createReply,
@@ -23,6 +24,7 @@ type MessageProps = {
   isDeleted: boolean;
   /** Texto original, solo si lo escribió quien lo está viendo. */
   ownBody: string | null;
+  attachments: Attachment[];
   /** Vacío si no se puede guardar en favoritos. */
   isSaved?: boolean;
   isSolution: boolean;
@@ -39,6 +41,7 @@ export function Message({
   authorName,
   isDeleted,
   ownBody,
+  attachments,
   isSaved,
   isSolution,
   canChooseSolution,
@@ -78,8 +81,9 @@ export function Message({
           label="Editar mensaje"
           submitLabel="Guardar cambios"
           defaultBody={ownBody}
+          defaultAttachments={attachments}
           autoFocus
-          action={(values) => updateReply(id, values)}
+          action={(values, files) => updateReply(id, values, files)}
           onSaved={() => backToReading(id)}
           onCancel={() => backToReading(id)}
         />
@@ -111,7 +115,7 @@ export function Message({
                 variant="ghost"
                 size="sm"
                 title="¿Eliminar este mensaje?"
-                description="Se borrará el texto y en el hilo quedará un aviso. No se puede deshacer."
+                description="Se borrarán el texto y los archivos, y en el hilo quedará un aviso. No se puede deshacer."
                 action={() => deleteReply(id)}
                 onDeleted={() => focusMessage(id)}
               />
@@ -127,7 +131,9 @@ export function Message({
           label={`Tu comentario para ${authorName}`}
           submitLabel="Comentar"
           autoFocus
-          action={(values) => createReply({ postId, parentId: id }, values)}
+          action={(values, files) =>
+            createReply({ postId, parentId: id }, values, files)
+          }
           onSaved={(created) => backToReading(created.id)}
           onCancel={() => backToReading(id)}
         />

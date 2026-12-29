@@ -1,6 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
+import {
+  fileReferencesSchema,
+  type FileReference,
+} from "@/features/attachments/files";
 import {
   createPostSchema,
   editPostSchema,
@@ -14,6 +19,7 @@ import {
   type ActionFailure,
   type ActionResult,
 } from "@/lib/action-result";
+import { removeUnusedFiles } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "@/lib/zod";
 
@@ -23,7 +29,8 @@ const MESSAGES: Record<string, string> = {
   "42501": NO_ACCESS_MESSAGE,
   P0002: "Esta publicación ya no existe o no es tuya.",
   "22023":
-    "La categoría ya no está disponible o las etiquetas no son válidas. Revísalas.",
+    "La categoría, las etiquetas o un archivo ya no están disponibles. Revísalos.",
+  "23505": "Un archivo ya se usó en otro mensaje. Quítalo y vuelve a elegirlo.",
   P0001: "Ya tiene respuestas, así que no se puede eliminar.",
   "23514": "Hay datos que no son válidos. Revisa el formulario.",
 };
@@ -36,9 +43,12 @@ const postIdSchema = z.int().positive();
 
 export async function createPost(
   values: CreatePostValues,
+  files: FileReference[],
 ): Promise<ActionResult<{ id: number }>> {
   const input = createPostSchema.safeParse(values);
   if (!input.success) return invalidInput(input.error);
+  const attached = fileReferencesSchema.safeParse(files);
+  if (!attached.success) return invalidInput(attached.error);
 
   const { kind, title, body, categoryId, tags } = input.data;
   const supabase = await createClient();
@@ -48,6 +58,7 @@ export async function createPost(
     body,
     category_id: Number(categoryId),
     tags: parseTags(tags),
+    files: attached.data,
   });
   if (error) return databaseFailure(error);
 
@@ -58,11 +69,15 @@ export async function createPost(
 export async function updatePost(
   postId: number,
   values: EditPostValues,
+  /** Los que deben quedar: los que falten se quitan. */
+  files: FileReference[],
 ): Promise<ActionResult> {
   const id = postIdSchema.safeParse(postId);
   if (!id.success) return invalidInput(id.error);
   const input = editPostSchema.safeParse(values);
   if (!input.success) return invalidInput(input.error);
+  const attached = fileReferencesSchema.safeParse(files);
+  if (!attached.success) return invalidInput(attached.error);
 
   const { title, body, categoryId, tags } = input.data;
   const supabase = await createClient();
@@ -72,9 +87,11 @@ export async function updatePost(
     body,
     category_id: Number(categoryId),
     tags: parseTags(tags),
+    files: attached.data,
   });
   if (error) return databaseFailure(error);
 
+  after(removeUnusedFiles);
   refresh();
   return { ok: true, data: undefined };
 }
@@ -88,5 +105,6 @@ export async function deletePost(postId: number): Promise<ActionResult> {
   const { error } = await supabase.rpc("delete_post", { post_id: id.data });
   if (error) return databaseFailure(error);
 
+  after(removeUnusedFiles);
   return { ok: true, data: undefined };
 }

@@ -11,7 +11,9 @@ export function AnswerForm({ postId }: { postId: number }) {
     <ReplyForm
       label="Tu respuesta"
       submitLabel="Responder"
-      action={(values) => createReply({ postId, parentId: null }, values)}
+      action={(values, files) =>
+        createReply({ postId, parentId: null }, values, files)
+      }
       onSaved={({ id }) => focusMessage(id)}
     />
   );

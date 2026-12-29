@@ -6,6 +6,12 @@ import { useForm } from "react-hook-form";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
+import { AttachmentsField } from "@/features/attachments/components/attachments-field";
+import { useAttachments } from "@/features/attachments/components/use-attachments";
+import type {
+  Attachment,
+  FileReference,
+} from "@/features/attachments/files";
 import { replySchema, type ReplyValues } from "@/features/replies/schemas";
 import type { ActionResult } from "@/lib/action-result";
 import { applyActionErrors } from "@/lib/apply-action-errors";
@@ -15,9 +21,13 @@ type ReplyFormProps<T> = {
   label: string;
   submitLabel: string;
   defaultBody?: string;
+  defaultAttachments?: Attachment[];
   /** Para los formularios que se abren con un botón. */
   autoFocus?: boolean;
-  action: (values: ReplyValues) => Promise<ActionResult<T>>;
+  action: (
+    values: ReplyValues,
+    files: FileReference[],
+  ) => Promise<ActionResult<T>>;
   /** Se ejecuta en una transición, cuando ya se guardó. */
   onSaved: (data: T) => void;
   onCancel?: () => void;
@@ -27,6 +37,7 @@ export function ReplyForm<T>({
   label,
   submitLabel,
   defaultBody = "",
+  defaultAttachments,
   autoFocus = false,
   action,
   onSaved,
@@ -39,6 +50,7 @@ export function ReplyForm<T>({
       defaultValues: { body: defaultBody },
     });
   const { errors } = formState;
+  const attachments = useAttachments(defaultAttachments);
 
   useEffect(() => {
     if (autoFocus) setFocus("body");
@@ -46,7 +58,9 @@ export function ReplyForm<T>({
 
   const onSubmit = handleSubmit((values) => {
     startTransition(async () => {
-      const result = await submitAction(() => action(values));
+      const files = await attachments.upload();
+      if (!files) return;
+      const result = await submitAction(() => action(values, files));
       if (!result.ok) {
         applyActionErrors(setError, result, ["body"]);
         return;
@@ -54,6 +68,7 @@ export function ReplyForm<T>({
       // En otra transición, para que ocurra con el hilo ya actualizado.
       startTransition(() => {
         reset();
+        attachments.reset();
         onSaved(result.data);
       });
     });
@@ -63,6 +78,7 @@ export function ReplyForm<T>({
     <form
       method="post"
       onSubmit={onSubmit}
+      onPaste={attachments.onPaste}
       noValidate
       className="flex flex-col gap-3"
     >
@@ -73,6 +89,7 @@ export function ReplyForm<T>({
         error={errors.body?.message}
         {...register("body")}
       />
+      <AttachmentsField attachments={attachments} disabled={isBusy} />
       <FieldError>{errors.root?.serverError?.message}</FieldError>
       <div className="flex gap-2">
         <Button type="submit" disabled={isBusy}>

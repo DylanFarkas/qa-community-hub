@@ -14,6 +14,8 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
+import { AttachmentsField } from "@/features/attachments/components/attachments-field";
+import { useAttachments } from "@/features/attachments/components/use-attachments";
 import { createPost, updatePost } from "@/features/posts/actions";
 import { postPath } from "@/features/posts/paths";
 import type { Category, Post } from "@/features/posts/queries";
@@ -68,11 +70,14 @@ function PostForm({ categories, post }: PostFormProps) {
       },
     });
   const { errors, isSubmitting } = formState;
+  const attachments = useAttachments(post?.attachments);
   const isBusy = isSubmitting || isNavigating;
 
   const onSubmit = handleSubmit(async (values) => {
+    const files = await attachments.upload();
+    if (!files) return;
     const result = await submitAction<{ id: number } | void>(() =>
-      post ? updatePost(post.id, values) : createPost(values),
+      post ? updatePost(post.id, values, files) : createPost(values, files),
     );
     if (!result.ok) {
       applyActionErrors(setError, result, FIELDS);
@@ -82,13 +87,21 @@ function PostForm({ categories, post }: PostFormProps) {
     startNavigation(() => {
       // Next.js conserva esta página: sin esto, la próxima publicación
       // empezaría con el texto de la anterior.
-      if (!post) reset();
+      if (!post) {
+        reset();
+        attachments.reset();
+      }
       if (id) router.replace(postPath(id));
     });
   });
 
   return (
-    <form method="post" onSubmit={onSubmit} noValidate>
+    <form
+      method="post"
+      onSubmit={onSubmit}
+      onPaste={attachments.onPaste}
+      noValidate
+    >
       <FieldGroup>
         <p className="rounded-lg border border-status-pending/40 bg-status-pending/10 px-3 py-2 text-sm">
           No incluyas datos de clientes, credenciales ni información de sistemas
@@ -150,6 +163,7 @@ function PostForm({ categories, post }: PostFormProps) {
           error={errors.tags?.message}
           {...register("tags")}
         />
+        <AttachmentsField attachments={attachments} disabled={isBusy} />
         <FieldError>{errors.root?.serverError?.message}</FieldError>
         <Button
           type="submit"

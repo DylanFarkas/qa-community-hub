@@ -1,5 +1,10 @@
 import "server-only";
 import { cache } from "react";
+import {
+  ATTACHMENT_COLUMNS,
+  toAttachments,
+  type Attachment,
+} from "@/features/attachments/files";
 import { formatCursor, type PostCursor } from "@/features/posts/cursor";
 import { getMember } from "@/features/members/queries";
 import { dateRange, type PostFilters } from "@/features/posts/filters";
@@ -30,6 +35,7 @@ export type PostSummary = {
 
 export type Post = PostSummary & {
   body: string;
+  attachments: Attachment[];
   /** Respuesta aceptada como solución. */
   solutionId: number | null;
 };
@@ -143,7 +149,7 @@ export const getPost = cache(async (id: number): Promise<Post | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("posts")
-    .select(`${SUMMARY_COLUMNS}, body, solution_id`)
+    .select(`${SUMMARY_COLUMNS}, body, solution_id, ${ATTACHMENT_COLUMNS}`)
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error("No se pudo leer la publicación", { cause: error });
@@ -152,6 +158,7 @@ export const getPost = cache(async (id: number): Promise<Post | null> => {
     data && {
       ...toSummary(data),
       body: data.body,
+      attachments: toAttachments(data.attachments),
       solutionId: data.solution_id,
     }
   );

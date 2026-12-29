@@ -1,4 +1,5 @@
 import { Markdown } from "@/components/markdown";
+import { AttachmentList } from "@/features/attachments/components/attachment-list";
 import { MemberLink } from "@/features/members/components/member-link";
 import type { Post } from "@/features/posts/queries";
 import { AnswerForm } from "@/features/replies/components/answer-form";
@@ -94,6 +95,7 @@ function ThreadMessage({
       authorName={reply.author.fullName}
       isDeleted={reply.body === null}
       ownBody={reply.author.id === userId ? reply.body : null}
+      attachments={reply.attachments}
       isSaved={isSaved}
       isSolution={reply.id === post.solutionId}
       canChooseSolution={
@@ -130,7 +132,10 @@ function ThreadMessage({
             : "Comentario eliminado."}
         </p>
       ) : (
-        <Markdown text={reply.body} idPrefix={`message-${reply.id}`} />
+        <>
+          <Markdown text={reply.body} idPrefix={`message-${reply.id}`} />
+          <AttachmentList files={reply.attachments} />
+        </>
       )}
     </Message>
   );

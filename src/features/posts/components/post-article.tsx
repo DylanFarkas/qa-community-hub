@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Markdown } from "@/components/markdown";
 import { buttonVariants } from "@/components/ui/button";
+import { AttachmentList } from "@/features/attachments/components/attachment-list";
 import { FavoriteButton } from "@/features/favorites/components/favorite-button";
 import { MemberLink } from "@/features/members/components/member-link";
 import { DeletePostButton } from "@/features/posts/components/delete-post-button";
@@ -59,6 +60,8 @@ export function PostArticle({
       </header>
 
       <Markdown text={post.body} idPrefix={`post-${post.id}`} />
+
+      <AttachmentList files={post.attachments} />
 
       <PostTags tags={post.tags} />
 
