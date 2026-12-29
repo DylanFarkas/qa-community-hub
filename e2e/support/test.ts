@@ -1,0 +1,33 @@
+import AxeBuilder from "@axe-core/playwright";
+import { test as base, expect, type Page } from "@playwright/test";
+import { TestAccounts } from "./accounts";
+
+export const test = base.extend<{ accounts: TestAccounts }>({
+  // Playwright exige desestructurar el primer argumento.
+  accounts: async ({}, provide) => {
+    const accounts = new TestAccounts();
+    try {
+      await provide(accounts);
+    } finally {
+      await accounts.deleteAll();
+    }
+  },
+});
+
+/** Campo visible con ese nombre; Next.js conserva oculta la página anterior. */
+export function field(page: Page, name: string) {
+  return page.getByRole("textbox", { name, exact: true });
+}
+
+export async function signIn(page: Page, email: string, password: string) {
+  await field(page, "Correo").fill(email);
+  await field(page, "Contraseña").fill(password);
+  await page.getByRole("button", { name: "Ingresar" }).click();
+}
+
+export async function expectAccessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+}
+
+export { expect };
