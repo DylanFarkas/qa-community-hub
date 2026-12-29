@@ -60,8 +60,8 @@ test("una pregunta pasa por sus tres estados", async ({
   await page.getByRole("link", { name: "Ver la solución" }).click();
   await expect(solution).toBeInViewport();
 
-  // El muro también lo muestra.
-  await page.getByRole("link", { name: "Calidosos QA Hub" }).click();
+  // Las listas también lo muestran. En el perfil no estorban otras pruebas.
+  await page.getByRole("link", { name: "Mi perfil" }).click();
   const item = page
     .getByRole("list", { name: "Publicaciones" })
     .getByRole("listitem")

@@ -77,6 +77,17 @@ export class TestAccounts {
     return email;
   }
 
+  async usernameOf(email: string): Promise<string> {
+    const [user] = await this.findUsers([email]);
+    const { data, error } = await this.admin
+      .from("profiles")
+      .select("username")
+      .eq("id", user.id)
+      .single();
+    if (error) throw error;
+    return data.username;
+  }
+
   async setStatus(email: string, status: Enums["user_status"]) {
     const [user] = await this.findUsers([email]);
     if (!user) throw new Error(`No existe la cuenta ${email}`);

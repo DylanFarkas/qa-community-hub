@@ -49,7 +49,7 @@ test("el muro va de la más reciente a la más antigua, sin saltos ni repetidas"
     seen.push(...(await posts(page, marker).allTextContents()));
   }
   expect(seen).toEqual(titles.toReversed());
-  expect(new URL(page.url()).searchParams.get("before")).toMatch(/Z_\d+$/);
+  expect(new URL(page.url()).searchParams.get("cursor")).toMatch(/Z_\d+$/);
   // Cada página empieza desde arriba.
   await expect
     .poll(() => page.evaluate(() => window.scrollY))
@@ -114,14 +114,14 @@ test("una dirección con un cursor inválido muestra el muro", async ({
   await expect(sessionMenu(page)).toBeVisible();
   await accounts.publish(email, ["Una publicación cualquiera"]);
 
-  for (const before of ["x", "2026-12-29T00:00:00Z,id.gt.0_1", "_"]) {
-    await page.goto(`/?before=${encodeURIComponent(before)}`);
+  for (const cursor of ["x", "2026-12-29T00:00:00Z,id.gt.0_1", "_"]) {
+    await page.goto(`/?cursor=${encodeURIComponent(cursor)}`);
     await expect(
       page.getByRole("link", { name: "Una publicación cualquiera" }).first(),
     ).toBeVisible();
   }
-  await page.goto("/?before=2001-01-01T00:00:00Z_1");
+  await page.goto("/?cursor=2001-01-01T00:00:00Z_1");
   await expect(
-    page.getByText("No hay publicaciones más antiguas."),
+    page.getByText("No hay más publicaciones."),
   ).toBeVisible();
 });
