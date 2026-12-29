@@ -448,6 +448,7 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          job_title: string
           must_change_password: boolean
           role: Database["public"]["Enums"]["user_role"]
           status: Database["public"]["Enums"]["user_status"]
@@ -536,6 +537,15 @@ export type Database = {
       set_avatar: { Args: { path?: string }; Returns: undefined }
       set_solution: {
         Args: { post_id: number; reply_id?: number }
+        Returns: undefined
+      }
+      update_account: {
+        Args: {
+          account_id: string
+          new_full_name: string
+          new_job_title: string
+          new_role: Database["public"]["Enums"]["user_role"]
+        }
         Returns: undefined
       }
       update_post: {
