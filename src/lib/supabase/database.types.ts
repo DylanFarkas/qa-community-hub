@@ -20,6 +20,7 @@ export type Database = {
           full_name: string
           id: string
           job_title: string | null
+          must_change_password: boolean
           role: Database["public"]["Enums"]["user_role"]
           status: Database["public"]["Enums"]["user_status"]
           updated_at: string
@@ -31,6 +32,7 @@ export type Database = {
           full_name: string
           id: string
           job_title?: string | null
+          must_change_password?: boolean
           role?: Database["public"]["Enums"]["user_role"]
           status?: Database["public"]["Enums"]["user_status"]
           updated_at?: string
@@ -41,6 +43,7 @@ export type Database = {
           full_name?: string
           id?: string
           job_title?: string | null
+          must_change_password?: boolean
           role?: Database["public"]["Enums"]["user_role"]
           status?: Database["public"]["Enums"]["user_status"]
           updated_at?: string
@@ -53,7 +56,41 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      list_accounts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          must_change_password: boolean
+          role: Database["public"]["Enums"]["user_role"]
+          status: Database["public"]["Enums"]["user_status"]
+          username: string
+        }[]
+      }
+      my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          full_name: string
+          id: string
+          must_change_password: boolean
+          role: Database["public"]["Enums"]["user_role"]
+          status: Database["public"]["Enums"]["user_status"]
+          username: string
+        }[]
+      }
+      require_password_change: {
+        Args: { account_id: string }
+        Returns: undefined
+      }
+      set_account_status: {
+        Args: {
+          account_id: string
+          new_status: Database["public"]["Enums"]["user_status"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       user_role: "member" | "admin"
