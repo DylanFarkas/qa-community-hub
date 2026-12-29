@@ -84,7 +84,7 @@ export function ReplyForm<T>({
     >
       <TextareaField
         label={label}
-        description="Puedes usar Markdown. No incluyas datos de clientes, credenciales ni información interna del banco."
+        description="Puedes usar Markdown y mencionar a alguien con @usuario. No incluyas datos de clientes, credenciales ni información interna del banco."
         className="min-h-24"
         error={errors.body?.message}
         {...register("body")}

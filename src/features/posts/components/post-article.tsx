@@ -15,6 +15,7 @@ import { editPostPath } from "@/features/posts/paths";
 import type { Post } from "@/features/posts/queries";
 import { messageElementId } from "@/features/replies/message-id";
 import { formatDate } from "@/lib/format-date";
+import type { MentionPath } from "@/lib/markdown-mentions";
 import { cn } from "@/lib/utils";
 
 export function PostArticle({
@@ -23,6 +24,7 @@ export function PostArticle({
   hasReplies,
   isSaved,
   now,
+  mentionPath,
 }: {
   post: Post;
   isAuthor: boolean;
@@ -30,6 +32,7 @@ export function PostArticle({
   hasReplies: boolean;
   isSaved: boolean;
   now: Date;
+  mentionPath: MentionPath;
 }) {
   return (
     <article className="flex flex-col gap-5">
@@ -63,7 +66,11 @@ export function PostArticle({
         )}
       </header>
 
-      <Markdown text={post.body} idPrefix={`post-${post.id}`} />
+      <Markdown
+        text={post.body}
+        idPrefix={`post-${post.id}`}
+        mentionPath={mentionPath}
+      />
 
       <AttachmentList files={post.attachments} />
 

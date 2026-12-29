@@ -140,7 +140,7 @@ function PostForm({ categories, post }: PostFormProps) {
         />
         <TextareaField
           label="Contenido"
-          description="Puedes usar Markdown: **negrita**, `código`, listas y tablas."
+          description="Puedes usar Markdown: **negrita**, `código`, listas y tablas. Menciona a alguien con @usuario."
           className="min-h-48"
           error={errors.body?.message}
           {...register("body")}

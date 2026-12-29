@@ -3,6 +3,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 import { isTooComplex, remarkSafeTree } from "@/lib/markdown-limits";
+import { remarkMentions, type MentionPath } from "@/lib/markdown-mentions";
 
 const EXTERNAL_LINK = /^([a-z][a-z0-9+.-]*:|\/\/)/i;
 
@@ -49,14 +50,25 @@ const components: Components = {
   },
 };
 
-function render(text: string, idPrefix: string): ReactNode {
+const noMentions: MentionPath = () => null;
+
+function render(
+  text: string,
+  idPrefix: string,
+  mentionPath: MentionPath,
+): ReactNode {
   if (isTooComplex(text)) return null;
   try {
     // Se llama como función, y no como componente, para atrapar sus errores.
     return ReactMarkdown({
       children: text,
       components,
-      remarkPlugins: [remarkGfm, remarkBreaks, remarkSafeTree],
+      remarkPlugins: [
+        remarkGfm,
+        remarkBreaks,
+        remarkSafeTree,
+        [remarkMentions, mentionPath],
+      ],
       remarkRehypeOptions: {
         clobberPrefix: `${idPrefix}-`,
         footnoteLabel: "Notas",
@@ -75,14 +87,17 @@ function render(text: string, idPrefix: string): ReactNode {
 export function Markdown({
   text,
   idPrefix,
+  mentionPath = noMentions,
 }: {
   text: string;
   /** Distinto para cada texto de la página; evita que se repitan los id. */
   idPrefix: string;
+  /** Para enlazar las menciones; sin ella quedan como texto. */
+  mentionPath?: MentionPath;
 }) {
   return (
     <div className="markdown">
-      {render(text, idPrefix) ?? <p className="whitespace-pre-wrap">{text}</p>}
+      {render(text, idPrefix, mentionPath) ?? <p className="whitespace-pre-wrap">{text}</p>}
     </div>
   );
 }

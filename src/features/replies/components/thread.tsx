@@ -13,6 +13,7 @@ import {
   type Reply,
 } from "@/features/replies/thread";
 import { formatDateTime } from "@/lib/format-date";
+import type { MentionPath } from "@/lib/markdown-mentions";
 
 type ThreadProps = {
   post: Pick<Post, "id" | "kind" | "author" | "solutionId">;
@@ -20,6 +21,7 @@ type ThreadProps = {
   /** Las que guardó en favoritos quien lo está viendo. */
   savedReplyIds: Set<number | null>;
   userId: string;
+  mentionPath: MentionPath;
 };
 
 export function Thread({
@@ -27,6 +29,7 @@ export function Thread({
   replies,
   savedReplyIds,
   userId,
+  mentionPath,
 }: ThreadProps) {
   const answers = buildThread(replies);
   const count = answers.filter(({ body }) => body !== null).length;
@@ -49,6 +52,7 @@ export function Thread({
                 reply={answer}
                 post={post}
                 userId={userId}
+                mentionPath={mentionPath}
                 isSaved={savedReplyIds.has(answer.id)}
               />
               {answer.comments.length > 0 && (
@@ -62,6 +66,7 @@ export function Thread({
                         reply={comment}
                         post={post}
                         userId={userId}
+                        mentionPath={mentionPath}
                       />
                     </li>
                   ))}
@@ -81,8 +86,9 @@ function ThreadMessage({
   reply,
   post,
   userId,
+  mentionPath,
   isSaved,
-}: Pick<ThreadProps, "post" | "userId"> & {
+}: Pick<ThreadProps, "post" | "userId" | "mentionPath"> & {
   reply: Reply | Comment;
   /** Solo en las respuestas: los comentarios no se guardan. */
   isSaved?: boolean;
@@ -137,7 +143,11 @@ function ThreadMessage({
         </p>
       ) : (
         <>
-          <Markdown text={reply.body} idPrefix={`message-${reply.id}`} />
+          <Markdown
+            text={reply.body}
+            idPrefix={`message-${reply.id}`}
+            mentionPath={mentionPath}
+          />
           <AttachmentList files={reply.attachments} />
         </>
       )}

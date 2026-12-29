@@ -1,5 +1,7 @@
 import "server-only";
 import { cache } from "react";
+import { memberPath } from "@/features/members/paths";
+import type { MentionPath } from "@/lib/markdown-mentions";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -58,4 +60,11 @@ export async function listMembers(): Promise<
     username,
     fullName: full_name,
   }));
+}
+
+/** Para enlazar las menciones de un texto a los perfiles que existen. */
+export async function getMentionPath(): Promise<MentionPath> {
+  const members = await listMembers();
+  const usernames = new Set(members.map(({ username }) => username));
+  return (username) => (usernames.has(username) ? memberPath(username) : null);
 }
