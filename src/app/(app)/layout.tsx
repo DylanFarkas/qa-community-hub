@@ -8,6 +8,8 @@ import { HOME_PATH } from "@/features/auth/paths";
 import { requireActiveUser } from "@/features/auth/session";
 import { FAVORITES_PATH } from "@/features/favorites/paths";
 import { memberPath } from "@/features/members/paths";
+import { NotificationsLink } from "@/features/notifications/components/notifications-link";
+import { getUnreadNotifications } from "@/features/notifications/queries";
 import { PENDING_PATH } from "@/features/posts/paths";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
@@ -39,6 +41,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             Favoritos
           </Link>
           <Suspense>
+            <Notifications />
             <ProfileLink />
             <AccountsLink />
           </Suspense>
@@ -59,6 +62,16 @@ async function UserMenu() {
       </span>
       <SignOutButton variant="outline" size="sm" />
     </div>
+  );
+}
+
+async function Notifications() {
+  const user = await requireActiveUser();
+  return (
+    <NotificationsLink
+      userId={user.id}
+      unread={await getUnreadNotifications()}
+    />
   );
 }
 
