@@ -34,8 +34,8 @@ export async function updateSession(request: NextRequest) {
 
   // No ejecutar nada entre createServerClient y getClaims: es lo que refresca
   // la sesión y verifica la firma del token.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
 
-  // Devolver siempre este objeto; otro perdería las cookies refrescadas.
-  return response;
+  // Quien responda con otro objeto debe copiar las cookies de este.
+  return { response, isSignedIn: Boolean(data?.claims.sub) };
 }
