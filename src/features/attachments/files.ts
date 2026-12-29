@@ -39,10 +39,13 @@ export type Attachment = {
 /** Un archivo ya subido, como se envía al guardar. */
 export type FileReference = Pick<Attachment, "path" | "name">;
 
+/** "<cuenta>/<archivo>", como se guardan todos. */
+export const STORAGE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}$/;
+
 export const fileReferencesSchema = z
   .array(
     z.object({
-      path: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}$/),
+      path: z.string().regex(STORAGE_PATH),
       name: z.string().min(1).max(150),
     }),
   )

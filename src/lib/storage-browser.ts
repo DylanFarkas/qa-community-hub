@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
  * y el espacio disponible. Devuelve su ruta, o null si no se pudo.
  */
 export async function uploadFile(
-  file: File,
+  file: Blob,
   contentType: string,
 ): Promise<string | null> {
   const supabase = createClient();

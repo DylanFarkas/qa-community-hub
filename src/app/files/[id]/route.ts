@@ -1,10 +1,11 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
+import {
+  fileNotFound,
+  redirectToFile,
+} from "@/features/attachments/file-response";
 import { isViewable } from "@/features/attachments/files";
 import { parsePostId } from "@/features/posts/paths";
-import { createFileUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
-
-const URL_SECONDS = 600;
 
 /** Abre un adjunto. Las reglas de acceso deciden si quien lo pide puede verlo. */
 export async function GET(
@@ -12,7 +13,7 @@ export async function GET(
   { params }: RouteContext<"/files/[id]">,
 ) {
   const id = parsePostId((await params).id);
-  if (!id) return notFound();
+  if (!id) return fileNotFound();
 
   const supabase = await createClient();
   const { data: file } = await supabase
@@ -20,30 +21,10 @@ export async function GET(
     .select("path, name, mime_type")
     .eq("id", id)
     .maybeSingle();
-  if (!file) return notFound();
+  if (!file) return fileNotFound();
 
-  const url = await createFileUrl(
+  return redirectToFile(
     file.path,
-    URL_SECONDS,
     isViewable({ mimeType: file.mime_type }) ? undefined : file.name,
   );
-  if (!url) return notFound();
-
-  const response = NextResponse.redirect(url);
-  // Al volver a la página, las imágenes no se descargan de nuevo.
-  response.headers.set(
-    "Cache-Control",
-    `private, max-age=${URL_SECONDS / 2}`,
-  );
-  return response;
-}
-
-function notFound() {
-  return new NextResponse("El archivo no existe o no puedes verlo.", {
-    status: 404,
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "private, no-store",
-    },
-  });
 }
