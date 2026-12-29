@@ -14,8 +14,11 @@ export function editPostPath(id: number): string {
 }
 
 /** Página del muro que sigue a ese cursor; sin él, la primera. */
-export function feedPath(cursor: string | null): string {
-  return withQuery(HOME_PATH, { cursor });
+export function feedPath(
+  cursor: string | null,
+  filters: Record<string, string | null> = {},
+): string {
+  return withQuery(HOME_PATH, { ...filters, cursor });
 }
 
 export function pendingPath(order: PostOrder, cursor: string | null): string {
