@@ -97,7 +97,11 @@ export class TestAccounts {
   }
 
   /** Publica como esa persona, sin pasar por la pantalla. Devuelve los id. */
-  async publish(email: string, titles: string[]): Promise<number[]> {
+  async publish(
+    email: string,
+    titles: string[],
+    kind: Enums["post_kind"] = "question",
+  ): Promise<number[]> {
     const { client } = await this.sessionFor(email);
     const category = await client
       .from("categories")
@@ -111,7 +115,7 @@ export class TestAccounts {
     // Una por una, para que el orden de publicación sea el de la lista.
     for (const title of titles) {
       const { data, error } = await client.rpc("create_post", {
-        kind: "question",
+        kind,
         title,
         body: "Contenido de prueba.",
         category_id: category.data.id,
