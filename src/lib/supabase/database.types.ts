@@ -162,6 +162,65 @@ export type Database = {
         }
         Relationships: []
       }
+      replies: {
+        Row: {
+          author_id: string
+          body: string | null
+          created_at: string
+          deleted_at: string | null
+          edited_at: string | null
+          id: number
+          parent_id: number | null
+          post_id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: never
+          parent_id?: number | null
+          post_id: number
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: never
+          parent_id?: number | null
+          post_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "replies_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replies_parent_fkey"
+            columns: ["parent_id", "post_id"]
+            isOneToOne: false
+            referencedRelation: "replies"
+            referencedColumns: ["id", "post_id"]
+          },
+          {
+            foreignKeyName: "replies_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tags: {
         Row: {
           created_at: string
@@ -199,7 +258,12 @@ export type Database = {
         }
         Returns: number
       }
+      create_reply: {
+        Args: { body: string; parent_id?: number; post_id: number }
+        Returns: number
+      }
       delete_post: { Args: { post_id: number }; Returns: undefined }
+      delete_reply: { Args: { reply_id: number }; Returns: undefined }
       list_accounts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -243,6 +307,10 @@ export type Database = {
           tags?: string[]
           title: string
         }
+        Returns: undefined
+      }
+      update_reply: {
+        Args: { body: string; reply_id: number }
         Returns: undefined
       }
     }
