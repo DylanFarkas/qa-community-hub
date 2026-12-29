@@ -1,5 +1,12 @@
 import type { Page } from "@playwright/test";
-import { expect, expectAccessible, field, signIn, test } from "./support/test";
+import {
+  expect,
+  expectAccessible,
+  field,
+  sessionMenu,
+  signIn,
+  test,
+} from "./support/test";
 import type { TestAccounts } from "./support/accounts";
 
 async function openAccountsAsAdmin(page: Page, accounts: TestAccounts) {
@@ -64,7 +71,7 @@ test("un administrador aprueba una cuenta y luego la desactiva", async ({
   const person = await (await browser.newContext()).newPage();
   await person.goto("/sign-in");
   await signIn(person, email, accounts.password);
-  await expect(person.getByRole("heading", { name: /^Hola/ })).toBeVisible();
+  await expect(sessionMenu(person)).toBeVisible();
 
   await active.getByRole("button", { name: "Desactivar" }).click();
   await dialog.getByRole("button", { name: "Desactivar" }).click();
@@ -87,9 +94,7 @@ test("una contraseña temporal cierra las sesiones y obliga a cambiarla", async 
   const oldSession = await (await browser.newContext()).newPage();
   await oldSession.goto("/sign-in");
   await signIn(oldSession, email, accounts.password);
-  await expect(
-    oldSession.getByRole("heading", { name: /^Hola/ }),
-  ).toBeVisible();
+  await expect(sessionMenu(oldSession)).toBeVisible();
 
   await openAccountsAsAdmin(page, accounts);
   const row = accountIn(page, "Activas", email);
@@ -129,7 +134,7 @@ test("una contraseña temporal cierra las sesiones y obliga a cambiarla", async 
 
   await password.fill("Definitiva#2026");
   await save.click();
-  await expect(person.getByRole("heading", { name: /^Hola/ })).toBeVisible();
+  await expect(sessionMenu(person)).toBeVisible();
 
   await page.reload();
   await expect(row).toBeVisible();
@@ -144,7 +149,7 @@ test("para un integrante, la administración no existe", async ({
   const other = await accounts.create("Prueba Ajena", { status: "pending" });
   await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
-  await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
+  await expect(sessionMenu(page)).toBeVisible();
   await expect(page.getByRole("link", { name: /Cuentas/ })).toHaveCount(0);
 
   await page.goto("/admin/accounts");

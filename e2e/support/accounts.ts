@@ -62,6 +62,41 @@ export class TestAccounts {
     await this.updateProfile(user.id, { status });
   }
 
+  /** Publica como esa persona, sin pasar por la pantalla. Devuelve los id. */
+  async publish(email: string, titles: string[]): Promise<number[]> {
+    const client = createClient<Database>(
+      requiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
+      requiredEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+      { auth: { persistSession: false, autoRefreshToken: false } },
+    );
+    const session = await client.auth.signInWithPassword({
+      email,
+      password: this.password,
+    });
+    if (session.error) throw session.error;
+    const category = await client
+      .from("categories")
+      .select("id")
+      .eq("is_active", true)
+      .limit(1)
+      .single();
+    if (category.error) throw category.error;
+
+    const ids: number[] = [];
+    // Una por una, para que el orden de publicación sea el de la lista.
+    for (const title of titles) {
+      const { data, error } = await client.rpc("create_post", {
+        kind: "question",
+        title,
+        body: "Contenido de prueba.",
+        category_id: category.data.id,
+      });
+      if (error) throw error;
+      ids.push(data);
+    }
+    return ids;
+  }
+
   async deleteAll() {
     const users = await this.findUsers([...this.emails]);
 

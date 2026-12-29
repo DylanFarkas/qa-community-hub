@@ -1,5 +1,11 @@
 import type { BrowserContext } from "@playwright/test";
-import { expect, field, signIn, test } from "./support/test";
+import {
+  expect,
+  field,
+  sessionMenu,
+  signIn,
+  test,
+} from "./support/test";
 
 const COOKIE = /^sb-[a-z]+-auth-token(\.\d+)?$/;
 const PREFIX = "base64-";
@@ -39,7 +45,7 @@ test("una sesión vencida se renueva sin volver a ingresar", async ({
   const email = await accounts.create("Prueba Vencida", { status: "active" });
   await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
-  await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
+  await expect(sessionMenu(page)).toBeVisible();
 
   const before = await readSession(context);
   const original = before.session.refresh_token;
@@ -47,7 +53,7 @@ test("una sesión vencida se renueva sin volver a ingresar", async ({
   await writeSession(context, before);
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
+  await expect(sessionMenu(page)).toBeVisible();
   const after = await readSession(context);
   expect(after.session.refresh_token).not.toBe(original);
   expect(after.session.expires_at * 1000).toBeGreaterThan(Date.now());
@@ -61,7 +67,7 @@ test("una sesión con la identidad alterada no se acepta", async ({
   const email = await accounts.create("Prueba Alterada", { status: "active" });
   await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
-  await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
+  await expect(sessionMenu(page)).toBeVisible();
 
   // Mismo token, con otro usuario dentro: la firma deja de coincidir.
   const current = await readSession(context);

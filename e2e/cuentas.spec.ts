@@ -1,4 +1,11 @@
-import { expect, expectAccessible, field, signIn, test } from "./support/test";
+import {
+  expect,
+  expectAccessible,
+  field,
+  sessionMenu,
+  signIn,
+  test,
+} from "./support/test";
 
 test("una persona se registra, espera la aprobación y entra", async ({
   page,
@@ -35,15 +42,22 @@ test("una persona se registra, espera la aprobación y entra", async ({
   await expect(pending).toBeVisible();
   await page.goto("/");
   await expect(page).toHaveURL("/account-status");
-  const home = await page.request.get("/");
-  expect(await home.text()).not.toContain("Hola,");
+
+  // Tampoco recibe el contenido escondido en la respuesta del servidor.
+  const author = await accounts.create("Prueba Autora", { status: "active" });
+  const [post] = await accounts.publish(author, ["Una pregunta reservada"]);
+  for (const path of ["/", `/posts/${post}`]) {
+    const response = await page.request.get(path);
+    expect(await response.text()).not.toContain("Una pregunta reservada");
+  }
 
   await accounts.setStatus(email, "active");
   await page.getByRole("button", { name: "Comprobar de nuevo" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Hola, Prueba Registro" }),
-  ).toBeVisible();
+  await expect(sessionMenu(page)).toBeVisible();
   await expect(page).toHaveURL("/");
+  await expect(
+    page.getByRole("link", { name: "Una pregunta reservada" }).first(),
+  ).toBeVisible();
   await expectAccessible(page);
 });
 
@@ -82,19 +96,19 @@ test("al ingresar se vuelve a la página solicitada y al salir se cierra", async
 
   await signIn(page, email, accounts.password);
   await expect(page).toHaveURL("/?tag=api");
-  const greeting = page.getByRole("heading", { name: "Hola, Prueba Activa" });
-  await expect(greeting).toBeVisible();
+  const menu = sessionMenu(page);
+  await expect(menu).toBeVisible();
 
   // Con la sesión abierta, la página de ingreso lleva al inicio.
   await page.goto("/sign-in");
   await expect(page).toHaveURL("/");
-  await expect(greeting).toBeVisible();
+  await expect(menu).toBeVisible();
 
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL("/sign-in");
   await page.goBack();
   await expect(page).toHaveURL(/\/sign-in/);
-  await expect(greeting).toBeHidden();
+  await expect(menu).toBeHidden();
 });
 
 test("al desactivar una cuenta pierde el acceso sin cerrar sesión", async ({
@@ -104,7 +118,7 @@ test("al desactivar una cuenta pierde el acceso sin cerrar sesión", async ({
   const email = await accounts.create("Prueba Retirada", { status: "active" });
   await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
-  await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
+  await expect(sessionMenu(page)).toBeVisible();
 
   await accounts.setStatus(email, "inactive");
   await page.reload();
@@ -122,7 +136,7 @@ test("si se borra la cuenta, la sesión abierta no entra en un bucle", async ({
   const email = await accounts.create("Prueba Borrada", { status: "active" });
   await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
-  await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
+  await expect(sessionMenu(page)).toBeVisible();
 
   await accounts.deleteAll();
   await page.reload();

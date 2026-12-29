@@ -25,6 +25,13 @@ export async function signIn(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Ingresar" }).click();
 }
 
+/** Solo aparece cuando la cuenta está activa y ya se comprobó en el servidor. */
+export function sessionMenu(page: Page) {
+  return page
+    .getByRole("banner")
+    .getByRole("button", { name: "Cerrar sesión" });
+}
+
 export async function expectAccessible(page: Page) {
   // A mitad de una animación los colores todavía son semitransparentes.
   await page.evaluate(() =>
