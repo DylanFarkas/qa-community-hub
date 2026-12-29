@@ -6,7 +6,6 @@ import { useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { SelectField } from "@/components/select-field";
 import { TextField } from "@/components/text-field";
-import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import {
   FieldError,
@@ -16,6 +15,7 @@ import {
 } from "@/components/ui/field";
 import { AttachmentsField } from "@/features/attachments/components/attachments-field";
 import { useAttachments } from "@/features/attachments/components/use-attachments";
+import { MentionTextareaField } from "@/features/members/components/mention-textarea-field";
 import { createPost, updatePost } from "@/features/posts/actions";
 import { postPath } from "@/features/posts/paths";
 import type { Category, Post } from "@/features/posts/queries";
@@ -138,9 +138,9 @@ function PostForm({ categories, post }: PostFormProps) {
           error={errors.title?.message}
           {...register("title")}
         />
-        <TextareaField
+        <MentionTextareaField
           label="Contenido"
-          description="Puedes usar Markdown: **negrita**, `código`, listas y tablas. Menciona a alguien con @usuario."
+          description="Puedes usar Markdown: **negrita**, `código`, listas y tablas. Menciona a alguien con @."
           className="min-h-48"
           error={errors.body?.message}
           {...register("body")}

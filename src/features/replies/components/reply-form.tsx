@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useTransition } from "react";
 import { useForm } from "react-hook-form";
-import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { AttachmentsField } from "@/features/attachments/components/attachments-field";
@@ -12,6 +11,7 @@ import type {
   Attachment,
   FileReference,
 } from "@/features/attachments/files";
+import { MentionTextareaField } from "@/features/members/components/mention-textarea-field";
 import { replySchema, type ReplyValues } from "@/features/replies/schemas";
 import type { ActionResult } from "@/lib/action-result";
 import { applyActionErrors } from "@/lib/apply-action-errors";
@@ -82,9 +82,9 @@ export function ReplyForm<T>({
       noValidate
       className="flex flex-col gap-3"
     >
-      <TextareaField
+      <MentionTextareaField
         label={label}
-        description="Puedes usar Markdown y mencionar a alguien con @usuario. No incluyas datos de clientes, credenciales ni información interna del banco."
+        description="Puedes usar Markdown y mencionar a alguien con @. No incluyas datos de clientes, credenciales ni información interna del banco."
         className="min-h-24"
         error={errors.body?.message}
         {...register("body")}
