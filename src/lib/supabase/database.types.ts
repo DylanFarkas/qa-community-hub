@@ -498,6 +498,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activity_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_members: number
+          answers: number
+          comments: number
+          duplicate_questions: number
+          favorites: number
+          first_answer_seconds: number
+          participating_members: number
+          pending_questions: number
+          posts: number
+          questions: number
+          solved_questions: number
+        }[]
+      }
       category_usage: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -651,6 +667,31 @@ export type Database = {
       set_solution: {
         Args: { post_id: number; reply_id?: number }
         Returns: undefined
+      }
+      storage_usage: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          files: number
+          limit_bytes: number
+          used_bytes: number
+        }[]
+      }
+      top_categories: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          messages: number
+          name: string
+          posts: number
+        }[]
+      }
+      top_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          full_name: string
+          messages: number
+          posts: number
+          username: string
+        }[]
       }
       update_account: {
         Args: {
