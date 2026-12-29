@@ -1,5 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
-import { test as base, expect, type Page } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type BrowserContext,
+  type Page,
+} from "@playwright/test";
 import { TestAccounts } from "./accounts";
 
 export const test = base.extend<{ accounts: TestAccounts }>({
@@ -25,15 +30,14 @@ export async function signIn(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Ingresar" }).click();
 }
 
-/** Abre una página con la sesión de esa persona, sin pasar por el ingreso. */
-export async function openAs(
-  page: Page,
+/** Da a un navegador la sesión de esa persona, sin pasar por el ingreso. */
+export async function addSession(
+  context: BrowserContext,
   accounts: TestAccounts,
   email: string,
-  path: string,
 ) {
   const { cookies } = await accounts.sessionFor(email);
-  await page.context().addCookies(
+  await context.addCookies(
     Array.from(cookies, ([name, value]) => ({
       name,
       value,
@@ -41,6 +45,16 @@ export async function openAs(
       path: "/",
     })),
   );
+}
+
+/** Abre una página con la sesión de esa persona. */
+export async function openAs(
+  page: Page,
+  accounts: TestAccounts,
+  email: string,
+  path: string,
+) {
+  await addSession(page.context(), accounts, email);
   await page.goto(path);
   await expect(page).toHaveURL(path);
 }

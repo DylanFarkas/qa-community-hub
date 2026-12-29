@@ -166,6 +166,20 @@ export class TestAccounts {
     return data;
   }
 
+  /** Archivos que esa persona tiene en el almacenamiento, publicados o no. */
+  async filesOf(email: string): Promise<string[]> {
+    const [user] = await this.findUsers([email]);
+    return this.listFiles(user.id);
+  }
+
+  private async listFiles(userId: string): Promise<string[]> {
+    const { data, error } = await this.admin.storage
+      .from("attachments")
+      .list(userId);
+    if (error) throw error;
+    return data.map(({ name }) => `${userId}/${name}`);
+  }
+
   async deleteAll() {
     const users = await this.findUsers([...this.emails]);
 
@@ -190,6 +204,13 @@ export class TestAccounts {
     if (deleted.error) throw deleted.error;
 
     for (const user of users) {
+      const files = await this.listFiles(user.id);
+      if (files.length > 0) {
+        const removed = await this.admin.storage
+          .from("attachments")
+          .remove(files);
+        if (removed.error) throw removed.error;
+      }
       const { error } = await this.admin.auth.admin.deleteUser(user.id);
       if (error) throw error;
     }
