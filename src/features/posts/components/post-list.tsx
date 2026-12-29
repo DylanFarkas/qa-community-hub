@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { PostKindAndCategory, PostTags } from "@/features/posts/components/post-meta";
+import {
+  PostClassification,
+  PostTags,
+} from "@/features/posts/components/post-meta";
 import { postPath } from "@/features/posts/paths";
 import type { PostSummary } from "@/features/posts/queries";
 import { formatDate } from "@/lib/format-date";
@@ -9,7 +12,7 @@ export function PostList({ posts }: { posts: PostSummary[] }) {
     <ul aria-label="Publicaciones" className="divide-y border-y">
       {posts.map((post) => (
         <li key={post.id} className="flex flex-col gap-2 py-4">
-          <PostKindAndCategory post={post} />
+          <PostClassification post={post} />
           <h2 className="text-lg font-semibold break-words">
             <Link href={postPath(post.id)} className="hover:text-primary">
               {post.title}

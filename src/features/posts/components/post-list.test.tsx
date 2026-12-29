@@ -9,6 +9,7 @@ it("muestra los datos de cada publicación y enlaza a ella", () => {
         {
           id: 7,
           kind: "contribution",
+          status: null,
           title: "Checklist de regresión",
           createdAt: "2026-12-29T03:00:00+00:00",
           editedAt: null,

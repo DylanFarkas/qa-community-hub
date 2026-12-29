@@ -42,7 +42,7 @@ async function PostDetail({ params }: Pick<Props, "params">) {
         isAuthor={post.author.id === user.id}
         hasReplies={replies.some(({ body }) => body !== null)}
       />
-      <Thread postId={post.id} replies={replies} userId={user.id} />
+      <Thread post={post} replies={replies} userId={user.id} />
     </>
   );
 }

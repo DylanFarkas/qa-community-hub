@@ -3,11 +3,12 @@ import { Markdown } from "@/components/markdown";
 import { buttonVariants } from "@/components/ui/button";
 import { DeletePostButton } from "@/features/posts/components/delete-post-button";
 import {
-  PostKindAndCategory,
+  PostClassification,
   PostTags,
 } from "@/features/posts/components/post-meta";
 import { editPostPath } from "@/features/posts/paths";
 import type { Post } from "@/features/posts/queries";
+import { messageElementId } from "@/features/replies/message-id";
 import { formatDate } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +25,7 @@ export function PostArticle({
   return (
     <article className="flex flex-col gap-5">
       <header className="flex flex-col gap-3">
-        <PostKindAndCategory post={post} />
+        <PostClassification post={post} />
         <h1 className="text-2xl font-semibold tracking-tight break-words">
           {post.title}
         </h1>
@@ -41,6 +42,14 @@ export function PostArticle({
             </>
           )}
         </p>
+        {post.solutionId && (
+          <a
+            href={`#${messageElementId(post.solutionId)}`}
+            className="w-fit text-sm font-medium text-status-solved underline underline-offset-3"
+          >
+            Ver la solución
+          </a>
+        )}
       </header>
 
       <Markdown text={post.body} idPrefix={`post-${post.id}`} />

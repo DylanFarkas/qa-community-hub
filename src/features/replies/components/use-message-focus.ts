@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-export function messageElementId(replyId: number): string {
-  return `reply-${replyId}`;
-}
+import { messageElementId } from "@/features/replies/message-id";
 
 /**
  * Lleva el foco a un mensaje del hilo cuando ya aparece en la página: el

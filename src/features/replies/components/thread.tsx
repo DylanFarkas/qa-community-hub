@@ -1,6 +1,8 @@
 import { Markdown } from "@/components/markdown";
+import type { Post } from "@/features/posts/queries";
 import { AnswerForm } from "@/features/replies/components/answer-form";
 import { Message } from "@/features/replies/components/message";
+import { messageElementId } from "@/features/replies/message-id";
 import {
   buildThread,
   type Comment,
@@ -8,9 +10,13 @@ import {
 } from "@/features/replies/thread";
 import { formatDateTime } from "@/lib/format-date";
 
-type ThreadProps = { postId: number; replies: Reply[]; userId: string };
+type ThreadProps = {
+  post: Pick<Post, "id" | "kind" | "author" | "solutionId">;
+  replies: Reply[];
+  userId: string;
+};
 
-export function Thread({ postId, replies, userId }: ThreadProps) {
+export function Thread({ post, replies, userId }: ThreadProps) {
   const answers = buildThread(replies);
   const count = answers.filter(({ body }) => body !== null).length;
 
@@ -28,7 +34,7 @@ export function Thread({ postId, replies, userId }: ThreadProps) {
         <ol aria-label="Respuestas" className="flex flex-col gap-6">
           {answers.map((answer) => (
             <li key={answer.id} className="flex flex-col gap-4 border-b pb-6">
-              <ThreadMessage reply={answer} postId={postId} userId={userId} />
+              <ThreadMessage reply={answer} post={post} userId={userId} />
               {answer.comments.length > 0 && (
                 <ol
                   aria-label={`Comentarios a la respuesta de ${answer.author.fullName}`}
@@ -38,7 +44,7 @@ export function Thread({ postId, replies, userId }: ThreadProps) {
                     <li key={comment.id}>
                       <ThreadMessage
                         reply={comment}
-                        postId={postId}
+                        post={post}
                         userId={userId}
                       />
                     </li>
@@ -49,29 +55,31 @@ export function Thread({ postId, replies, userId }: ThreadProps) {
           ))}
         </ol>
       )}
-      <AnswerForm postId={postId} />
+      <AnswerForm postId={post.id} />
     </section>
   );
 }
 
 function ThreadMessage({
   reply,
-  postId,
+  post,
   userId,
-}: {
-  reply: Reply | Comment;
-  postId: number;
-  userId: string;
-}) {
+}: Pick<ThreadProps, "post" | "userId"> & { reply: Reply | Comment }) {
   const replyingTo = "replyingTo" in reply ? reply.replyingTo : null;
 
   return (
     <Message
       id={reply.id}
-      postId={postId}
+      postId={post.id}
       authorName={reply.author.fullName}
       isDeleted={reply.body === null}
       ownBody={reply.author.id === userId ? reply.body : null}
+      isSolution={reply.id === post.solutionId}
+      canChooseSolution={
+        post.kind === "question" &&
+        post.author.id === userId &&
+        reply.parentId === null
+      }
       header={
         <p className="text-sm text-muted-foreground">
           <span className="font-medium text-foreground">
@@ -86,7 +94,7 @@ function ThreadMessage({
             <>
               {" · En respuesta a "}
               <a
-                href={`#reply-${replyingTo.id}`}
+                href={`#${messageElementId(replyingTo.id)}`}
                 className="underline underline-offset-3 hover:text-foreground"
               >
                 {replyingTo.author.fullName}

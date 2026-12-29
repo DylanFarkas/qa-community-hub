@@ -82,3 +82,27 @@ export async function deleteReply(replyId: number): Promise<ActionResult> {
   refresh();
   return { ok: true, data: undefined };
 }
+
+const solutionSchema = z.object({
+  postId: idSchema,
+  replyId: idSchema.nullable(),
+});
+
+/** Marca la solución de una pregunta propia; sin `replyId`, la retira. */
+export async function setSolution(solution: {
+  postId: number;
+  replyId: number | null;
+}): Promise<ActionResult> {
+  const input = solutionSchema.safeParse(solution);
+  if (!input.success) return invalidInput(input.error);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_solution", {
+    post_id: input.data.postId,
+    reply_id: input.data.replyId ?? undefined,
+  });
+  if (error) return databaseFailure(error);
+
+  refresh();
+  return { ok: true, data: undefined };
+}

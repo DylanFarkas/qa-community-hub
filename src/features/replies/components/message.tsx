@@ -1,14 +1,19 @@
 "use client";
 
+import { CheckIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { Button } from "@/components/ui/button";
-import { createReply, deleteReply, updateReply } from "@/features/replies/actions";
-import { ReplyForm } from "@/features/replies/components/reply-form";
 import {
-  messageElementId,
-  useMessageFocus,
-} from "@/features/replies/components/use-message-focus";
+  createReply,
+  deleteReply,
+  updateReply,
+} from "@/features/replies/actions";
+import { ReplyForm } from "@/features/replies/components/reply-form";
+import { SolutionButton } from "@/features/replies/components/solution-button";
+import { useMessageFocus } from "@/features/replies/components/use-message-focus";
+import { messageElementId } from "@/features/replies/message-id";
+import { cn } from "@/lib/utils";
 
 type MessageProps = {
   id: number;
@@ -17,6 +22,9 @@ type MessageProps = {
   isDeleted: boolean;
   /** Texto original, solo si lo escribió quien lo está viendo. */
   ownBody: string | null;
+  isSolution: boolean;
+  /** Es una respuesta y quien la ve hizo la pregunta. */
+  canChooseSolution: boolean;
   header: ReactNode;
   children: ReactNode;
 };
@@ -28,6 +36,8 @@ export function Message({
   authorName,
   isDeleted,
   ownBody,
+  isSolution,
+  canChooseSolution,
   header,
   children,
 }: MessageProps) {
@@ -47,8 +57,17 @@ export function Message({
       id={messageElementId(id)}
       tabIndex={-1}
       aria-label={`Mensaje de ${authorName}`}
-      className="flex scroll-mt-4 flex-col gap-2 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className={cn(
+        "flex scroll-mt-4 flex-col gap-2 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        isSolution && "border border-status-solved/50 p-4",
+      )}
     >
+      {isSolution && (
+        <p className="flex items-center gap-1.5 text-sm font-medium text-status-solved">
+          <CheckIcon aria-hidden className="size-4" />
+          Solución aceptada
+        </p>
+      )}
       {header}
       {isEditing ? (
         <ReplyForm
@@ -92,6 +111,9 @@ export function Message({
             </>
           )}
         </div>
+      )}
+      {!isDeleted && canChooseSolution && mode === "reading" && (
+        <SolutionButton postId={postId} replyId={id} isSolution={isSolution} />
       )}
       {!isDeleted && mode === "replying" && (
         <ReplyForm
