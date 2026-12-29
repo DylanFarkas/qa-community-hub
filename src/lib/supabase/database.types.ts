@@ -14,6 +14,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      attachments: {
+        Row: {
+          created_at: string
+          id: number
+          mime_type: string
+          name: string
+          path: string
+          post_id: number | null
+          reply_id: number | null
+          size: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          mime_type: string
+          name: string
+          path: string
+          post_id?: number | null
+          reply_id?: number | null
+          size: number
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          mime_type?: string
+          name?: string
+          path?: string
+          post_id?: number | null
+          reply_id?: number | null
+          size?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attachments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attachments_reply_id_fkey"
+            columns: ["reply_id"]
+            isOneToOne: false
+            referencedRelation: "replies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           created_at: string
@@ -318,6 +367,7 @@ export type Database = {
         Args: {
           body: string
           category_id: number
+          files?: Json
           kind: Database["public"]["Enums"]["post_kind"]
           tags?: string[]
           title: string
@@ -325,7 +375,12 @@ export type Database = {
         Returns: number
       }
       create_reply: {
-        Args: { body: string; parent_id?: number; post_id: number }
+        Args: {
+          body: string
+          files?: Json
+          parent_id?: number
+          post_id: number
+        }
         Returns: number
       }
       delete_post: { Args: { post_id: number }; Returns: undefined }
@@ -343,6 +398,7 @@ export type Database = {
           username: string
         }[]
       }
+      list_unused_files: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_account: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -421,6 +477,7 @@ export type Database = {
         Args: {
           body: string
           category_id: number
+          files?: Json
           post_id: number
           tags?: string[]
           title: string
@@ -428,7 +485,7 @@ export type Database = {
         Returns: undefined
       }
       update_reply: {
-        Args: { body: string; reply_id: number }
+        Args: { body: string; files?: Json; reply_id: number }
         Returns: undefined
       }
     }
