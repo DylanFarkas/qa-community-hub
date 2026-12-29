@@ -62,18 +62,24 @@ export class TestAccounts {
     await this.updateProfile(user.id, { status });
   }
 
-  /** Publica como esa persona, sin pasar por la pantalla. Devuelve los id. */
-  async publish(email: string, titles: string[]): Promise<number[]> {
+  /** Conexión a la base de datos con los permisos de esa persona. */
+  async clientFor(email: string) {
     const client = createClient<Database>(
       requiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
       requiredEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
       { auth: { persistSession: false, autoRefreshToken: false } },
     );
-    const session = await client.auth.signInWithPassword({
+    const { error } = await client.auth.signInWithPassword({
       email,
       password: this.password,
     });
-    if (session.error) throw session.error;
+    if (error) throw error;
+    return client;
+  }
+
+  /** Publica como esa persona, sin pasar por la pantalla. Devuelve los id. */
+  async publish(email: string, titles: string[]): Promise<number[]> {
+    const client = await this.clientFor(email);
     const category = await client
       .from("categories")
       .select("id")
@@ -100,15 +106,25 @@ export class TestAccounts {
   async deleteAll() {
     const users = await this.findUsers([...this.emails]);
 
-    // Una cuenta con publicaciones no se puede borrar.
-    const posts = await this.admin
+    // Una cuenta con publicaciones o respuestas no se puede borrar.
+    const authors = users.map(({ id }) => id).join();
+    const own = await this.admin
+      .from("posts")
+      .select("id")
+      .filter("author_id", "in", `(${authors})`);
+    if (own.error) throw own.error;
+    const posts = own.data.map(({ id }) => id).join();
+    // De una vez: un mensaje no se puede borrar antes que sus comentarios.
+    const replies = await this.admin
+      .from("replies")
+      .delete()
+      .or(`author_id.in.(${authors}),post_id.in.(${posts})`);
+    if (replies.error) throw replies.error;
+    const deleted = await this.admin
       .from("posts")
       .delete()
-      .in(
-        "author_id",
-        users.map(({ id }) => id),
-      );
-    if (posts.error) throw posts.error;
+      .filter("author_id", "in", `(${authors})`);
+    if (deleted.error) throw deleted.error;
 
     for (const user of users) {
       const { error } = await this.admin.auth.admin.deleteUser(user.id);
