@@ -93,3 +93,68 @@ test("cada persona escribe su propio cargo", async ({ page, accounts }) => {
   await expect(page.getByText("Cargo guardado.")).toBeVisible();
   await expect(page.getByText("Analista QA", { exact: true })).toHaveCount(0);
 });
+
+test("cada persona pone, cambia y quita su fotografía", async ({
+  page,
+  browser,
+  accounts,
+}) => {
+  const ana = await accounts.create("Prueba Ana Foto", { status: "active" });
+  const beto = await accounts.create("Prueba Beto Foto", { status: "active" });
+  const [post] = await accounts.publish(ana, ["Una pregunta con fotografía"]);
+  const profile = `/members/${await accounts.usernameOf(ana)}`;
+  await openAs(page, accounts, ana, profile);
+  await expect(page.getByText("PA", { exact: true })).toBeVisible();
+
+  const input = page.getByRole("button", { name: "Tu fotografía (opcional)" });
+  await input.setInputFiles({
+    name: "falsa.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("esto no es una imagen"),
+  });
+  await expect(page.getByText(/No se pudo usar esa imagen/)).toBeVisible();
+
+  const photo = {
+    name: "foto.png",
+    mimeType: "image/png",
+    buffer: await page.screenshot(),
+  };
+  const saved = page.getByText("Fotografía guardada.");
+  const avatar = page.locator("header img:visible");
+  await input.setInputFiles(photo);
+  await expect(saved).toBeVisible({ timeout: 20_000 });
+  await expect
+    .poll(() =>
+      avatar.evaluate((img: HTMLImageElement) => [
+        img.naturalWidth,
+        img.naturalHeight,
+      ]),
+    )
+    .toEqual([256, 256]);
+  await expectAccessible(page);
+  const first = (await avatar.getAttribute("src"))!;
+
+  // Al cambiarla, la anterior se borra.
+  await input.setInputFiles(photo);
+  await expect(avatar).not.toHaveAttribute("src", first, { timeout: 20_000 });
+  await expect(saved).toBeVisible();
+  await expect.poll(async () => (await accounts.filesOf(ana)).length).toBe(1);
+
+  // El resto del equipo la ve junto a lo que escribe, pero no la cambia.
+  const other = await (await browser.newContext()).newPage();
+  await openAs(other, accounts, beto, `/posts/${post}`);
+  const shown = other.locator("article header img");
+  await expect
+    .poll(() => shown.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBe(256);
+  await other.goto(profile);
+  await expect(other.locator("header img")).toBeVisible();
+  await expect(
+    other.getByRole("button", { name: "Tu fotografía (opcional)" }),
+  ).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Quitar fotografía" }).click();
+  await expect(page.getByText("Fotografía quitada.")).toBeVisible();
+  await expect(page.getByText("PA", { exact: true })).toBeVisible();
+  await expect.poll(() => accounts.filesOf(ana)).toEqual([]);
+});
