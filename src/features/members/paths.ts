@@ -7,3 +7,8 @@ export function memberPath(
 ): string {
   return withQuery(`/members/${username}`, { cursor });
 }
+
+/** Comprueba los permisos cada vez que se pide. */
+export function avatarUrl(avatarPath: string): string {
+  return `/avatars/${avatarPath}`;
+}

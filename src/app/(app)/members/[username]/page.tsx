@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { requireActiveUser } from "@/features/auth/session";
+import { AvatarForm } from "@/features/members/components/avatar-form";
+import { MemberAvatar } from "@/features/members/components/member-avatar";
 import { ProfileForm } from "@/features/members/components/profile-form";
 import { memberPath } from "@/features/members/paths";
 import { getMember } from "@/features/members/queries";
@@ -38,7 +40,9 @@ async function MemberProfile({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
+      <header className="flex items-start gap-4">
+        <MemberAvatar member={member} className="size-20 text-2xl" />
+        <div className="flex min-w-0 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold tracking-tight break-words">
             {member.fullName}
@@ -53,9 +57,15 @@ async function MemberProfile({ params, searchParams }: Props) {
           @{member.username} · En la comunidad desde el{" "}
           <time dateTime={member.joinedAt}>{formatDate(member.joinedAt)}</time>
         </p>
+        </div>
       </header>
 
-      {isOwn && <ProfileForm jobTitle={member.jobTitle} />}
+      {isOwn && (
+        <>
+          <AvatarForm hasAvatar={member.avatarPath !== null} />
+          <ProfileForm jobTitle={member.jobTitle} />
+        </>
+      )}
 
       <section aria-labelledby="member-posts" className="flex flex-col gap-4">
         <h2 id="member-posts" className="text-lg font-semibold">

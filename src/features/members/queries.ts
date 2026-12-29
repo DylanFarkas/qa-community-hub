@@ -8,6 +8,7 @@ export type Member = {
   fullName: string;
   username: string;
   jobTitle: string | null;
+  avatarPath: string | null;
   role: Database["public"]["Enums"]["user_role"];
   isActive: boolean;
   joinedAt: string;
@@ -19,7 +20,9 @@ export const getMember = cache(
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, full_name, username, job_title, role, status, created_at")
+      .select(
+        "id, full_name, username, job_title, avatar_path, role, status, created_at",
+      )
       .eq("username", username)
       .neq("status", "pending")
       .maybeSingle();
@@ -31,6 +34,7 @@ export const getMember = cache(
         fullName: data.full_name,
         username: data.username,
         jobTitle: data.job_title,
+        avatarPath: data.avatar_path,
         role: data.role,
         isActive: data.status === "active",
         joinedAt: data.created_at,

@@ -3,6 +3,7 @@ import { Markdown } from "@/components/markdown";
 import { buttonVariants } from "@/components/ui/button";
 import { AttachmentList } from "@/features/attachments/components/attachment-list";
 import { FavoriteButton } from "@/features/favorites/components/favorite-button";
+import { MemberAvatar } from "@/features/members/components/member-avatar";
 import { MemberLink } from "@/features/members/components/member-link";
 import { DeletePostButton } from "@/features/posts/components/delete-post-button";
 import {
@@ -37,18 +38,21 @@ export function PostArticle({
         <h1 className="text-2xl font-semibold tracking-tight break-words">
           {post.title}
         </h1>
-        <p className="text-sm text-muted-foreground">
-          <MemberLink member={post.author} />
-          {post.author.jobTitle && `, ${post.author.jobTitle}`} ·{" "}
-          <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
-          {post.editedAt && (
-            <>
-              {" · Editada el "}
-              <time dateTime={post.editedAt}>{formatDate(post.editedAt)}</time>
-            </>
-          )}
-          <WaitingTime post={post} now={now} />
-        </p>
+        <div className="flex items-center gap-2">
+          <MemberAvatar member={post.author} />
+          <p className="text-sm text-muted-foreground">
+            <MemberLink member={post.author} />
+            {post.author.jobTitle && `, ${post.author.jobTitle}`} ·{" "}
+            <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
+            {post.editedAt && (
+              <>
+                {" · Editada el "}
+                <time dateTime={post.editedAt}>{formatDate(post.editedAt)}</time>
+              </>
+            )}
+            <WaitingTime post={post} now={now} />
+          </p>
+        </div>
         {post.solutionId && (
           <a
             href={`#${messageElementId(post.solutionId)}`}

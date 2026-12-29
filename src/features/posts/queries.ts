@@ -29,6 +29,7 @@ export type PostSummary = {
     fullName: string;
     username: string;
     jobTitle: string | null;
+    avatarPath: string | null;
   };
   tags: string[];
 };
@@ -44,7 +45,7 @@ const PAGE_SIZE = 20;
 
 export const SUMMARY_COLUMNS = `id, kind, status, title, created_at, edited_at,
   category:categories!posts_category_id_fkey (id, name),
-  author:profiles!posts_author_id_fkey (id, full_name, username, job_title),
+  author:profiles!posts_author_id_fkey (id, full_name, username, job_title, avatar_path),
   tags (name)` as const;
 
 /** Categorías en las que se puede publicar, en el orden en que se muestran. */
@@ -177,6 +178,7 @@ type SummaryRow = {
     full_name: string;
     username: string;
     job_title: string | null;
+    avatar_path: string | null;
   };
   tags: { name: string }[];
 };
@@ -195,6 +197,7 @@ export function toSummary(row: SummaryRow): PostSummary {
       fullName: row.author.full_name,
       username: row.author.username,
       jobTitle: row.author.job_title,
+      avatarPath: row.author.avatar_path,
     },
     tags: row.tags
       .map(({ name }) => name)

@@ -17,7 +17,7 @@ it("muestra los datos de cada publicación y enlaza a ella", () => {
           createdAt: "2026-12-29T03:00:00+00:00",
           editedAt: null,
           category: { id: 1, name: "Buenas prácticas" },
-          author: { id: "a", fullName: "Ana Pérez", username: "ana.perez", jobTitle: null },
+          author: { id: "a", fullName: "Ana Pérez", username: "ana.perez", jobTitle: null, avatarPath: null },
           tags: ["regresión"],
         },
       ]}
@@ -47,7 +47,7 @@ it("dice cuánto lleva esperando una pregunta, solo si está pendiente", () => {
     createdAt: "2026-12-29T03:00:00+00:00",
     editedAt: null,
     category: { id: 1, name: "Consultas QA" },
-    author: { id: "a", fullName: "Ana Pérez", username: "ana.perez", jobTitle: null },
+    author: { id: "a", fullName: "Ana Pérez", username: "ana.perez", jobTitle: null, avatarPath: null },
     tags: [],
   };
   render(

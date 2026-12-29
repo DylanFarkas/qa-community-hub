@@ -5,7 +5,7 @@ function reply(id: number, parentId: number | null): Reply {
   return {
     id,
     parentId,
-    author: { id: `autor-${id}`, fullName: `Persona ${id}`, username: `p${id}` },
+    author: { id: `autor-${id}`, fullName: `Persona ${id}`, username: `p${id}`, avatarPath: null },
     body: "Texto",
     createdAt: "2026-12-29T12:00:00+00:00",
     editedAt: null,

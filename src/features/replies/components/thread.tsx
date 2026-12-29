@@ -1,5 +1,6 @@
 import { Markdown } from "@/components/markdown";
 import { AttachmentList } from "@/features/attachments/components/attachment-list";
+import { MemberAvatar } from "@/features/members/components/member-avatar";
 import { MemberLink } from "@/features/members/components/member-link";
 import type { Post } from "@/features/posts/queries";
 import { AnswerForm } from "@/features/replies/components/answer-form";
@@ -104,25 +105,28 @@ function ThreadMessage({
         reply.parentId === null
       }
       header={
-        <p className="text-sm text-muted-foreground">
-          <MemberLink member={reply.author} />
-          {" · "}
-          <time dateTime={reply.createdAt}>
-            {formatDateTime(reply.createdAt)}
-          </time>
-          {reply.editedAt && reply.body !== null && " · Editado"}
-          {replyingTo && (
-            <>
-              {" · En respuesta a "}
-              <a
-                href={`#${messageElementId(replyingTo.id)}`}
-                className="underline underline-offset-3 hover:text-foreground"
-              >
-                {replyingTo.author.fullName}
-              </a>
-            </>
-          )}
-        </p>
+        <div className="flex items-center gap-2">
+          <MemberAvatar member={reply.author} />
+          <p className="text-sm text-muted-foreground">
+            <MemberLink member={reply.author} />
+            {" · "}
+            <time dateTime={reply.createdAt}>
+              {formatDateTime(reply.createdAt)}
+            </time>
+            {reply.editedAt && reply.body !== null && " · Editado"}
+            {replyingTo && (
+              <>
+                {" · En respuesta a "}
+                <a
+                  href={`#${messageElementId(replyingTo.id)}`}
+                  className="underline underline-offset-3 hover:text-foreground"
+                >
+                  {replyingTo.author.fullName}
+                </a>
+              </>
+            )}
+          </p>
+        </div>
       }
     >
       {reply.body === null ? (
