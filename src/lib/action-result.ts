@@ -9,6 +9,10 @@ export type ActionResult<T = void> =
 
 export type ActionFailure = Extract<ActionResult, { ok: false }>;
 
+/** Para el código 42501 al guardar un texto que la persona no debe perder. */
+export const NO_ACCESS_MESSAGE =
+  "Tu sesión terminó o tu cuenta no está activa. Copia tu texto antes de volver a ingresar.";
+
 /** Convierte un error de Zod en un resultado con un mensaje por campo. */
 export function invalidInput(error: z.ZodError): ActionFailure {
   const { formErrors, fieldErrors } = z.flattenError(error);

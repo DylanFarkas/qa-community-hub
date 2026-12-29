@@ -10,6 +10,7 @@ import {
 import { parseTags } from "@/features/posts/tags";
 import {
   invalidInput,
+  NO_ACCESS_MESSAGE,
   type ActionFailure,
   type ActionResult,
 } from "@/lib/action-result";
@@ -19,11 +20,11 @@ import { z } from "@/lib/zod";
 // La base de datos comprueba que la cuenta esté activa y que la publicación sea
 // de quien la cambia; aquí solo se traduce el error.
 const MESSAGES: Record<string, string> = {
-  "42501":
-    "Tu sesión terminó o tu cuenta no está activa. Copia tu texto antes de volver a ingresar.",
+  "42501": NO_ACCESS_MESSAGE,
   P0002: "Esta publicación ya no existe o no es tuya.",
   "22023":
     "La categoría ya no está disponible o las etiquetas no son válidas. Revísalas.",
+  P0001: "Ya tiene respuestas, así que no se puede eliminar.",
   "23514": "Hay datos que no son válidos. Revisa el formulario.",
 };
 

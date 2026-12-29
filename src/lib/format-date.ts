@@ -4,7 +4,18 @@ const longDate = new Intl.DateTimeFormat("es-CO", {
   timeZone: "America/Bogota",
 });
 
+const dateAndTime = new Intl.DateTimeFormat("es-CO", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "America/Bogota",
+});
+
 /** "29 de diciembre de 2026" */
 export function formatDate(value: string): string {
   return longDate.format(new Date(value));
+}
+
+/** "29/12/2026, 7:14 a. m." */
+export function formatDateTime(value: string): string {
+  return dateAndTime.format(new Date(value));
 }

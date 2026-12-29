@@ -1,7 +1,6 @@
 import { isValidTag, MAX_TAGS, parseTags } from "@/features/posts/tags";
+import { markdownSchema } from "@/lib/markdown-schema";
 import { z } from "@/lib/zod";
-
-export const MAX_BODY_LENGTH = 20_000;
 
 export const POST_KINDS = ["question", "contribution"] as const;
 export type PostKind = (typeof POST_KINDS)[number];
@@ -14,18 +13,6 @@ const titleSchema = z
     abort: true,
   })
   .max(150, "Usa 150 caracteres como máximo.");
-
-const bodySchema = z
-  .string()
-  .overwrite((value) => value.replace(/\r\n?/g, "\n").trimEnd())
-  .refine((value) => value.trim() !== "", {
-    error: "Escribe el contenido.",
-    abort: true,
-  })
-  .max(
-    MAX_BODY_LENGTH,
-    `Usa ${MAX_BODY_LENGTH.toLocaleString("es-CO")} caracteres como máximo.`,
-  );
 
 const tagsSchema = z.string().check((ctx) => {
   const tags = parseTags(ctx.value);
@@ -48,7 +35,7 @@ const tagsSchema = z.string().check((ctx) => {
 /** Lo que se puede cambiar después de publicar. */
 export const editPostSchema = z.object({
   title: titleSchema,
-  body: bodySchema,
+  body: markdownSchema({ max: 20_000, required: "Escribe el contenido." }),
   // El valor de una lista desplegable siempre es texto.
   categoryId: z.string().regex(/^[1-9]\d{0,14}$/, "Elige una categoría."),
   tags: tagsSchema,
