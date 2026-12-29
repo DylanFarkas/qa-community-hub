@@ -10,6 +10,8 @@ import {
 type SelectFieldProps = Omit<ComponentProps<typeof NativeSelect>, "id"> &
   FormFieldProps & {
     placeholder: string;
+    /** Permite volver a la opción vacía; por ejemplo, "Todos" en un filtro. */
+    allowEmpty?: boolean;
     options: { value: string | number; label: string }[];
   };
 
@@ -18,6 +20,7 @@ export function SelectField({
   description,
   error,
   placeholder,
+  allowEmpty = false,
   options,
   ...props
 }: SelectFieldProps) {
@@ -25,7 +28,7 @@ export function SelectField({
     <FormField label={label} description={description} error={error}>
       {(control) => (
         <NativeSelect className="w-full *:[select]:h-10" {...control} {...props}>
-          <NativeSelectOption value="" disabled>
+          <NativeSelectOption value="" disabled={!allowEmpty}>
             {placeholder}
           </NativeSelectOption>
           {options.map((option) => (
