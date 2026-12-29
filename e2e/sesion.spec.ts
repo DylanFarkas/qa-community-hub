@@ -37,7 +37,7 @@ test("una sesión vencida se renueva sin volver a ingresar", async ({
   accounts,
 }) => {
   const email = await accounts.create("Prueba Vencida", { status: "active" });
-  await page.goto("/ingresar");
+  await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
   await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
 
@@ -59,7 +59,7 @@ test("una sesión con la identidad alterada no se acepta", async ({
   accounts,
 }) => {
   const email = await accounts.create("Prueba Alterada", { status: "active" });
-  await page.goto("/ingresar");
+  await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
   await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
 
@@ -73,13 +73,13 @@ test("una sesión con la identidad alterada no se acepta", async ({
   await writeSession(context, current);
 
   await page.goto("/");
-  await expect(page).toHaveURL("/ingresar");
+  await expect(page).toHaveURL("/sign-in");
 });
 
 test.describe("sin JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  for (const path of ["/ingresar", "/registro"]) {
+  for (const path of ["/sign-in", "/sign-up"]) {
     test(`la contraseña no termina en la dirección de ${path}`, async ({
       page,
     }) => {

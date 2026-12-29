@@ -75,8 +75,8 @@ export function AccountList({
       {SECTIONS.map(({ status, title, empty }) => {
         const group = accounts.filter((account) => account.status === status);
         return (
-          <section key={status} aria-labelledby={`cuentas-${status}`}>
-            <h2 id={`cuentas-${status}`} className="font-semibold">
+          <section key={status} aria-labelledby={`accounts-${status}`}>
+            <h2 id={`accounts-${status}`} className="font-semibold">
               {title}{" "}
               <span className="font-normal text-muted-foreground">
                 ({group.length})

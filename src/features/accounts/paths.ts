@@ -1,1 +1,1 @@
-export const ACCOUNTS_PATH = "/admin/cuentas";
+export const ACCOUNTS_PATH = "/admin/accounts";

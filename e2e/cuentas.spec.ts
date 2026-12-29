@@ -9,7 +9,7 @@ test("una persona se registra, espera la aprobación y entra", async ({
   const submit = page.getByRole("button", { name: "Crear cuenta" });
 
   await page.goto("/");
-  await expect(page).toHaveURL("/ingresar");
+  await expect(page).toHaveURL("/sign-in");
   await expectAccessible(page);
   await page.getByRole("link", { name: "Regístrate" }).click();
   await expect(page).toHaveTitle("Crear cuenta · Calidosos QA Hub");
@@ -26,7 +26,7 @@ test("una persona se registra, espera la aprobación y entra", async ({
   await submit.click();
 
   const pending = page.getByRole("heading", { name: /pendiente de aprob/ });
-  await expect(page).toHaveURL("/cuenta-pendiente");
+  await expect(page).toHaveURL("/account-status");
   await expect(pending).toBeVisible();
   await expectAccessible(page);
 
@@ -34,7 +34,7 @@ test("una persona se registra, espera la aprobación y entra", async ({
   await page.getByRole("button", { name: "Comprobar de nuevo" }).click();
   await expect(pending).toBeVisible();
   await page.goto("/");
-  await expect(page).toHaveURL("/cuenta-pendiente");
+  await expect(page).toHaveURL("/account-status");
   const home = await page.request.get("/");
   expect(await home.text()).not.toContain("Hola,");
 
@@ -53,7 +53,7 @@ test("no se puede registrar un correo que ya tiene cuenta", async ({
 }) => {
   const email = await accounts.create("Prueba Existente", { status: "active" });
 
-  await page.goto("/registro");
+  await page.goto("/sign-up");
   await field(page, "Nombre completo").fill("Otra Persona");
   await field(page, "Correo").fill(email.toUpperCase());
   await field(page, "Contraseña")
@@ -72,8 +72,8 @@ test("al ingresar se vuelve a la página solicitada y al salir se cierra", async
 }) => {
   const email = await accounts.create("Prueba Activa", { status: "active" });
 
-  await page.goto("/?etiqueta=api");
-  await expect(page).toHaveURL(/\/ingresar\?volver=/);
+  await page.goto("/?tag=api");
+  await expect(page).toHaveURL(/\/sign-in\?next=/);
 
   await signIn(page, email, "Equivocada#1");
   await expect(
@@ -81,19 +81,19 @@ test("al ingresar se vuelve a la página solicitada y al salir se cierra", async
   ).toBeVisible();
 
   await signIn(page, email, accounts.password);
-  await expect(page).toHaveURL("/?etiqueta=api");
+  await expect(page).toHaveURL("/?tag=api");
   const greeting = page.getByRole("heading", { name: "Hola, Prueba Activa" });
   await expect(greeting).toBeVisible();
 
   // Con la sesión abierta, la página de ingreso lleva al inicio.
-  await page.goto("/ingresar");
+  await page.goto("/sign-in");
   await expect(page).toHaveURL("/");
   await expect(greeting).toBeVisible();
 
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
-  await expect(page).toHaveURL("/ingresar");
+  await expect(page).toHaveURL("/sign-in");
   await page.goBack();
-  await expect(page).toHaveURL(/\/ingresar/);
+  await expect(page).toHaveURL(/\/sign-in/);
   await expect(greeting).toBeHidden();
 });
 
@@ -102,14 +102,14 @@ test("al desactivar una cuenta pierde el acceso sin cerrar sesión", async ({
   accounts,
 }) => {
   const email = await accounts.create("Prueba Retirada", { status: "active" });
-  await page.goto("/ingresar");
+  await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
   await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
 
   await accounts.setStatus(email, "inactive");
   await page.reload();
 
-  await expect(page).toHaveURL("/cuenta-pendiente");
+  await expect(page).toHaveURL("/account-status");
   await expect(
     page.getByRole("heading", { name: "Tu cuenta está desactivada" }),
   ).toBeVisible();
@@ -120,7 +120,7 @@ test("si se borra la cuenta, la sesión abierta no entra en un bucle", async ({
   accounts,
 }) => {
   const email = await accounts.create("Prueba Borrada", { status: "active" });
-  await page.goto("/ingresar");
+  await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
   await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
 
@@ -131,5 +131,5 @@ test("si se borra la cuenta, la sesión abierta no entra en un bucle", async ({
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
-  await expect(page).toHaveURL("/ingresar");
+  await expect(page).toHaveURL("/sign-in");
 });

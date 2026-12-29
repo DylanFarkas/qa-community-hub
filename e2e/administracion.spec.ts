@@ -7,9 +7,9 @@ async function openAccountsAsAdmin(page: Page, accounts: TestAccounts) {
     status: "active",
     role: "admin",
   });
-  await page.goto("/admin/cuentas");
+  await page.goto("/admin/accounts");
   await signIn(page, email, accounts.password);
-  await expect(page).toHaveURL("/admin/cuentas");
+  await expect(page).toHaveURL("/admin/accounts");
   await expect(
     page.getByRole("heading", { level: 1, name: "Cuentas" }),
   ).toBeVisible();
@@ -62,7 +62,7 @@ test("un administrador aprueba una cuenta y luego la desactiva", async ({
   await expect(active).toBeVisible();
 
   const person = await (await browser.newContext()).newPage();
-  await person.goto("/ingresar");
+  await person.goto("/sign-in");
   await signIn(person, email, accounts.password);
   await expect(person.getByRole("heading", { name: /^Hola/ })).toBeVisible();
 
@@ -85,7 +85,7 @@ test("una contraseña temporal cierra las sesiones y obliga a cambiarla", async 
 
   // Una sesión que ya estaba abierta, por ejemplo en otro equipo.
   const oldSession = await (await browser.newContext()).newPage();
-  await oldSession.goto("/ingresar");
+  await oldSession.goto("/sign-in");
   await signIn(oldSession, email, accounts.password);
   await expect(
     oldSession.getByRole("heading", { name: /^Hola/ }),
@@ -103,23 +103,23 @@ test("una contraseña temporal cierra las sesiones y obliga a cambiarla", async 
 
   // La sesión anterior no ve contenido ni puede elegir la contraseña nueva.
   await oldSession.reload();
-  await expect(oldSession).toHaveURL("/cambiar-contrasena");
+  await expect(oldSession).toHaveURL("/change-password");
   await field(oldSession, "Contraseña nueva").fill("Intrusa#2026");
   await oldSession.getByRole("button", { name: /Guardar/ }).click();
   await expect(oldSession.getByText(/Tu sesión terminó/)).toBeVisible();
 
   const person = await (await browser.newContext()).newPage();
-  await person.goto("/ingresar");
+  await person.goto("/sign-in");
   await signIn(person, email, accounts.password);
   await expect(person.getByText(/no son correctos/)).toBeVisible();
   await signIn(person, email, temporary);
-  await expect(person).toHaveURL("/cambiar-contrasena");
+  await expect(person).toHaveURL("/change-password");
   await expect(
     person.getByRole("heading", { name: "Crea tu contraseña" }),
   ).toBeVisible();
   await expectAccessible(person);
   await person.goto("/");
-  await expect(person).toHaveURL("/cambiar-contrasena");
+  await expect(person).toHaveURL("/change-password");
 
   const password = field(person, "Contraseña nueva");
   const save = person.getByRole("button", { name: /Guardar/ });
@@ -142,16 +142,16 @@ test("para un integrante, la administración no existe", async ({
 }) => {
   const email = await accounts.create("Prueba Activa", { status: "active" });
   const other = await accounts.create("Prueba Ajena", { status: "pending" });
-  await page.goto("/ingresar");
+  await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
   await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Cuentas/ })).toHaveCount(0);
 
-  await page.goto("/admin/cuentas");
+  await page.goto("/admin/accounts");
   await expect(
     page.getByRole("heading", { name: "No encontramos esta página" }),
   ).toBeVisible();
   await expectAccessible(page);
-  const response = await page.request.get("/admin/cuentas");
+  const response = await page.request.get("/admin/accounts");
   expect(await response.text()).not.toContain(other);
 });

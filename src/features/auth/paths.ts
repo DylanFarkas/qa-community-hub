@@ -1,10 +1,11 @@
-export const SIGN_IN_PATH = "/ingresar";
-export const SIGN_UP_PATH = "/registro";
-export const ACCOUNT_STATUS_PATH = "/cuenta-pendiente";
-export const CHANGE_PASSWORD_PATH = "/cambiar-contrasena";
+export const SIGN_IN_PATH = "/sign-in";
+export const SIGN_UP_PATH = "/sign-up";
+export const ACCOUNT_STATUS_PATH = "/account-status";
+export const CHANGE_PASSWORD_PATH = "/change-password";
+export const SIGN_OUT_PATH = "/sign-out";
 export const HOME_PATH = "/";
 
-const NEXT_PARAM = "volver";
+const NEXT_PARAM = "next";
 
 /** Páginas que se ven sin haber iniciado sesión. */
 function isPublicPath(pathname: string): boolean {
