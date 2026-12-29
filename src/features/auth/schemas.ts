@@ -1,3 +1,4 @@
+import { singleLine } from "@/lib/single-line";
 import { z } from "@/lib/zod";
 
 // Deben coincidir con Authentication > Sign In / Providers > Email en Supabase,
@@ -55,8 +56,8 @@ export const signInSchema = z.object({
 export const signUpSchema = z.object({
   fullName: z
     .string()
-    .trim()
-    .min(2, "Escribe tu nombre completo.")
+    .overwrite(singleLine)
+    .min(2, "Escribe el nombre completo.")
     .max(80, "Usa 80 caracteres como máximo."),
   email: emailSchema,
   password: newPasswordSchema,

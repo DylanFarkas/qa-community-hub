@@ -36,9 +36,9 @@ describe("contraseña nueva", () => {
 });
 
 describe("registro", () => {
-  it("limpia los espacios y las mayúsculas del correo", () => {
+  it("limpia el nombre y las mayúsculas del correo", () => {
     const result = signUpSchema.parse({
-      fullName: "  Ana Pérez ",
+      fullName: "  Ana \n Pérez\u202E ",
       email: " Ana@Prueba.CO ",
       password: "Prueba#1",
     });
