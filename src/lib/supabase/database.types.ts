@@ -242,6 +242,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_path: string | null
           created_at: string
           full_name: string
           id: string
@@ -254,6 +255,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_path?: string | null
           created_at?: string
           full_name: string
           id: string
@@ -265,6 +267,7 @@ export type Database = {
           username: string
         }
         Update: {
+          avatar_path?: string | null
           created_at?: string
           full_name?: string
           id?: string
@@ -469,6 +472,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_avatar: { Args: { path?: string }; Returns: undefined }
       set_solution: {
         Args: { post_id: number; reply_id?: number }
         Returns: undefined
