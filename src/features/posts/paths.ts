@@ -1,4 +1,11 @@
+import { HOME_PATH } from "@/features/auth/paths";
+
 export const NEW_POST_PATH = "/posts/new";
+
+/** Página del muro que empieza después de ese cursor. */
+export function feedPath(before: string): string {
+  return `${HOME_PATH}?${new URLSearchParams({ before })}`;
+}
 
 export function postPath(id: number): string {
   return `/posts/${id}`;

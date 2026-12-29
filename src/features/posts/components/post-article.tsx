@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Markdown } from "@/components/markdown";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { DeletePostButton } from "@/features/posts/components/delete-post-button";
-import { POST_KIND_LABELS } from "@/features/posts/labels";
+import {
+  PostKindAndCategory,
+  PostTags,
+} from "@/features/posts/components/post-meta";
 import { editPostPath } from "@/features/posts/paths";
 import type { Post } from "@/features/posts/queries";
 import { formatDate } from "@/lib/format-date";
@@ -19,12 +21,7 @@ export function PostArticle({
   return (
     <article className="flex flex-col gap-5">
       <header className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <Badge variant={post.kind === "question" ? "default" : "secondary"}>
-            {POST_KIND_LABELS[post.kind]}
-          </Badge>
-          {post.category.name}
-        </div>
+        <PostKindAndCategory post={post} />
         <h1 className="text-2xl font-semibold tracking-tight break-words">
           {post.title}
         </h1>
@@ -45,15 +42,7 @@ export function PostArticle({
 
       <Markdown text={post.body} idPrefix={`post-${post.id}`} />
 
-      {post.tags.length > 0 && (
-        <ul aria-label="Etiquetas" className="flex flex-wrap gap-2">
-          {post.tags.map((tag) => (
-            <li key={tag}>
-              <Badge variant="outline">{tag}</Badge>
-            </li>
-          ))}
-        </ul>
-      )}
+      <PostTags tags={post.tags} />
 
       {isAuthor && (
         <div className="flex gap-2 border-t pt-4">

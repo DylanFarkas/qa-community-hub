@@ -1,36 +1,76 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { HOME_PATH } from "@/features/auth/paths";
 import { requireActiveUser } from "@/features/auth/session";
-import { NEW_POST_PATH } from "@/features/posts/paths";
+import { PostList } from "@/features/posts/components/post-list";
+import { parseCursor } from "@/features/posts/cursor";
+import { feedPath, NEW_POST_PATH } from "@/features/posts/paths";
+import { listPosts } from "@/features/posts/queries";
+import { cn } from "@/lib/utils";
 
-export default function HomePage() {
+type Props = PageProps<"/">;
+
+export const metadata: Metadata = { title: "Publicaciones" };
+
+export default function HomePage({ searchParams }: Props) {
   return (
-    <Suspense
-      fallback={<p className="text-sm text-muted-foreground">Cargando…</p>}
-    >
-      <Welcome />
-    </Suspense>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">Publicaciones</h1>
+        <Link
+          href={NEW_POST_PATH}
+          className={cn(buttonVariants({ size: "lg" }))}
+        >
+          Nueva publicación
+        </Link>
+      </div>
+      <Suspense
+        fallback={<p className="text-sm text-muted-foreground">Cargando…</p>}
+      >
+        <Feed searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }
 
-async function Welcome() {
-  const user = await requireActiveUser();
+async function Feed({ searchParams }: Pick<Props, "searchParams">) {
+  await requireActiveUser();
+  const before = parseCursor((await searchParams).before);
+  const { posts, nextCursor } = await listPosts(before);
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">
-        Hola, {user.fullName}
-      </h1>
-      <p className="mt-2 text-muted-foreground">
-        Aquí aparecerán las preguntas y publicaciones del Chapter.
-      </p>
-      <Link
-        href={NEW_POST_PATH}
-        className={buttonVariants({ size: "lg", className: "mt-6" })}
-      >
-        Nueva publicación
-      </Link>
+      {posts.length > 0 ? (
+        <PostList posts={posts} />
+      ) : (
+        <p className="text-muted-foreground">
+          {before
+            ? "No hay publicaciones más antiguas."
+            : "Todavía no hay publicaciones. Comparte la primera."}
+        </p>
+      )}
+      {(before || nextCursor) && (
+        <nav aria-label="Páginas" className="flex flex-wrap gap-2">
+          {before && (
+            <Link
+              href={HOME_PATH}
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              Volver a las más recientes
+            </Link>
+          )}
+          {nextCursor && (
+            <Link
+              href={feedPath(nextCursor)}
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              Ver más antiguas
+            </Link>
+          )}
+        </nav>
+      )}
     </>
   );
 }
