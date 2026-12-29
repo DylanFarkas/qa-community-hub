@@ -73,7 +73,7 @@ for (const name of readdirSync(TESTS_DIR).filter((f) => f.endsWith(".sql")).sort
     if (!planned || passed !== planned) failed = true;
   } catch (error) {
     failed = true;
-    console.error(`  ✗ ${(error.stderr || error.stdout || error.message).toString().trim()}`);
+    console.error(`  ✗ ${[error.stdout, error.stderr].filter(Boolean).join("\n").trim() || error.message}`);
   }
 }
 process.exit(failed ? 1 : 0);
