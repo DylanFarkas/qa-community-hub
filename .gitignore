@@ -1,0 +1,45 @@
+# dependencias
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# pruebas
+/coverage
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/e2e/.auth/
+
+# variables de entorno y secretos
+.env*
+!.env.example
+*.pem
+*.key
+
+# supabase
+/supabase/.temp/
+/supabase/.branches/
+
+# respaldos y volcados de base de datos
+/backups/
+*.dump
+
+# vercel
+.vercel
+
+# documentos de trabajo, solo locales
+/docs/
+
+# herramientas locales
+/.claude/
+.DS_Store
+npm-debug.log*
