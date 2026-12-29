@@ -294,6 +294,7 @@ export type Database = {
           body: string
           category_id: number
           created_at: string
+          duplicate_of: number | null
           edited_at: string | null
           first_answered_at: string | null
           id: number
@@ -310,6 +311,7 @@ export type Database = {
           body: string
           category_id: number
           created_at?: string
+          duplicate_of?: number | null
           edited_at?: string | null
           first_answered_at?: string | null
           id?: never
@@ -325,6 +327,7 @@ export type Database = {
           body?: string
           category_id?: number
           created_at?: string
+          duplicate_of?: number | null
           edited_at?: string | null
           first_answered_at?: string | null
           id?: never
@@ -348,6 +351,13 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_duplicate_of_fkey"
+            columns: ["duplicate_of"]
+            isOneToOne: false
+            referencedRelation: "posts"
             referencedColumns: ["id"]
           },
           {
@@ -571,6 +581,7 @@ export type Database = {
           body: string
           category_id: number
           created_at: string
+          duplicate_of: number | null
           edited_at: string | null
           first_answered_at: string | null
           id: number
@@ -603,6 +614,7 @@ export type Database = {
           body: string
           category_id: number
           created_at: string
+          duplicate_of: number | null
           edited_at: string | null
           first_answered_at: string | null
           id: number
@@ -630,6 +642,10 @@ export type Database = {
       set_avatar: { Args: { path?: string }; Returns: undefined }
       set_category_active: {
         Args: { category_id: number; is_active: boolean }
+        Returns: undefined
+      }
+      set_duplicate: {
+        Args: { original_id?: number; post_id: number }
         Returns: undefined
       }
       set_solution: {

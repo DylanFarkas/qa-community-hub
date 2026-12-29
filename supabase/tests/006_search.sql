@@ -66,7 +66,7 @@ insert into post_tags
   where (ids.key, tags.slug) in (('zqa', 'zq-uno'), ('zqa', 'zq-dos'), ('zqc', 'zq-uno'));
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000051", "role": "authenticated"}';
-select is((select array_agg(key order by n) from public.related_posts((select id from ids where key = 'zqa')) with ordinality as p (id, author_id, kind, title, body, category_id, created_at, updated_at, edited_at, first_answered_at, solution_id, status, search, n) join ids on ids.id = p.id), array['zqc', 'zqb'], 'primero la que comparte etiqueta y luego la de la misma categoría');
+select is((select array_agg(key order by n) from (select id, row_number() over () as n from public.related_posts((select id from ids where key = 'zqa'))) as p join ids on ids.id = p.id), array['zqc', 'zqb'], 'primero la que comparte etiqueta y luego la de la misma categoría');
 select set_eq($$select key from public.related_posts((select id from ids where key = 'zqb')) p join ids on ids.id = p.id$$, array['zqa'], 'sin etiquetas, las de la misma categoría');
 select set_eq($$select key from public.related_posts((select id from ids where key = 'zqc')) p join ids on ids.id = p.id$$, array['zqa'], 'una etiqueta en común basta');
 select is_empty('select id from public.related_posts(-1)', 'una publicación que no existe no tiene relacionadas');
