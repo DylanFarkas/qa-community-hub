@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Markdown } from "@/components/markdown";
 import { buttonVariants } from "@/components/ui/button";
+import { FavoriteButton } from "@/features/favorites/components/favorite-button";
 import { MemberLink } from "@/features/members/components/member-link";
 import { DeletePostButton } from "@/features/posts/components/delete-post-button";
 import {
@@ -18,12 +19,14 @@ export function PostArticle({
   post,
   isAuthor,
   hasReplies,
+  isSaved,
   now,
 }: {
   post: Post;
   isAuthor: boolean;
   /** Con respuestas, su autor ya no puede eliminarla. */
   hasReplies: boolean;
+  isSaved: boolean;
   now: Date;
 }) {
   return (
@@ -58,6 +61,10 @@ export function PostArticle({
       <Markdown text={post.body} idPrefix={`post-${post.id}`} />
 
       <PostTags tags={post.tags} />
+
+      <div className="-ml-2.5">
+        <FavoriteButton target={{ post_id: post.id }} isSaved={isSaved} />
+      </div>
 
       {isAuthor && (
         <div className="flex flex-wrap items-center gap-2 border-t pt-4">

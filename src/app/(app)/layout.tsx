@@ -6,6 +6,7 @@ import { countPendingAccounts } from "@/features/accounts/queries";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { HOME_PATH } from "@/features/auth/paths";
 import { requireActiveUser } from "@/features/auth/session";
+import { FAVORITES_PATH } from "@/features/favorites/paths";
 import { memberPath } from "@/features/members/paths";
 import { PENDING_PATH } from "@/features/posts/paths";
 
@@ -33,6 +34,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </Link>
           <Link href={PENDING_PATH} className="hover:text-primary">
             Pendientes
+          </Link>
+          <Link href={FAVORITES_PATH} className="hover:text-primary">
+            Favoritos
           </Link>
           <Suspense>
             <ProfileLink />

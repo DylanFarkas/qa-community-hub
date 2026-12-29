@@ -2,6 +2,7 @@ import { Markdown } from "@/components/markdown";
 import { MemberLink } from "@/features/members/components/member-link";
 import type { Post } from "@/features/posts/queries";
 import { AnswerForm } from "@/features/replies/components/answer-form";
+import { FocusLinkedMessage } from "@/features/replies/components/focus-linked-message";
 import { Message } from "@/features/replies/components/message";
 import { messageElementId } from "@/features/replies/message-id";
 import {
@@ -14,10 +15,17 @@ import { formatDateTime } from "@/lib/format-date";
 type ThreadProps = {
   post: Pick<Post, "id" | "kind" | "author" | "solutionId">;
   replies: Reply[];
+  /** Las que guardó en favoritos quien lo está viendo. */
+  savedReplyIds: Set<number | null>;
   userId: string;
 };
 
-export function Thread({ post, replies, userId }: ThreadProps) {
+export function Thread({
+  post,
+  replies,
+  savedReplyIds,
+  userId,
+}: ThreadProps) {
   const answers = buildThread(replies);
   const count = answers.filter(({ body }) => body !== null).length;
 
@@ -35,7 +43,12 @@ export function Thread({ post, replies, userId }: ThreadProps) {
         <ol aria-label="Respuestas" className="flex flex-col gap-6">
           {answers.map((answer) => (
             <li key={answer.id} className="flex flex-col gap-4 border-b pb-6">
-              <ThreadMessage reply={answer} post={post} userId={userId} />
+              <ThreadMessage
+                reply={answer}
+                post={post}
+                userId={userId}
+                isSaved={savedReplyIds.has(answer.id)}
+              />
               {answer.comments.length > 0 && (
                 <ol
                   aria-label={`Comentarios a la respuesta de ${answer.author.fullName}`}
@@ -57,6 +70,7 @@ export function Thread({ post, replies, userId }: ThreadProps) {
         </ol>
       )}
       <AnswerForm postId={post.id} />
+      <FocusLinkedMessage />
     </section>
   );
 }
@@ -65,7 +79,12 @@ function ThreadMessage({
   reply,
   post,
   userId,
-}: Pick<ThreadProps, "post" | "userId"> & { reply: Reply | Comment }) {
+  isSaved,
+}: Pick<ThreadProps, "post" | "userId"> & {
+  reply: Reply | Comment;
+  /** Solo en las respuestas: los comentarios no se guardan. */
+  isSaved?: boolean;
+}) {
   const replyingTo = "replyingTo" in reply ? reply.replyingTo : null;
 
   return (
@@ -75,6 +94,7 @@ function ThreadMessage({
       authorName={reply.author.fullName}
       isDeleted={reply.body === null}
       ownBody={reply.author.id === userId ? reply.body : null}
+      isSaved={isSaved}
       isSolution={reply.id === post.solutionId}
       canChooseSolution={
         post.kind === "question" &&

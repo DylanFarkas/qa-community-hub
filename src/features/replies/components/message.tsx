@@ -4,6 +4,7 @@ import { CheckIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { Button } from "@/components/ui/button";
+import { FavoriteButton } from "@/features/favorites/components/favorite-button";
 import {
   createReply,
   deleteReply,
@@ -22,6 +23,8 @@ type MessageProps = {
   isDeleted: boolean;
   /** Texto original, solo si lo escribió quien lo está viendo. */
   ownBody: string | null;
+  /** Vacío si no se puede guardar en favoritos. */
+  isSaved?: boolean;
   isSolution: boolean;
   /** Es una respuesta y quien la ve hizo la pregunta. */
   canChooseSolution: boolean;
@@ -36,6 +39,7 @@ export function Message({
   authorName,
   isDeleted,
   ownBody,
+  isSaved,
   isSolution,
   canChooseSolution,
   header,
@@ -91,6 +95,9 @@ export function Message({
           >
             Comentar
           </Button>
+          {isSaved !== undefined && (
+            <FavoriteButton target={{ reply_id: id }} isSaved={isSaved} />
+          )}
           {ownBody !== null && (
             <>
               <Button

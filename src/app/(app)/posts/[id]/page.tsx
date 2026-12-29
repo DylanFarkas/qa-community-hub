@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireActiveUser } from "@/features/auth/session";
+import { getSavedInPost } from "@/features/favorites/queries";
 import { PostArticle } from "@/features/posts/components/post-article";
 import { RelatedPosts } from "@/features/posts/components/related-posts";
 import { parsePostId } from "@/features/posts/paths";
@@ -33,7 +34,11 @@ async function PostDetail({ params }: Pick<Props, "params">) {
   const user = await requireActiveUser();
   const id = parsePostId((await params).id);
   if (!id) notFound();
-  const [post, replies] = await Promise.all([getPost(id), listReplies(id)]);
+  const [post, replies, saved] = await Promise.all([
+    getPost(id),
+    listReplies(id),
+    getSavedInPost(id),
+  ]);
   if (!post) notFound();
 
   return (
@@ -41,10 +46,11 @@ async function PostDetail({ params }: Pick<Props, "params">) {
       <PostArticle
         post={post}
         isAuthor={post.author.id === user.id}
+        isSaved={saved.isPostSaved}
         now={new Date()}
         hasReplies={replies.some(({ body }) => body !== null)}
       />
-      <Thread post={post} replies={replies} userId={user.id} />
+      <Thread post={post} replies={replies} savedReplyIds={saved.replyIds} userId={user.id} />
       <Suspense>
         <RelatedPosts postId={post.id} />
       </Suspense>
