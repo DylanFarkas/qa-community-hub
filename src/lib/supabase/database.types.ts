@@ -42,6 +42,53 @@ export type Database = {
         }
         Relationships: []
       }
+      favorites: {
+        Row: {
+          created_at: string
+          id: number
+          post_id: number | null
+          reply_id: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          post_id?: number | null
+          reply_id?: number | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          post_id?: number | null
+          reply_id?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorites_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "favorites_reply_id_fkey"
+            columns: ["reply_id"]
+            isOneToOne: false
+            referencedRelation: "replies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "favorites_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       post_tags: {
         Row: {
           post_id: number
@@ -83,6 +130,7 @@ export type Database = {
           first_answered_at: string | null
           id: number
           kind: Database["public"]["Enums"]["post_kind"]
+          search: unknown
           solution_id: number | null
           status: Database["public"]["Enums"]["post_status"] | null
           title: string
@@ -98,6 +146,7 @@ export type Database = {
           first_answered_at?: string | null
           id?: never
           kind: Database["public"]["Enums"]["post_kind"]
+          search?: never
           solution_id?: number | null
           status?: never
           title: string
@@ -112,6 +161,7 @@ export type Database = {
           first_answered_at?: string | null
           id?: never
           kind?: Database["public"]["Enums"]["post_kind"]
+          search?: never
           solution_id?: number | null
           status?: never
           title?: string
@@ -304,9 +354,57 @@ export type Database = {
           username: string
         }[]
       }
+      related_posts: {
+        Args: { post_id: number }
+        Returns: {
+          author_id: string
+          body: string
+          category_id: number
+          created_at: string
+          edited_at: string | null
+          first_answered_at: string | null
+          id: number
+          kind: Database["public"]["Enums"]["post_kind"]
+          search: unknown
+          solution_id: number | null
+          status: Database["public"]["Enums"]["post_status"] | null
+          title: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "posts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       require_password_change: {
         Args: { account_id: string }
         Returns: undefined
+      }
+      search_posts: {
+        Args: { query: string }
+        Returns: {
+          author_id: string
+          body: string
+          category_id: number
+          created_at: string
+          edited_at: string | null
+          first_answered_at: string | null
+          id: number
+          kind: Database["public"]["Enums"]["post_kind"]
+          search: unknown
+          solution_id: number | null
+          status: Database["public"]["Enums"]["post_status"] | null
+          title: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "posts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       set_account_status: {
         Args: {
