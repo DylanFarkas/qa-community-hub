@@ -5,6 +5,8 @@ import { requireActiveUser } from "@/features/auth/session";
 import { PostArticle } from "@/features/posts/components/post-article";
 import { parsePostId } from "@/features/posts/paths";
 import { getPost } from "@/features/posts/queries";
+import { Thread } from "@/features/replies/components/thread";
+import { listReplies } from "@/features/replies/queries";
 
 type Props = PageProps<"/posts/[id]">;
 
@@ -29,8 +31,18 @@ export default function PostPage({ params }: Props) {
 async function PostDetail({ params }: Pick<Props, "params">) {
   const user = await requireActiveUser();
   const id = parsePostId((await params).id);
-  const post = id && (await getPost(id));
+  if (!id) notFound();
+  const [post, replies] = await Promise.all([getPost(id), listReplies(id)]);
   if (!post) notFound();
 
-  return <PostArticle post={post} isAuthor={post.author.id === user.id} />;
+  return (
+    <>
+      <PostArticle
+        post={post}
+        isAuthor={post.author.id === user.id}
+        hasReplies={replies.some(({ body }) => body !== null)}
+      />
+      <Thread postId={post.id} replies={replies} userId={user.id} />
+    </>
+  );
 }

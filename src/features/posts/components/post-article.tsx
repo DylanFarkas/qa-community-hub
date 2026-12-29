@@ -14,9 +14,12 @@ import { cn } from "@/lib/utils";
 export function PostArticle({
   post,
   isAuthor,
+  hasReplies,
 }: {
   post: Post;
   isAuthor: boolean;
+  /** Con respuestas, su autor ya no puede eliminarla. */
+  hasReplies: boolean;
 }) {
   return (
     <article className="flex flex-col gap-5">
@@ -45,14 +48,20 @@ export function PostArticle({
       <PostTags tags={post.tags} />
 
       {isAuthor && (
-        <div className="flex gap-2 border-t pt-4">
+        <div className="flex flex-wrap items-center gap-2 border-t pt-4">
           <Link
             href={editPostPath(post.id)}
             className={cn(buttonVariants({ variant: "outline" }))}
           >
             Editar
           </Link>
-          <DeletePostButton postId={post.id} />
+          {hasReplies ? (
+            <p className="text-sm text-muted-foreground">
+              No puedes eliminarla porque ya tiene respuestas.
+            </p>
+          ) : (
+            <DeletePostButton postId={post.id} />
+          )}
         </div>
       )}
     </article>
