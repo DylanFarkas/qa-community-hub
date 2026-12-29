@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireActiveUser } from "@/features/auth/session";
 import { PostArticle } from "@/features/posts/components/post-article";
+import { RelatedPosts } from "@/features/posts/components/related-posts";
 import { parsePostId } from "@/features/posts/paths";
 import { getPost } from "@/features/posts/queries";
 import { Thread } from "@/features/replies/components/thread";
@@ -44,6 +45,9 @@ async function PostDetail({ params }: Pick<Props, "params">) {
         hasReplies={replies.some(({ body }) => body !== null)}
       />
       <Thread post={post} replies={replies} userId={user.id} />
+      <Suspense>
+        <RelatedPosts postId={post.id} />
+      </Suspense>
     </>
   );
 }
