@@ -48,6 +48,7 @@ async function PostDetail({ params }: Pick<Props, "params">) {
       <PostArticle
         post={post}
         isAuthor={post.author.id === user.id}
+        canModerate={user.role === "admin" && post.author.id !== user.id}
         isSaved={saved.isPostSaved}
         now={new Date()}
         mentionPath={mentionPath}
@@ -58,6 +59,7 @@ async function PostDetail({ params }: Pick<Props, "params">) {
         replies={replies}
         savedReplyIds={saved.replyIds}
         userId={user.id}
+        isAdmin={user.role === "admin"}
         mentionPath={mentionPath}
       />
       <Suspense>

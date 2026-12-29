@@ -18,7 +18,7 @@ export async function listReplies(postId: number): Promise<Reply[]> {
     const { data, error } = await supabase
       .from("replies")
       .select(
-        `id, parent_id, body, created_at, edited_at,
+        `id, parent_id, body, created_at, edited_at, is_moderated,
         author:profiles!replies_author_id_fkey (id, full_name, username, avatar_path),
         ${ATTACHMENT_COLUMNS}`,
       )
@@ -39,6 +39,7 @@ export async function listReplies(postId: number): Promise<Reply[]> {
           avatarPath: row.author.avatar_path,
         },
         body: row.body,
+        isModerated: row.is_moderated,
         attachments: toAttachments(row.attachments),
         createdAt: row.created_at,
         editedAt: row.edited_at,

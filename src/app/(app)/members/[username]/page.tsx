@@ -8,6 +8,7 @@ import { MemberAvatar } from "@/features/members/components/member-avatar";
 import { ProfileForm } from "@/features/members/components/profile-form";
 import { memberPath } from "@/features/members/paths";
 import { getMember } from "@/features/members/queries";
+import { ModerateAvatarButton } from "@/features/moderation/components/moderate-avatar-button";
 import { PostFeed } from "@/features/posts/components/post-feed";
 import { parseCursor } from "@/features/posts/cursor";
 import { listPosts } from "@/features/posts/queries";
@@ -65,6 +66,14 @@ async function MemberProfile({ params, searchParams }: Props) {
           <AvatarForm hasAvatar={member.avatarPath !== null} />
           <ProfileForm jobTitle={member.jobTitle} />
         </>
+      )}
+      {!isOwn && user.role === "admin" && (
+        <div>
+          <ModerateAvatarButton
+            accountId={member.id}
+            hasAvatar={member.avatarPath !== null}
+          />
+        </div>
       )}
 
       <section aria-labelledby="member-posts" className="flex flex-col gap-4">

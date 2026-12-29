@@ -11,6 +11,8 @@ export type Reply = {
   };
   /** Null si se eliminó: en el hilo queda un aviso. */
   body: string | null;
+  /** Lo eliminó un administrador, no su autor. */
+  isModerated: boolean;
   attachments: Attachment[];
   createdAt: string;
   editedAt: string | null;

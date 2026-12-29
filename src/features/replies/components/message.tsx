@@ -6,6 +6,8 @@ import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { Button } from "@/components/ui/button";
 import type { Attachment } from "@/features/attachments/files";
 import { FavoriteButton } from "@/features/favorites/components/favorite-button";
+import { moderateReply } from "@/features/moderation/actions";
+import { ModerateButton } from "@/features/moderation/components/moderate-button";
 import {
   createReply,
   deleteReply,
@@ -24,6 +26,8 @@ type MessageProps = {
   isDeleted: boolean;
   /** Texto original, solo si lo escribió quien lo está viendo. */
   ownBody: string | null;
+  /** Quien lo está viendo es administrador y no su autor. */
+  canModerate: boolean;
   attachments: Attachment[];
   /** Vacío si no se puede guardar en favoritos. */
   isSaved?: boolean;
@@ -41,6 +45,7 @@ export function Message({
   authorName,
   isDeleted,
   ownBody,
+  canModerate,
   attachments,
   isSaved,
   isSolution,
@@ -120,6 +125,17 @@ export function Message({
                 onDeleted={() => focusMessage(id)}
               />
             </>
+          )}
+          {canModerate && (
+            <ModerateButton
+              variant="ghost"
+              size="sm"
+              label="Retirar"
+              title={`¿Retirar este mensaje de ${authorName}?`}
+              description="Se borrarán el texto y los archivos, y en el hilo quedará un aviso. No se puede deshacer."
+              action={(values) => moderateReply(id, values)}
+              onDone={() => focusMessage(id)}
+            />
           )}
         </div>
       )}

@@ -5,6 +5,7 @@ import { AttachmentList } from "@/features/attachments/components/attachment-lis
 import { FavoriteButton } from "@/features/favorites/components/favorite-button";
 import { MemberAvatar } from "@/features/members/components/member-avatar";
 import { MemberLink } from "@/features/members/components/member-link";
+import { ModeratePostButton } from "@/features/moderation/components/moderate-post-button";
 import { DeletePostButton } from "@/features/posts/components/delete-post-button";
 import {
   PostClassification,
@@ -21,6 +22,7 @@ import { cn } from "@/lib/utils";
 export function PostArticle({
   post,
   isAuthor,
+  canModerate,
   hasReplies,
   isSaved,
   now,
@@ -28,6 +30,8 @@ export function PostArticle({
 }: {
   post: Post;
   isAuthor: boolean;
+  /** Un administrador, si no es su autor. */
+  canModerate: boolean;
   /** Con respuestas, su autor ya no puede eliminarla. */
   hasReplies: boolean;
   isSaved: boolean;
@@ -95,6 +99,11 @@ export function PostArticle({
           ) : (
             <DeletePostButton postId={post.id} />
           )}
+        </div>
+      )}
+      {canModerate && (
+        <div className="border-t pt-4">
+          <ModeratePostButton postId={post.id} hasReplies={hasReplies} />
         </div>
       )}
     </article>

@@ -21,6 +21,7 @@ type ThreadProps = {
   /** Las que guardó en favoritos quien lo está viendo. */
   savedReplyIds: Set<number | null>;
   userId: string;
+  isAdmin: boolean;
   mentionPath: MentionPath;
 };
 
@@ -29,6 +30,7 @@ export function Thread({
   replies,
   savedReplyIds,
   userId,
+  isAdmin,
   mentionPath,
 }: ThreadProps) {
   const answers = buildThread(replies);
@@ -52,6 +54,7 @@ export function Thread({
                 reply={answer}
                 post={post}
                 userId={userId}
+                isAdmin={isAdmin}
                 mentionPath={mentionPath}
                 isSaved={savedReplyIds.has(answer.id)}
               />
@@ -66,6 +69,7 @@ export function Thread({
                         reply={comment}
                         post={post}
                         userId={userId}
+                        isAdmin={isAdmin}
                         mentionPath={mentionPath}
                       />
                     </li>
@@ -82,13 +86,28 @@ export function Thread({
   );
 }
 
+function deletionNotice({ parentId, isModerated }: Reply): string {
+  if (parentId === null) {
+    return isModerated
+      ? "Respuesta retirada por un administrador."
+      : "Respuesta eliminada.";
+  }
+  return isModerated
+    ? "Comentario retirado por un administrador."
+    : "Comentario eliminado.";
+}
+
 function ThreadMessage({
   reply,
   post,
   userId,
+  isAdmin,
   mentionPath,
   isSaved,
-}: Pick<ThreadProps, "post" | "userId" | "mentionPath"> & {
+}: Pick<
+  ThreadProps,
+  "post" | "userId" | "isAdmin" | "mentionPath"
+> & {
   reply: Reply | Comment;
   /** Solo en las respuestas: los comentarios no se guardan. */
   isSaved?: boolean;
@@ -102,6 +121,7 @@ function ThreadMessage({
       authorName={reply.author.fullName}
       isDeleted={reply.body === null}
       ownBody={reply.author.id === userId ? reply.body : null}
+      canModerate={isAdmin && reply.author.id !== userId}
       attachments={reply.attachments}
       isSaved={isSaved}
       isSolution={reply.id === post.solutionId}
@@ -137,9 +157,7 @@ function ThreadMessage({
     >
       {reply.body === null ? (
         <p className="text-sm text-muted-foreground italic">
-          {reply.parentId === null
-            ? "Respuesta eliminada."
-            : "Comentario eliminado."}
+          {deletionNotice(reply)}
         </p>
       ) : (
         <>

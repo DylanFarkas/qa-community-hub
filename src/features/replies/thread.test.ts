@@ -7,6 +7,7 @@ function reply(id: number, parentId: number | null): Reply {
     parentId,
     author: { id: `autor-${id}`, fullName: `Persona ${id}`, username: `p${id}`, avatarPath: null },
     body: "Texto",
+    isModerated: false,
     createdAt: "2026-12-29T12:00:00+00:00",
     editedAt: null,
     attachments: [],
