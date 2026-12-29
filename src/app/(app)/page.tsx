@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { HOME_PATH } from "@/features/auth/paths";
 import { requireActiveUser } from "@/features/auth/session";
-import { PostList } from "@/features/posts/components/post-list";
+import { PostFeed } from "@/features/posts/components/post-feed";
 import { parseCursor } from "@/features/posts/cursor";
 import { feedPath, NEW_POST_PATH } from "@/features/posts/paths";
 import { listPosts } from "@/features/posts/queries";
@@ -37,40 +36,14 @@ export default function HomePage({ searchParams }: Props) {
 
 async function Feed({ searchParams }: Pick<Props, "searchParams">) {
   await requireActiveUser();
-  const before = parseCursor((await searchParams).before);
-  const { posts, nextCursor } = await listPosts(before);
+  const cursor = parseCursor((await searchParams).cursor);
 
   return (
-    <>
-      {posts.length > 0 ? (
-        <PostList posts={posts} />
-      ) : (
-        <p className="text-muted-foreground">
-          {before
-            ? "No hay publicaciones más antiguas."
-            : "Todavía no hay publicaciones. Comparte la primera."}
-        </p>
-      )}
-      {(before || nextCursor) && (
-        <nav aria-label="Páginas" className="flex flex-wrap gap-2">
-          {before && (
-            <Link
-              href={HOME_PATH}
-              className={cn(buttonVariants({ variant: "outline" }))}
-            >
-              Volver a las más recientes
-            </Link>
-          )}
-          {nextCursor && (
-            <Link
-              href={feedPath(nextCursor)}
-              className={cn(buttonVariants({ variant: "outline" }))}
-            >
-              Ver más antiguas
-            </Link>
-          )}
-        </nav>
-      )}
-    </>
+    <PostFeed
+      page={await listPosts({ cursor })}
+      isFirstPage={!cursor}
+      pathFor={feedPath}
+      emptyMessage="Todavía no hay publicaciones. Comparte la primera."
+    />
   );
 }

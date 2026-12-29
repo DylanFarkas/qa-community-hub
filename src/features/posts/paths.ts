@@ -1,11 +1,9 @@
 import { HOME_PATH } from "@/features/auth/paths";
+import type { PostOrder } from "@/features/posts/order";
+import { withQuery } from "@/lib/with-query";
 
 export const NEW_POST_PATH = "/posts/new";
-
-/** Página del muro que empieza después de ese cursor. */
-export function feedPath(before: string): string {
-  return `${HOME_PATH}?${new URLSearchParams({ before })}`;
-}
+export const PENDING_PATH = "/pending";
 
 export function postPath(id: number): string {
   return `/posts/${id}`;
@@ -13,6 +11,18 @@ export function postPath(id: number): string {
 
 export function editPostPath(id: number): string {
   return `/posts/${id}/edit`;
+}
+
+/** Página del muro que sigue a ese cursor; sin él, la primera. */
+export function feedPath(cursor: string | null): string {
+  return withQuery(HOME_PATH, { cursor });
+}
+
+export function pendingPath(order: PostOrder, cursor: string | null): string {
+  return withQuery(PENDING_PATH, {
+    order: order === "newest" ? order : null,
+    cursor,
+  });
 }
 
 /** Identificador de la dirección, o null si no tiene la forma de uno. */

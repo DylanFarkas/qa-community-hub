@@ -6,6 +6,8 @@ import { countPendingAccounts } from "@/features/accounts/queries";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { HOME_PATH } from "@/features/auth/paths";
 import { requireActiveUser } from "@/features/auth/session";
+import { memberPath } from "@/features/members/paths";
+import { PENDING_PATH } from "@/features/posts/paths";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -22,6 +24,21 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <UserMenu />
           </Suspense>
         </div>
+        <nav
+          aria-label="Principal"
+          className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-5 gap-y-2 px-4 pb-3 text-sm font-medium"
+        >
+          <Link href={HOME_PATH} className="hover:text-primary">
+            Publicaciones
+          </Link>
+          <Link href={PENDING_PATH} className="hover:text-primary">
+            Pendientes
+          </Link>
+          <Suspense>
+            <ProfileLink />
+            <AccountsLink />
+          </Suspense>
+        </nav>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-8">{children}</main>
     </>
@@ -33,7 +50,6 @@ async function UserMenu() {
 
   return (
     <div className="flex min-w-0 items-center gap-3">
-      {user.role === "admin" && <AccountsLink />}
       <span className="hidden truncate text-sm text-muted-foreground sm:block">
         {user.fullName}
       </span>
@@ -42,14 +58,26 @@ async function UserMenu() {
   );
 }
 
+async function ProfileLink() {
+  const { username } = await requireActiveUser();
+
+  return (
+    <Link href={memberPath(username)} className="hover:text-primary">
+      Mi perfil
+    </Link>
+  );
+}
+
 /** Sin correos, este contador es el aviso de que alguien se registró. */
 async function AccountsLink() {
+  const user = await requireActiveUser();
+  if (user.role !== "admin") return null;
   const pending = await countPendingAccounts();
 
   return (
     <Link
       href={ACCOUNTS_PATH}
-      className="flex items-center gap-1.5 text-sm font-medium hover:text-primary"
+      className="flex items-center gap-1.5 hover:text-primary"
     >
       Cuentas
       {pending > 0 && (

@@ -1,4 +1,5 @@
 import { Markdown } from "@/components/markdown";
+import { MemberLink } from "@/features/members/components/member-link";
 import type { Post } from "@/features/posts/queries";
 import { AnswerForm } from "@/features/replies/components/answer-form";
 import { Message } from "@/features/replies/components/message";
@@ -82,9 +83,7 @@ function ThreadMessage({
       }
       header={
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">
-            {reply.author.fullName}
-          </span>
+          <MemberLink member={reply.author} />
           {" · "}
           <time dateTime={reply.createdAt}>
             {formatDateTime(reply.createdAt)}

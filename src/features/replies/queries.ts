@@ -15,7 +15,7 @@ export async function listReplies(postId: number): Promise<Reply[]> {
       .from("replies")
       .select(
         `id, parent_id, body, created_at, edited_at,
-        author:profiles!replies_author_id_fkey (id, full_name)`,
+        author:profiles!replies_author_id_fkey (id, full_name, username)`,
       )
       .eq("post_id", postId)
       .gt("id", lastId)
@@ -27,7 +27,11 @@ export async function listReplies(postId: number): Promise<Reply[]> {
       replies.push({
         id: row.id,
         parentId: row.parent_id,
-        author: { id: row.author.id, fullName: row.author.full_name },
+        author: {
+          id: row.author.id,
+          fullName: row.author.full_name,
+          username: row.author.username,
+        },
         body: row.body,
         createdAt: row.created_at,
         editedAt: row.edited_at,

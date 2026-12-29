@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Markdown } from "@/components/markdown";
 import { buttonVariants } from "@/components/ui/button";
+import { MemberLink } from "@/features/members/components/member-link";
 import { DeletePostButton } from "@/features/posts/components/delete-post-button";
 import {
   PostClassification,
   PostTags,
+  WaitingTime,
 } from "@/features/posts/components/post-meta";
 import { editPostPath } from "@/features/posts/paths";
 import type { Post } from "@/features/posts/queries";
@@ -16,11 +18,13 @@ export function PostArticle({
   post,
   isAuthor,
   hasReplies,
+  now,
 }: {
   post: Post;
   isAuthor: boolean;
   /** Con respuestas, su autor ya no puede eliminarla. */
   hasReplies: boolean;
+  now: Date;
 }) {
   return (
     <article className="flex flex-col gap-5">
@@ -30,9 +34,7 @@ export function PostArticle({
           {post.title}
         </h1>
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">
-            {post.author.fullName}
-          </span>
+          <MemberLink member={post.author} />
           {post.author.jobTitle && `, ${post.author.jobTitle}`} ·{" "}
           <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
           {post.editedAt && (
@@ -41,6 +43,7 @@ export function PostArticle({
               <time dateTime={post.editedAt}>{formatDate(post.editedAt)}</time>
             </>
           )}
+          <WaitingTime post={post} now={now} />
         </p>
         {post.solutionId && (
           <a

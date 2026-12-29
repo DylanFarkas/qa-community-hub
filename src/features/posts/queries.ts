@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { formatCursor, type PostCursor } from "@/features/posts/cursor";
 import type { QuestionStatus } from "@/features/posts/labels";
+import type { PostOrder } from "@/features/posts/order";
 import type { PostKind } from "@/features/posts/schemas";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,7 +17,12 @@ export type PostSummary = {
   createdAt: string;
   editedAt: string | null;
   category: Category;
-  author: { id: string; fullName: string; jobTitle: string | null };
+  author: {
+    id: string;
+    fullName: string;
+    username: string;
+    jobTitle: string | null;
+  };
   tags: string[];
 };
 
@@ -30,7 +36,7 @@ const PAGE_SIZE = 20;
 
 const SUMMARY_COLUMNS = `id, kind, status, title, created_at, edited_at,
   category:categories!posts_category_id_fkey (id, name),
-  author:profiles!posts_author_id_fkey (id, full_name, job_title),
+  author:profiles!posts_author_id_fkey (id, full_name, username, job_title),
   tags (name)` as const;
 
 /** Categorías en las que se puede publicar, en el orden en que se muestran. */
@@ -46,26 +52,46 @@ export async function listCategories(): Promise<Category[]> {
   return data;
 }
 
-/** Una página del muro, de la publicación más reciente a la más antigua. */
-export async function listPosts(
-  before: PostCursor | null,
-): Promise<{ posts: PostSummary[]; nextCursor: string | null }> {
+export type PostPage = { posts: PostSummary[]; nextCursor: string | null };
+
+/** Una página de publicaciones; sin filtros, las de todo el equipo. */
+export async function listPosts({
+  cursor,
+  order = "newest",
+  status,
+  authorId,
+}: {
+  cursor: PostCursor | null;
+  order?: PostOrder;
+  status?: QuestionStatus;
+  authorId?: string;
+}): Promise<PostPage> {
+  const ascending = order === "oldest";
   const supabase = await createClient();
   let query = supabase
     .from("posts")
     .select(SUMMARY_COLUMNS)
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
+    .order("created_at", { ascending })
+    .order("id", { ascending })
     // Una de más, para saber si hay otra página.
     .limit(PAGE_SIZE + 1);
-  if (before) {
+  if (status) query = query.eq("status", status);
+  if (authorId) query = query.eq("author_id", authorId);
+  if (cursor) {
     // Dos publicaciones pueden tener la misma fecha: desempata el id.
-    query = query
-      .lte("created_at", before.createdAt)
-      .or(`created_at.lt.${before.createdAt},id.lt.${before.id}`);
+    const { createdAt, id } = cursor;
+    query = ascending
+      ? query
+          .gte("created_at", createdAt)
+          .or(`created_at.gt.${createdAt},id.gt.${id}`)
+      : query
+          .lte("created_at", createdAt)
+          .or(`created_at.lt.${createdAt},id.lt.${id}`);
   }
   const { data, error } = await query;
-  if (error) throw new Error("No se pudo leer el muro", { cause: error });
+  if (error) {
+    throw new Error("No se pudieron leer las publicaciones", { cause: error });
+  }
 
   const posts = data.slice(0, PAGE_SIZE).map(toSummary);
   const last = posts.at(-1);
@@ -102,7 +128,12 @@ type SummaryRow = {
   created_at: string;
   edited_at: string | null;
   category: Category;
-  author: { id: string; full_name: string; job_title: string | null };
+  author: {
+    id: string;
+    full_name: string;
+    username: string;
+    job_title: string | null;
+  };
   tags: { name: string }[];
 };
 
@@ -118,6 +149,7 @@ function toSummary(row: SummaryRow): PostSummary {
     author: {
       id: row.author.id,
       fullName: row.author.full_name,
+      username: row.author.username,
       jobTitle: row.author.job_title,
     },
     tags: row.tags

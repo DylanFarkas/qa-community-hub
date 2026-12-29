@@ -1,7 +1,7 @@
 export type Reply = {
   id: number;
   parentId: number | null;
-  author: { id: string; fullName: string };
+  author: { id: string; fullName: string; username: string };
   /** Null si se eliminó: en el hilo queda un aviso. */
   body: string | null;
   createdAt: string;

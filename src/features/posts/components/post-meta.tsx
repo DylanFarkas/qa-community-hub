@@ -6,6 +6,7 @@ import {
   type QuestionStatus,
 } from "@/features/posts/labels";
 import type { PostSummary } from "@/features/posts/queries";
+import { formatElapsed } from "@/lib/format-elapsed";
 
 const STATUS_STYLES: Record<QuestionStatus, string> = {
   pending: "border-status-pending/40 text-status-pending",
@@ -32,6 +33,23 @@ export function PostClassification({
       )}
       {post.category.name}
     </div>
+  );
+}
+
+/** Cuánto lleva esperando una pregunta pendiente. */
+export function WaitingTime({
+  post,
+  now,
+}: {
+  post: Pick<PostSummary, "status" | "createdAt">;
+  now: Date;
+}) {
+  if (post.status !== "pending") return null;
+  return (
+    <span className="text-status-pending">
+      {" · "}
+      {`Sin respuesta hace ${formatElapsed(post.createdAt, now)}`}
+    </span>
   );
 }
 

@@ -1,13 +1,21 @@
 import Link from "next/link";
+import { MemberLink } from "@/features/members/components/member-link";
 import {
   PostClassification,
   PostTags,
+  WaitingTime,
 } from "@/features/posts/components/post-meta";
 import { postPath } from "@/features/posts/paths";
 import type { PostSummary } from "@/features/posts/queries";
 import { formatDate } from "@/lib/format-date";
 
-export function PostList({ posts }: { posts: PostSummary[] }) {
+export function PostList({
+  posts,
+  now,
+}: {
+  posts: PostSummary[];
+  now: Date;
+}) {
   return (
     <ul aria-label="Publicaciones" className="divide-y border-y">
       {posts.map((post) => (
@@ -19,8 +27,9 @@ export function PostList({ posts }: { posts: PostSummary[] }) {
             </Link>
           </h2>
           <p className="text-sm text-muted-foreground">
-            {post.author.fullName} ·{" "}
+            <MemberLink member={post.author} /> ·{" "}
             <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
+            <WaitingTime post={post} now={now} />
           </p>
           <PostTags tags={post.tags} />
         </li>

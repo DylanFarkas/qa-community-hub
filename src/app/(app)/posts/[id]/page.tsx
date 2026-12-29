@@ -40,6 +40,7 @@ async function PostDetail({ params }: Pick<Props, "params">) {
       <PostArticle
         post={post}
         isAuthor={post.author.id === user.id}
+        now={new Date()}
         hasReplies={replies.some(({ body }) => body !== null)}
       />
       <Thread post={post} replies={replies} userId={user.id} />

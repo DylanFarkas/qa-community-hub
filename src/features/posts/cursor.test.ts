@@ -10,7 +10,7 @@ describe("cursor del muro", () => {
 
     expect(cursor).toBe("2026-12-29T12:14:26.664763Z_45");
     expect(
-      parseCursor(new URLSearchParams(`before=${cursor}`).get("before")!),
+      parseCursor(new URLSearchParams(`cursor=${cursor}`).get("cursor")!),
     ).toEqual({ createdAt: "2026-12-29T12:14:26.664763Z", id: 45 });
   });
 
