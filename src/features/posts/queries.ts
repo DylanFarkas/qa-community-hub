@@ -39,6 +39,8 @@ export type Post = PostSummary & {
   attachments: Attachment[];
   /** Respuesta aceptada como solución. */
   solutionId: number | null;
+  /** La pregunta original, si esta es una duplicada. */
+  original: { id: number; title: string } | null;
 };
 
 const PAGE_SIZE = 20;
@@ -163,7 +165,7 @@ export const getPost = cache(async (id: number): Promise<Post | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("posts")
-    .select(`${SUMMARY_COLUMNS}, body, solution_id, ${ATTACHMENT_COLUMNS}`)
+    .select(`${SUMMARY_COLUMNS}, body, solution_id, original:duplicate_of (id, title), ${ATTACHMENT_COLUMNS}`)
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error("No se pudo leer la publicación", { cause: error });
@@ -174,6 +176,7 @@ export const getPost = cache(async (id: number): Promise<Post | null> => {
       body: data.body,
       attachments: toAttachments(data.attachments),
       solutionId: data.solution_id,
+      original: data.original,
     }
   );
 });

@@ -6,10 +6,13 @@ import {
   fileReferencesSchema,
   type FileReference,
 } from "@/features/attachments/files";
+import { parsePostReference } from "@/features/posts/paths";
 import {
   createPostSchema,
+  duplicateSchema,
   editPostSchema,
   type CreatePostValues,
+  type DuplicateValues,
   type EditPostValues,
 } from "@/features/posts/schemas";
 import { parseTags } from "@/features/posts/tags";
@@ -106,5 +109,45 @@ export async function deletePost(postId: number): Promise<ActionResult> {
   if (error) return databaseFailure(error);
 
   after(removeUnusedFiles);
+  return { ok: true, data: undefined };
+}
+
+/**
+ * Indica de qué pregunta es duplicada; con null, quita la marca. Solo para
+ * administradores: lo comprueba la base de datos.
+ */
+export async function setDuplicate(
+  postId: number,
+  values: DuplicateValues | null,
+): Promise<ActionResult> {
+  const id = postIdSchema.safeParse(postId);
+  if (!id.success) return invalidInput(id.error);
+  const input = duplicateSchema.nullable().safeParse(values);
+  if (!input.success) return invalidInput(input.error);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_duplicate", {
+    post_id: id.data,
+    original_id:
+      (input.data && parsePostReference(input.data.original)) ?? undefined,
+  });
+  if (error?.code === "22023") {
+    return {
+      ok: false,
+      fieldErrors: {
+        original:
+          "Debe ser otra pregunta que exista y no sea, a su vez, duplicada.",
+      },
+    };
+  }
+  if (error?.code === "42501") {
+    return {
+      ok: false,
+      message: "No tienes permiso para marcarla. Recarga la página.",
+    };
+  }
+  if (error) return databaseFailure(error);
+
+  refresh();
   return { ok: true, data: undefined };
 }

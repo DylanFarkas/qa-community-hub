@@ -32,3 +32,10 @@ export function pendingPath(order: PostOrder, cursor: string | null): string {
 export function parsePostId(value: string): number | null {
   return /^[1-9]\d{0,14}$/.test(value) ? Number(value) : null;
 }
+
+/** Publicación a la que lleva un enlace pegado, o cuyo número se escribió. */
+export function parsePostReference(text: string): number | null {
+  const value = text.trim();
+  const inPath = /\/posts\/(\d+)(?![^/?#])/.exec(value);
+  return parsePostId(inPath ? inPath[1] : value);
+}

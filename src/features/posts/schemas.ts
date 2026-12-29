@@ -1,3 +1,4 @@
+import { parsePostReference } from "@/features/posts/paths";
 import { isValidTag, MAX_TAGS, parseTags } from "@/features/posts/tags";
 import { markdownSchema } from "@/lib/markdown-schema";
 import { z } from "@/lib/zod";
@@ -45,5 +46,12 @@ export const createPostSchema = editPostSchema.extend({
   kind: z.enum(POST_KINDS, "Elige qué quieres publicar."),
 });
 
+export const duplicateSchema = z.object({
+  original: z.string().refine((value) => parsePostReference(value) !== null, {
+    error: "Pega el enlace de una publicación de esta aplicación.",
+  }),
+});
+
+export type DuplicateValues = z.input<typeof duplicateSchema>;
 export type EditPostValues = z.input<typeof editPostSchema>;
 export type CreatePostValues = z.input<typeof createPostSchema>;
