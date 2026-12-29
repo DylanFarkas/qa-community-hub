@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "@/lib/supabase/database.types";
@@ -10,6 +11,8 @@ import type { Database } from "@/lib/supabase/database.types";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  // La librería lee la hora, y eso no se permite al precargar una página.
+  await io();
 
   return createServerClient<Database>(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL,
