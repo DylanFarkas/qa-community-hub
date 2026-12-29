@@ -25,6 +25,26 @@ export async function signIn(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Ingresar" }).click();
 }
 
+/** Abre una página con la sesión de esa persona, sin pasar por el ingreso. */
+export async function openAs(
+  page: Page,
+  accounts: TestAccounts,
+  email: string,
+  path: string,
+) {
+  const { cookies } = await accounts.sessionFor(email);
+  await page.context().addCookies(
+    Array.from(cookies, ([name, value]) => ({
+      name,
+      value,
+      domain: "localhost",
+      path: "/",
+    })),
+  );
+  await page.goto(path);
+  await expect(page).toHaveURL(path);
+}
+
 /** Solo aparece cuando la cuenta está activa y ya se comprobó en el servidor. */
 export function sessionMenu(page: Page) {
   return page

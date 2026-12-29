@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/lib/supabase/database.types";
 
@@ -12,6 +13,25 @@ function requiredEnv(name: string): string {
   return value;
 }
 
+async function startSession(email: string, password: string) {
+  const cookies = new Map<string, string>();
+  const client = createServerClient<Database>(
+    requiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
+    requiredEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+    {
+      cookies: {
+        getAll: () => Array.from(cookies, ([name, value]) => ({ name, value })),
+        setAll: (changes) => {
+          for (const { name, value } of changes) cookies.set(name, value);
+        },
+      },
+    },
+  );
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  return { client, cookies };
+}
+
 /**
  * Cuentas temporales para una prueba. Se crean en el proyecto real de
  * Supabase, con correos que no existen, y solo se borran las de esta prueba.
@@ -20,6 +40,7 @@ export class TestAccounts {
   readonly password = `Prueba#${randomUUID().slice(0, 8)}`;
   private readonly emails = new Set<string>();
   private readonly tags = new Set<string>();
+  private readonly sessions = new Map<string, ReturnType<typeof startSession>>();
   private readonly admin = createClient<Database>(
     requiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
     requiredEnv("SUPABASE_SECRET_KEY"),
@@ -62,24 +83,22 @@ export class TestAccounts {
     await this.updateProfile(user.id, { status });
   }
 
-  /** Conexión a la base de datos con los permisos de esa persona. */
-  async clientFor(email: string) {
-    const client = createClient<Database>(
-      requiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
-      requiredEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
-      { auth: { persistSession: false, autoRefreshToken: false } },
-    );
-    const { error } = await client.auth.signInWithPassword({
-      email,
-      password: this.password,
-    });
-    if (error) throw error;
-    return client;
+  /**
+   * Sesión de esa persona: sus cookies para el navegador y una conexión con
+   * sus permisos. Se reutiliza, porque Supabase limita los inicios de sesión.
+   */
+  sessionFor(email: string) {
+    let session = this.sessions.get(email);
+    if (!session) {
+      session = startSession(email, this.password);
+      this.sessions.set(email, session);
+    }
+    return session;
   }
 
   /** Publica como esa persona, sin pasar por la pantalla. Devuelve los id. */
   async publish(email: string, titles: string[]): Promise<number[]> {
-    const client = await this.clientFor(email);
+    const { client } = await this.sessionFor(email);
     const category = await client
       .from("categories")
       .select("id")
@@ -101,6 +120,23 @@ export class TestAccounts {
       ids.push(data);
     }
     return ids;
+  }
+
+  /** Responde como esa persona, sin pasar por la pantalla. Devuelve el id. */
+  async reply(
+    email: string,
+    postId: number,
+    body: string,
+    parentId?: number,
+  ): Promise<number> {
+    const { client } = await this.sessionFor(email);
+    const { data, error } = await client.rpc("create_reply", {
+      post_id: postId,
+      body,
+      parent_id: parentId,
+    });
+    if (error) throw error;
+    return data;
   }
 
   async deleteAll() {

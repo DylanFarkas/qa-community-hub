@@ -4,8 +4,8 @@ import {
   expect,
   expectAccessible,
   field,
+  openAs,
   sessionMenu,
-  signIn,
   test,
 } from "./support/test";
 
@@ -27,8 +27,7 @@ test("el muro va de la más reciente a la más antigua, sin saltos ni repetidas"
     (_, index) => `Publicación ${index + 1} de ${marker}`,
   );
   await accounts.publish(email, titles);
-  await page.goto("/");
-  await signIn(page, email, accounts.password);
+  await openAs(page, accounts, email, "/");
   await expect(posts(page, marker).first()).toHaveText(titles[24]);
   await expect(page).toHaveTitle("Publicaciones · Calidosos QA Hub");
   await expect(
@@ -70,8 +69,7 @@ test("el muro refleja lo que se publica, edita y elimina", async ({
 }) => {
   const marker = randomUUID().slice(0, 8);
   const email = await accounts.create("Prueba Cambios", { status: "active" });
-  await page.goto("/");
-  await signIn(page, email, accounts.password);
+  await openAs(page, accounts, email, "/");
   await expect(sessionMenu(page)).toBeVisible();
   const home = page.getByRole("link", { name: "Calidosos QA Hub" });
 
@@ -112,8 +110,7 @@ test("una dirección con un cursor inválido muestra el muro", async ({
   accounts,
 }) => {
   const email = await accounts.create("Prueba Cursor", { status: "active" });
-  await page.goto("/");
-  await signIn(page, email, accounts.password);
+  await openAs(page, accounts, email, "/");
   await expect(sessionMenu(page)).toBeVisible();
   await accounts.publish(email, ["Una publicación cualquiera"]);
 

@@ -1,17 +1,15 @@
 import type { Page } from "@playwright/test";
-import { expect, expectAccessible, field, signIn, test } from "./support/test";
+import { expect, expectAccessible, field, openAs, test } from "./support/test";
 import type { TestAccounts } from "./support/accounts";
 
-async function openAs(
+async function openAsNew(
   page: Page,
   accounts: TestAccounts,
   fullName: string,
   path: string,
 ) {
   const email = await accounts.create(fullName, { status: "active" });
-  await page.goto(path);
-  await signIn(page, email, accounts.password);
-  await expect(page).toHaveURL(path);
+  await openAs(page, accounts, email, path);
   return email;
 }
 
@@ -41,7 +39,7 @@ test("una persona publica una pregunta, la edita y la elimina", async ({
   accounts,
 }) => {
   const tag = accounts.newTag();
-  await openAs(page, accounts, "Prueba Autora", "/");
+  await openAsNew(page, accounts, "Prueba Autora", "/");
   await page.getByRole("link", { name: "Nueva publicación" }).click();
   await expect(page).toHaveURL("/posts/new");
   await expect(page.getByText(/No incluyas datos de clientes/)).toBeVisible();
@@ -130,7 +128,7 @@ test("el formulario explica qué falta y conserva lo escrito", async ({
   page,
   accounts,
 }) => {
-  await openAs(page, accounts, "Prueba Errores", "/posts/new");
+  await openAsNew(page, accounts, "Prueba Errores", "/posts/new");
   await field(page, "Título").fill("Hola");
   await field(page, "Etiquetas (opcional)").fill("a, b, c, d, e, f");
   await page.getByRole("button", { name: "Publicar" }).click();
@@ -157,7 +155,7 @@ test("una segunda publicación empieza en blanco", async ({
   page,
   accounts,
 }) => {
-  await openAs(page, accounts, "Prueba Aportes", "/posts/new");
+  await openAsNew(page, accounts, "Prueba Aportes", "/posts/new");
   await page.getByRole("radio", { name: /Aporte/ }).check();
   await publish(page, "Primer aporte de prueba");
   await expect(page.getByRole("article")).toContainText("Aporte");
@@ -176,11 +174,11 @@ test("solo su autor puede cambiar una publicación", async ({
   browser,
   accounts,
 }) => {
-  await openAs(page, accounts, "Prueba Autora", "/posts/new");
+  await openAsNew(page, accounts, "Prueba Autora", "/posts/new");
   const postUrl = await publish(page, "Publicación de otra persona");
 
   const reader = await (await browser.newContext()).newPage();
-  await openAs(reader, accounts, "Prueba Lectora", postUrl);
+  await openAsNew(reader, accounts, "Prueba Lectora", postUrl);
   await expect(
     reader.getByRole("heading", { name: "Publicación de otra persona" }),
   ).toBeVisible();
@@ -198,7 +196,7 @@ test("una cuenta desactivada no publica y conserva su texto", async ({
   page,
   accounts,
 }) => {
-  const email = await openAs(page, accounts, "Prueba Pausa", "/posts/new");
+  const email = await openAsNew(page, accounts, "Prueba Pausa", "/posts/new");
   await fillPost(page, "Texto que no quiero perder", "Mucho trabajo.");
   await accounts.setStatus(email, "inactive");
   await page.getByRole("button", { name: "Publicar" }).click();
@@ -211,7 +209,7 @@ test("una dirección que no es de una publicación no rompe la página", async (
   page,
   accounts,
 }) => {
-  await openAs(page, accounts, "Prueba Enlaces", "/posts/999999999");
+  await openAsNew(page, accounts, "Prueba Enlaces", "/posts/999999999");
   const notFound = page.getByRole("heading", {
     level: 1,
     name: "No encontramos esta página",

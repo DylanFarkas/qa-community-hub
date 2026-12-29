@@ -3,6 +3,7 @@ import {
   expect,
   expectAccessible,
   field,
+  openAs,
   sessionMenu,
   signIn,
   test,
@@ -14,9 +15,7 @@ async function openAccountsAsAdmin(page: Page, accounts: TestAccounts) {
     status: "active",
     role: "admin",
   });
-  await page.goto("/admin/accounts");
-  await signIn(page, email, accounts.password);
-  await expect(page).toHaveURL("/admin/accounts");
+  await openAs(page, accounts, email, "/admin/accounts");
   await expect(
     page.getByRole("heading", { level: 1, name: "Cuentas" }),
   ).toBeVisible();
