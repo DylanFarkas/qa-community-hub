@@ -1,0 +1,41 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ACCOUNTS_PATH } from "@/features/accounts/paths";
+import { CATEGORIES_PATH } from "@/features/categories/paths";
+import { cn } from "@/lib/utils";
+
+const SECTIONS = [
+  { href: ACCOUNTS_PATH, label: "Cuentas" },
+  { href: CATEGORIES_PATH, label: "Categorías" },
+];
+
+/** Secciones de la administración. */
+export function AdminNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav
+      aria-label="Administración"
+      className="mb-6 flex flex-wrap gap-x-5 gap-y-2 border-b text-sm font-medium"
+    >
+      {SECTIONS.map(({ href, label }) => {
+        const isCurrent = pathname === href;
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isCurrent ? "page" : undefined}
+            className={cn(
+              "-mb-px border-b-2 border-transparent pb-2 hover:text-primary",
+              isCurrent && "border-primary text-primary",
+            )}
+          >
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

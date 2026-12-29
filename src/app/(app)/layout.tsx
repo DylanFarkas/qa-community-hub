@@ -43,7 +43,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Suspense>
             <Notifications />
             <ProfileLink />
-            <AccountsLink />
+            <AdminLink />
           </Suspense>
         </nav>
       </header>
@@ -86,7 +86,7 @@ async function ProfileLink() {
 }
 
 /** Sin correos, este contador es el aviso de que alguien se registró. */
-async function AccountsLink() {
+async function AdminLink() {
   const user = await requireActiveUser();
   if (user.role !== "admin") return null;
   const pending = await countPendingAccounts();
@@ -96,11 +96,11 @@ async function AccountsLink() {
       href={ACCOUNTS_PATH}
       className="flex items-center gap-1.5 hover:text-primary"
     >
-      Cuentas
+      Administración
       {pending > 0 && (
         <Badge>
           {pending}
-          <span className="sr-only"> por aprobar</span>
+          <span className="sr-only"> cuentas por aprobar</span>
         </Badge>
       )}
     </Link>
