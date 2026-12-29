@@ -107,32 +107,44 @@ export class TestAccounts {
     return session;
   }
 
-  /** Publica como esa persona, sin pasar por la pantalla. Devuelve los id. */
-  async publish(
+  /** Publica como esa persona, sin pasar por la pantalla. Devuelve el id. */
+  async createPost(
     email: string,
-    titles: string[],
-    kind: Enums["post_kind"] = "question",
-  ): Promise<number[]> {
+    post: {
+      title: string;
+      body?: string;
+      kind?: Enums["post_kind"];
+      category?: string;
+      tags?: string[];
+    },
+  ): Promise<number> {
     const { client } = await this.sessionFor(email);
     const category = await client
       .from("categories")
       .select("id")
-      .eq("is_active", true)
-      .limit(1)
+      .eq("name", post.category ?? "Consultas QA")
       .single();
     if (category.error) throw category.error;
+    const { data, error } = await client.rpc("create_post", {
+      kind: post.kind ?? "question",
+      title: post.title,
+      body: post.body ?? "Contenido de prueba.",
+      category_id: category.data.id,
+      tags: post.tags,
+    });
+    if (error) throw error;
+    return data;
+  }
 
+  /** Publica varias, una por una para que ese sea su orden. */
+  async publish(
+    email: string,
+    titles: string[],
+    kind?: Enums["post_kind"],
+  ): Promise<number[]> {
     const ids: number[] = [];
-    // Una por una, para que el orden de publicación sea el de la lista.
     for (const title of titles) {
-      const { data, error } = await client.rpc("create_post", {
-        kind,
-        title,
-        body: "Contenido de prueba.",
-        category_id: category.data.id,
-      });
-      if (error) throw error;
-      ids.push(data);
+      ids.push(await this.createPost(email, { title, kind }));
     }
     return ids;
   }
