@@ -33,6 +33,8 @@ npm run dev
 | `npm run db:types`  | Genera los tipos a partir de la base de datos   |
 
 La primera vez, las pruebas en navegador necesitan `npx playwright install chromium`.
+Usan el proyecto de Supabase de `.env.local`: crean cuentas temporales y las borran
+al terminar, así que también necesitan `SUPABASE_SECRET_KEY`.
 
 Los comandos de base de datos usan la CLI de Supabase con la sesión iniciada
 (`supabase login`). Las migraciones están en `supabase/migrations`.
