@@ -1,6 +1,7 @@
 export const SIGN_IN_PATH = "/ingresar";
 export const SIGN_UP_PATH = "/registro";
 export const ACCOUNT_STATUS_PATH = "/cuenta-pendiente";
+export const CHANGE_PASSWORD_PATH = "/cambiar-contrasena";
 export const HOME_PATH = "/";
 
 const NEXT_PARAM = "volver";

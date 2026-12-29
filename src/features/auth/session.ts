@@ -1,8 +1,9 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import {
   ACCOUNT_STATUS_PATH,
+  CHANGE_PASSWORD_PATH,
   SIGN_IN_PATH,
 } from "@/features/auth/paths";
 import type { Database } from "@/lib/supabase/database.types";
@@ -14,6 +15,7 @@ export type Account = {
   username: string;
   role: Database["public"]["Enums"]["user_role"];
   status: Database["public"]["Enums"]["user_status"];
+  mustChangePassword: boolean;
 };
 
 /**
@@ -28,21 +30,31 @@ export const requireAccount = cache(async (): Promise<Account | null> => {
 
   // El rol y el estado se leen de la tabla y no del token, para que un cambio
   // tenga efecto de inmediato.
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("id, full_name, username, role, status")
-    .eq("id", session.claims.sub)
-    .maybeSingle();
+  const { data, error } = await supabase.rpc("my_account").maybeSingle();
   if (error) throw new Error("No se pudo consultar la cuenta", { cause: error });
-  if (!profile) return null;
+  if (!data) return null;
 
-  const { full_name: fullName, ...rest } = profile;
-  return { ...rest, fullName };
+  return {
+    id: data.id,
+    fullName: data.full_name,
+    username: data.username,
+    role: data.role,
+    status: data.status,
+    mustChangePassword: data.must_change_password,
+  };
 });
 
 /** Cuenta activa de quien hizo la petición. Usar en toda página privada. */
 export async function requireActiveUser(): Promise<Account> {
   const account = await requireAccount();
   if (account?.status !== "active") redirect(ACCOUNT_STATUS_PATH);
+  if (account.mustChangePassword) redirect(CHANGE_PASSWORD_PATH);
+  return account;
+}
+
+/** Para las páginas de administración, que a los demás les parecen no existir. */
+export async function requireAdmin(): Promise<Account> {
+  const account = await requireActiveUser();
+  if (account.role !== "admin") notFound();
   return account;
 }

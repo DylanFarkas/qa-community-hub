@@ -62,5 +62,8 @@ export const signUpSchema = z.object({
   password: newPasswordSchema,
 });
 
+export const changePasswordSchema = z.object({ password: newPasswordSchema });
+
 export type SignInValues = z.input<typeof signInSchema>;
 export type SignUpValues = z.input<typeof signUpSchema>;
+export type ChangePasswordValues = z.input<typeof changePasswordSchema>;
