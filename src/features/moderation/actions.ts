@@ -23,18 +23,16 @@ const MESSAGES: Record<string, string> = {
   "23514": "El motivo no es válido. Revísalo.",
 };
 
-function finish(error: { code: string } | null): ActionResult {
-  if (error) {
-    return { ok: false, message: MESSAGES[error.code] } satisfies ActionFailure;
-  }
-  after(removeUnusedFiles);
-  refresh();
-  return { ok: true, data: undefined };
+function databaseFailure(error: { code: string }): ActionFailure {
+  return { ok: false, message: MESSAGES[error.code] };
 }
 
 const contentSchema = moderationSchema.extend({ id: z.int().positive() });
 
-/** Borra la publicación con todo su hilo y avisa a su autor. */
+/**
+ * Borra la publicación con todo su hilo y avisa a su autor. No refresca: la
+ * página abierta es la que se acaba de retirar.
+ */
 export async function moderatePost(
   id: number,
   values: ModerationValues,
@@ -47,7 +45,10 @@ export async function moderatePost(
     post_id: input.data.id,
     reason: input.data.reason,
   });
-  return finish(error);
+  if (error) return databaseFailure(error);
+
+  after(removeUnusedFiles);
+  return { ok: true, data: undefined };
 }
 
 /** Borra una respuesta o un comentario y avisa a su autor. */
@@ -63,7 +64,11 @@ export async function moderateReply(
     reply_id: input.data.id,
     reason: input.data.reason,
   });
-  return finish(error);
+  if (error) return databaseFailure(error);
+
+  after(removeUnusedFiles);
+  refresh();
+  return { ok: true, data: undefined };
 }
 
 /** Quita la fotografía de otra persona y le avisa. */
@@ -81,5 +86,9 @@ export async function moderateAvatar(
     account_id: input.data.accountId,
     reason: input.data.reason,
   });
-  return finish(error);
+  if (error) return databaseFailure(error);
+
+  after(removeUnusedFiles);
+  refresh();
+  return { ok: true, data: undefined };
 }
