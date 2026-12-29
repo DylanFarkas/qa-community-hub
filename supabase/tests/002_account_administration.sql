@@ -54,7 +54,7 @@ select throws_ok($$update public.profiles set status = 'active' where id = '0000
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000013", "role": "authenticated"}';
 select is((select must_change_password from public.my_account()), true, 'la persona sabe que debe cambiar su contraseña');
 select results_eq('select id::text from public.profiles', array['00000000-0000-4000-8000-000000000013'], 'con contraseña temporal no se ve a nadie más');
-select is_empty($$update public.profiles set full_name = 'Otro Nombre' where id = '00000000-0000-4000-8000-000000000013' returning id$$, 'con contraseña temporal no se edita el perfil');
+select is_empty($$update public.profiles set job_title = 'Otro Cargo' where id = '00000000-0000-4000-8000-000000000013' returning id$$, 'con contraseña temporal no se edita el perfil');
 
 -- Un administrador con contraseña temporal tampoco administra
 reset role;

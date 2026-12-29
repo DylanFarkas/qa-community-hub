@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(31);
+select plan(32);
 
 -- Datos: cada cuenta se crea como lo hace Supabase Auth.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -39,8 +39,8 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000001", "role": "authenticated"}';
 select results_eq('select id::text from public.profiles', array['00000000-0000-4000-8000-000000000001'], 'una cuenta pendiente solo ve su propio perfil');
-update public.profiles set full_name = 'Cambio Pendiente' where id = '00000000-0000-4000-8000-000000000001';
-select is((select full_name from public.profiles where id = '00000000-0000-4000-8000-000000000001'), 'Pía Ñáñez Prueba', 'una cuenta pendiente no puede editar su perfil');
+update public.profiles set job_title = 'Cambio Pendiente' where id = '00000000-0000-4000-8000-000000000001';
+select ok((select job_title is null from public.profiles where id = '00000000-0000-4000-8000-000000000001'), 'una cuenta pendiente no puede editar su perfil');
 select throws_ok($$update public.profiles set status = 'active' where id = '00000000-0000-4000-8000-000000000001'$$, '42501', null, 'una cuenta pendiente no puede activarse');
 select throws_ok($$update public.profiles set role = 'admin' where id = '00000000-0000-4000-8000-000000000001'$$, '42501', null, 'una cuenta pendiente no puede hacerse admin');
 
@@ -53,14 +53,15 @@ set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000002", 
 select ok(exists(select 1 from public.profiles where id = '00000000-0000-4000-8000-000000000003'), 'una cuenta activa ve otros perfiles activos');
 select ok(exists(select 1 from public.profiles where id = '00000000-0000-4000-8000-000000000004'), 'una cuenta activa ve perfiles inactivos, porque sus aportes se conservan');
 select is_empty($$select id from public.profiles where status = 'pending'$$, 'una cuenta activa no ve cuentas pendientes');
-select lives_ok($$update public.profiles set full_name = 'Nombre Nuevo', job_title = 'Analista QA' where id = '00000000-0000-4000-8000-000000000002'$$, 'una cuenta activa edita su nombre y su cargo');
-select is((select full_name || ', ' || job_title from public.profiles where id = '00000000-0000-4000-8000-000000000002'), 'Nombre Nuevo, Analista QA', 'la edición del perfil se guarda');
-update public.profiles set full_name = 'Perfil Ajeno' where id = '00000000-0000-4000-8000-000000000003';
-select is((select full_name from public.profiles where id = '00000000-0000-4000-8000-000000000003'), 'Prueba Admin', 'nadie edita el perfil de otra persona');
+select lives_ok($$update public.profiles set job_title = 'Analista QA' where id = '00000000-0000-4000-8000-000000000002'$$, 'una cuenta activa edita su cargo');
+select is((select full_name || ', ' || job_title from public.profiles where id = '00000000-0000-4000-8000-000000000002'), 'Prueba Activa, Analista QA', 'la edición del perfil se guarda');
+update public.profiles set job_title = 'Perfil Ajeno' where id = '00000000-0000-4000-8000-000000000003';
+select ok((select job_title is null from public.profiles where id = '00000000-0000-4000-8000-000000000003'), 'nadie edita el perfil de otra persona');
 select throws_ok($$update public.profiles set role = 'admin' where id = '00000000-0000-4000-8000-000000000002'$$, '42501', null, 'una cuenta activa no puede hacerse admin');
 select throws_ok($$update public.profiles set username = 'otro' where id = '00000000-0000-4000-8000-000000000002'$$, '42501', null, 'el nombre de usuario no se cambia desde la API');
-select throws_ok($$update public.profiles set full_name = E'Prueba\u202E' where id = '00000000-0000-4000-8000-000000000002'$$, '23514', null, 'no se aceptan caracteres invisibles al editar');
+select throws_ok($$update public.profiles set job_title = E'Prueba\u202E' where id = '00000000-0000-4000-8000-000000000002'$$, '23514', null, 'no se aceptan caracteres invisibles al editar');
 select throws_ok($$delete from public.profiles where id = '00000000-0000-4000-8000-000000000002'$$, '42501', null, 'los perfiles no se borran desde la API');
+select throws_ok($$update public.profiles set full_name = 'Prueba Admin' where id = '00000000-0000-4000-8000-000000000002'$$, '42501', null, 'nadie cambia su nombre desde la API');
 select throws_ok($$insert into public.profiles (id, full_name, username) values (gen_random_uuid(), 'Falso', 'falso')$$, '42501', null, 'los perfiles no se crean desde la API');
 select throws_ok($$select private.username_from_name('Prueba')$$, '42501', null, 'las funciones internas no se pueden llamar');
 
