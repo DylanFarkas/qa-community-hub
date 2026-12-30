@@ -23,7 +23,7 @@ export function AccountIdentity({
     <>
       <MemberAvatar
         member={{ fullName, avatarPath }}
-        className="size-8 border-0 bg-sidebar-accent text-xs"
+        className="size-8 text-xs"
       />
       <span className={`${LABEL_CLASS} text-sm/[18px]`}>
         <span className="block truncate font-medium text-sidebar-foreground">
