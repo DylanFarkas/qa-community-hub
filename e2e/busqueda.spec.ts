@@ -58,7 +58,9 @@ test("se busca sin tildes, se combinan filtros y todo queda en la dirección", a
 
   await search.fill(word);
   await page.getByText("Filtros", { exact: true }).click();
-  await page.getByLabel("Categoría").selectOption({ label: "Automatización" });
+  await page
+    .getByRole("combobox", { name: "Categoría" })
+    .selectOption({ label: "Automatización" });
   await page.getByLabel("Autor").selectOption({ label: "Prueba Ana Busca" });
   await expectAccessible(page);
   await submit.click();

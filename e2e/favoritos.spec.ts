@@ -1,4 +1,10 @@
-import { expect, expectAccessible, openAs, test } from "./support/test";
+import {
+  expect,
+  expectAccessible,
+  openAs,
+  openSection,
+  test,
+} from "./support/test";
 
 test("cada persona guarda, consulta y retira sus favoritos", async ({
   page,
@@ -33,7 +39,7 @@ test("cada persona guarda, consulta y retira sus favoritos", async ({
     answer.getByRole("button", { name: "Quitar de favoritos" }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Favoritos" }).click();
+  await openSection(page, "Favoritos");
   await expect(page).toHaveURL("/favorites");
   const items = page
     .getByRole("list", { name: "Favoritos" })

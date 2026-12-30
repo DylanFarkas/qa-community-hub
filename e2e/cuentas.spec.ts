@@ -4,6 +4,7 @@ import {
   field,
   sessionMenu,
   signIn,
+  signOut,
   test,
 } from "./support/test";
 
@@ -104,7 +105,7 @@ test("al ingresar se vuelve a la página solicitada y al salir se cierra", async
   await expect(page).toHaveURL("/");
   await expect(menu).toBeVisible();
 
-  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await signOut(page);
   await expect(page).toHaveURL("/sign-in");
   await page.goBack();
   await expect(page).toHaveURL(/\/sign-in/);

@@ -1,0 +1,2 @@
+export const DOCK_ITEM_CLASS =
+  "relative flex h-13 flex-col items-center justify-center gap-1 rounded-2xl text-[11px]/[14px] text-sidebar-muted outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-sidebar-accent aria-[current]:text-sidebar-foreground aria-[current]:[&>svg]:text-brand data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-foreground [&>svg]:size-[18px] [&>svg]:stroke-[1.75]";

@@ -1,4 +1,11 @@
-import { expect, expectAccessible, field, openAs, test } from "./support/test";
+import {
+  expect,
+  expectAccessible,
+  field,
+  openAs,
+  openSection,
+  test,
+} from "./support/test";
 
 test("el perfil reúne lo que publicó una persona", async ({
   page,
@@ -70,8 +77,12 @@ test("cada persona escribe su propio cargo", async ({ page, accounts }) => {
   const email = await accounts.create("Prueba Cargo", { status: "active" });
   const [post] = await accounts.publish(email, ["Una pregunta con cargo"]);
   await openAs(page, accounts, email, "/");
-  await page.getByRole("link", { name: "Mi perfil" }).click();
+  await openSection(page, "Mi perfil");
   const jobTitle = field(page, "Tu cargo (opcional)");
+  // También está en el menú, junto al nombre.
+  const shownTitle = page
+    .getByRole("main")
+    .getByText("Analista QA", { exact: true });
   const save = page.getByRole("button", { name: "Guardar" });
 
   await jobTitle.fill("a");
@@ -80,18 +91,18 @@ test("cada persona escribe su propio cargo", async ({ page, accounts }) => {
   await jobTitle.fill("  Analista   QA ");
   await save.click();
   await expect(page.getByText("Cargo guardado.")).toBeVisible();
-  await expect(page.getByText("Analista QA", { exact: true })).toBeVisible();
+  await expect(shownTitle).toBeVisible();
   await expectAccessible(page);
 
   await page.goto(`/posts/${post}`);
   await expect(page.getByText(/Prueba Cargo, Analista QA/)).toBeVisible();
 
-  await page.getByRole("link", { name: "Mi perfil" }).click();
+  await openSection(page, "Mi perfil");
   await expect(jobTitle).toHaveValue("Analista QA");
   await jobTitle.fill("");
   await save.click();
   await expect(page.getByText("Cargo guardado.")).toBeVisible();
-  await expect(page.getByText("Analista QA", { exact: true })).toHaveCount(0);
+  await expect(shownTitle).toHaveCount(0);
 });
 
 test("cada persona pone, cambia y quita su fotografía", async ({
@@ -104,7 +115,8 @@ test("cada persona pone, cambia y quita su fotografía", async ({
   const [post] = await accounts.publish(ana, ["Una pregunta con fotografía"]);
   const profile = `/members/${await accounts.usernameOf(ana)}`;
   await openAs(page, accounts, ana, profile);
-  await expect(page.getByText("PA", { exact: true })).toBeVisible();
+  const initials = page.getByRole("main").getByText("PA", { exact: true });
+  await expect(initials).toBeVisible();
 
   const input = page.getByRole("button", { name: "Tu fotografía (opcional)" });
   await input.setInputFiles({
@@ -155,6 +167,6 @@ test("cada persona pone, cambia y quita su fotografía", async ({
 
   await page.getByRole("button", { name: "Quitar fotografía" }).click();
   await expect(page.getByText("Fotografía quitada.")).toBeVisible();
-  await expect(page.getByText("PA", { exact: true })).toBeVisible();
+  await expect(initials).toBeVisible();
   await expect.poll(() => accounts.filesOf(ana)).toEqual([]);
 });

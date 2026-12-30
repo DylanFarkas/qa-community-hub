@@ -4,6 +4,7 @@ import {
   expect,
   expectAccessible,
   field,
+  goHome,
   openAs,
   sessionMenu,
   test,
@@ -71,7 +72,6 @@ test("el muro refleja lo que se publica, edita y elimina", async ({
   const email = await accounts.create("Prueba Cambios", { status: "active" });
   await openAs(page, accounts, email, "/");
   await expect(sessionMenu(page)).toBeVisible();
-  const home = page.getByRole("link", { name: "Calidosos QA Hub" });
 
   await page.getByRole("link", { name: "Nueva publicación" }).click();
   await field(page, "Título").fill(`Original ${marker}`);
@@ -81,7 +81,7 @@ test("el muro refleja lo que se publica, edita y elimina", async ({
     .selectOption({ label: "Buenas prácticas" });
   await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page).toHaveURL(/\/posts\/\d+$/);
-  await home.click();
+  await goHome(page);
   await expect(posts(page, marker)).toHaveText(`Original ${marker}`);
 
   await posts(page, marker).click();
@@ -89,7 +89,7 @@ test("el muro refleja lo que se publica, edita y elimina", async ({
   await field(page, "Título").fill(`Corregida ${marker}`);
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page).toHaveURL(/\/posts\/\d+$/);
-  await home.click();
+  await goHome(page);
   await expect(posts(page, marker)).toHaveText(`Corregida ${marker}`);
 
   await posts(page, marker).click();

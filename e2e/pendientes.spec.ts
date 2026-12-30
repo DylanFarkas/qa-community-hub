@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, expectAccessible, openAs, test } from "./support/test";
+import {
+  expect,
+  expectAccessible,
+  openAs,
+  openSection,
+  test,
+} from "./support/test";
 
 /**
  * Títulos de esta prueba, en el orden en que aparecen al pasar las páginas:
@@ -43,7 +49,7 @@ test("las pendientes se ordenan por antigüedad y dicen cuánto esperan", async 
   await accounts.reply(beto, ids[1], "Prueba con Newman");
 
   await openAs(page, accounts, beto, "/");
-  await page.getByRole("link", { name: "Pendientes" }).click();
+  await openSection(page, "Pendientes");
   await expect(page).toHaveURL("/pending");
   await expect(
     page.getByRole("heading", { level: 1, name: "Preguntas pendientes" }),

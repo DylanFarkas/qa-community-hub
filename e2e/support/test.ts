@@ -60,17 +60,46 @@ export async function openAs(
   await expect(page).toHaveURL(path);
 }
 
-/** Solo aparece cuando la cuenta está activa y ya se comprobó en el servidor. */
+/**
+ * Botón del menú de la cuenta; en el móvil, "Más". Solo aparece cuando la
+ * cuenta está activa y ya se comprobó en el servidor.
+ */
 export function sessionMenu(page: Page) {
-  return page
-    .getByRole("banner")
-    .getByRole("button", { name: "Cerrar sesión" });
+  return page.getByRole("button", { name: /^(Tu cuenta|Más)/ });
+}
+
+/** Enlace a una sección. En el móvil, algunos están dentro de "Más". */
+export async function openSection(
+  page: Page,
+  name: "Pendientes" | "Favoritos" | "Mi perfil" | "Administración",
+) {
+  await expect(sessionMenu(page)).toBeVisible();
+  const link = page.getByRole("link", { name: new RegExp(`^${name}`) });
+  if (!(await link.isVisible())) await sessionMenu(page).click();
+  await link.click();
+}
+
+export async function goHome(page: Page) {
+  await page.getByRole("link", { name: /^(Publicaciones|Inicio)$/ }).click();
+}
+
+export async function signOut(page: Page) {
+  await sessionMenu(page).click();
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
 }
 
 export async function expectAccessible(page: Page) {
-  // A mitad de una animación los colores todavía son semitransparentes.
+  // A mitad de una animación los colores todavía son semitransparentes. Las de
+  // lo que no se ve, como los filtros cerrados, no avisan cuando terminan.
   await page.evaluate(() =>
-    Promise.allSettled(document.getAnimations().map(({ finished }) => finished)),
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(({ effect }) =>
+          (effect as KeyframeEffect).target?.checkVisibility(),
+        )
+        .map(({ finished }) => finished),
+    ),
   );
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);

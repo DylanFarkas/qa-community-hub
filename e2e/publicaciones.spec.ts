@@ -1,5 +1,12 @@
 import type { Page } from "@playwright/test";
-import { expect, expectAccessible, field, openAs, test } from "./support/test";
+import {
+  expect,
+  expectAccessible,
+  field,
+  goHome,
+  openAs,
+  test,
+} from "./support/test";
 import type { TestAccounts } from "./support/accounts";
 
 async function openAsNew(
@@ -160,7 +167,7 @@ test("una segunda publicación empieza en blanco", async ({
   await publish(page, "Primer aporte de prueba");
   await expect(page.getByRole("article")).toContainText("Aporte");
 
-  await page.getByRole("banner").getByRole("link").first().click();
+  await goHome(page);
   await expect(page).toHaveURL("/");
   await page.getByRole("link", { name: "Nueva publicación" }).click();
   await expect(page).toHaveURL("/posts/new");

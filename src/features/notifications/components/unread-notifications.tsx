@@ -1,18 +1,30 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { NOTIFICATIONS_PATH } from "@/features/notifications/paths";
 import type { UnreadNotifications } from "@/features/notifications/queries";
 
-const MAX_SHOWN = 99;
+const UnreadCountContext = createContext(0);
 
-type NotificationsLinkProps = { userId: string; unread: UnreadNotifications };
+type UnreadNotificationsProviderProps = {
+  userId: string;
+  unread: UnreadNotifications;
+  children: ReactNode;
+};
 
-/** Enlace a la sección, con las que faltan por leer en tiempo real. */
-export function NotificationsLink({ userId, unread }: NotificationsLinkProps) {
+/** Cuenta en tiempo real las que faltan por leer, con una sola conexión. */
+export function UnreadNotificationsProvider({
+  userId,
+  unread,
+  children,
+}: UnreadNotificationsProviderProps) {
   const router = useRouter();
   const [latest, setLatest] = useState({ unread, count: unread.count });
   // Es otro objeto cada vez que el servidor vuelve a contar, y ese dato vale
@@ -41,19 +53,9 @@ export function NotificationsLink({ userId, unread }: NotificationsLinkProps) {
     return () => controller.abort();
   }, [userId, router]);
 
-  const { count } = latest;
-  return (
-    <Link
-      href={NOTIFICATIONS_PATH}
-      className="flex items-center gap-1.5 hover:text-primary"
-    >
-      Notificaciones
-      {count > 0 && (
-        <Badge>
-          {count > MAX_SHOWN ? `${MAX_SHOWN}+` : count}
-          <span className="sr-only"> sin leer</span>
-        </Badge>
-      )}
-    </Link>
-  );
+  return <UnreadCountContext value={latest.count}>{children}</UnreadCountContext>;
+}
+
+export function useUnreadCount(): number {
+  return useContext(UnreadCountContext);
 }

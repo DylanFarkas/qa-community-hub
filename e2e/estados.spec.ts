@@ -5,6 +5,7 @@ import {
   expectAccessible,
   field,
   openAs,
+  openSection,
   test,
 } from "./support/test";
 
@@ -61,7 +62,7 @@ test("una pregunta pasa por sus tres estados", async ({
   await expect(solution).toBeInViewport();
 
   // Las listas también lo muestran. En el perfil no estorban otras pruebas.
-  await page.getByRole("link", { name: "Mi perfil" }).click();
+  await openSection(page, "Mi perfil");
   const item = page
     .getByRole("list", { name: "Publicaciones" })
     .getByRole("listitem")

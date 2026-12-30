@@ -37,7 +37,9 @@ test("un administrador aprueba una cuenta y luego la desactiva", async ({
 }) => {
   const email = await accounts.create("Prueba Nueva", { status: "pending" });
   const adminEmail = await openAccountsAsAdmin(page, accounts);
-  await expect(page.getByRole("link", { name: /por aprobar/ })).toBeVisible();
+  // En el móvil el aviso está en "Más", sin tener que abrirlo.
+  const menu = page.getByRole("navigation", { name: "Principal" });
+  await expect(menu.getByText(/^\d+ por aprobar$/)).toBeVisible();
   await expectAccessible(page);
 
   // Nadie administra su propia cuenta.
@@ -255,7 +257,8 @@ test("para un integrante, la administración no existe", async ({
   const other = await accounts.create("Prueba Ajena", { status: "pending" });
   await page.goto("/sign-in");
   await signIn(page, email, accounts.password);
-  await expect(sessionMenu(page)).toBeVisible();
+  await sessionMenu(page).click();
+  await expect(page.getByRole("link", { name: "Mi perfil" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Administración/ })).toHaveCount(
     0,
   );

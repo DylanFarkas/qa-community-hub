@@ -8,11 +8,14 @@ import {
   test,
 } from "./support/test";
 
+/** Texto del enlace cuando no hay contador. */
+const NOTHING_UNREAD = /^(Notificaciones|Avisos)$/;
+
 /** Enlace de la navegación, con el contador. */
 function menuLink(page: Page) {
   return page
     .getByRole("navigation", { name: "Principal" })
-    .getByRole("link", { name: /^Notificaciones/ });
+    .getByRole("link", { name: /^(Notificaciones|Avisos)/ });
 }
 
 function items(page: Page) {
@@ -82,7 +85,7 @@ test("cada persona consulta sus notificaciones y las marca como leídas", async 
   await expect(
     page.getByRole("button", { name: /Marcar (todas|como)/ }),
   ).toHaveCount(0);
-  await expect(menuLink(page)).toHaveText("Notificaciones");
+  await expect(menuLink(page)).toHaveText(NOTHING_UNREAD);
   await expectAccessible(page);
   await page.reload();
   await expect(items(page)).toHaveCount(4);
@@ -94,7 +97,7 @@ test("cada persona consulta sus notificaciones y las marca como leídas", async 
   await expect(
     other.getByText(/Todavía no tienes notificaciones/),
   ).toBeVisible();
-  await expect(menuLink(other)).toHaveText("Notificaciones");
+  await expect(menuLink(other)).toHaveText(NOTHING_UNREAD);
 });
 
 test("una mención enlaza al perfil y avisa a esa persona", async ({
@@ -140,7 +143,7 @@ test("el contador cambia solo cuando alguien responde", async ({
   const beto = await accounts.create("Prueba Beto", { status: "active" });
   const [post] = await accounts.publish(ana, ["Una pregunta en vivo"]);
   await openAs(page, accounts, ana, "/favorites");
-  await expect(menuLink(page)).toHaveText("Notificaciones");
+  await expect(menuLink(page)).toHaveText(NOTHING_UNREAD);
   // Se perdería si la página se recargara.
   await page.evaluate(() => {
     document.body.dataset.sameDocument = "true";
@@ -161,7 +164,7 @@ test("el contador cambia solo cuando alguien responde", async ({
 
   // Al marcarlas, el contador vuelve a cero y sigue escuchando.
   await page.getByRole("button", { name: "Marcar todas como leídas" }).click();
-  await expect(menuLink(page)).toHaveText("Notificaciones");
+  await expect(menuLink(page)).toHaveText(NOTHING_UNREAD);
   await accounts.reply(beto, post, "Cuarta respuesta");
   await expect(menuLink(page)).toContainText("1 sin leer", { timeout: 20_000 });
   await expect(page.locator("body")).toHaveAttribute(

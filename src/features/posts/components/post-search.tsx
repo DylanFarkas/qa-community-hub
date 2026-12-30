@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition, type FormEvent } from "react";
+import { useEffect, useTransition, type FormEvent } from "react";
 import { SelectField } from "@/components/select-field";
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
   QUESTION_STATUS_LABELS,
 } from "@/features/posts/labels";
 import { feedPath } from "@/features/posts/paths";
+import { focusPostSearch, POST_SEARCH_ID } from "@/features/posts/search-field";
 
 type PostSearchProps = {
   filters: PostFilters;
@@ -34,6 +35,10 @@ export function PostSearch({ filters, categories, members }: PostSearchProps) {
   const values = filterParams(filters);
   const active = countFilters(filters);
 
+  useEffect(() => {
+    if (window.location.hash === `#${POST_SEARCH_ID}`) focusPostSearch();
+  }, []);
+
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -48,6 +53,7 @@ export function PostSearch({ filters, categories, members }: PostSearchProps) {
 
   return (
     <form
+      id={POST_SEARCH_ID}
       role="search"
       method="get"
       action={feedPath(null)}

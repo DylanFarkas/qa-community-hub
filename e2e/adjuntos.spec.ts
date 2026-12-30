@@ -30,7 +30,9 @@ test("se publica con archivos, se abren, se cambian y se borran", async ({
   await openAs(page, accounts, ana, "/posts/new");
   await page.getByLabel("Título").fill("Publicación con archivos");
   await page.getByRole("textbox", { name: "Contenido" }).fill("Mira esto");
-  await page.getByLabel("Categoría").selectOption({ label: "Otros" });
+  await page
+    .getByRole("combobox", { name: "Categoría" })
+    .selectOption({ label: "Otros" });
 
   const input = fileInput(page);
   const chosen = page
