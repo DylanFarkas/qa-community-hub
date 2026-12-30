@@ -32,7 +32,7 @@ export function PostListItem({ post, now }: { post: PostSummary; now: Date }) {
     <>
       <PostClassification post={post} />
       <h2 className="text-lg font-semibold break-words">
-        <Link href={postPath(post.id)} className="hover:text-primary">
+        <Link href={postPath(post.id)} className="hover:text-link">
           {post.title}
         </Link>
       </h2>

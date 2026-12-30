@@ -95,7 +95,7 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
         </p>
         <div aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-primary"
+            className="h-full rounded-full bg-brand"
             style={{
               width: `${Math.min(100, (100 * storage.usedBytes) / storage.limitBytes)}%`,
             }}

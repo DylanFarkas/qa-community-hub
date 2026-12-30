@@ -32,8 +32,8 @@ export function AdminNav() {
             href={href}
             aria-current={isCurrent ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-2 border-transparent pb-2 hover:text-primary",
-              isCurrent && "border-primary text-primary",
+              "-mb-px border-b-2 border-transparent pb-2 text-muted-foreground hover:text-foreground",
+              isCurrent && "border-brand text-foreground",
             )}
           >
             {label}

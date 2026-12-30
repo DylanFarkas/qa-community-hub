@@ -114,12 +114,12 @@ function PostForm({ categories, post }: PostFormProps) {
               {KIND_OPTIONS.map(({ value, label, description }) => (
                 <label
                   key={value}
-                  className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 has-checked:border-primary has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+                  className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 has-checked:border-brand has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
                 >
                   <input
                     type="radio"
                     value={value}
-                    className="mt-1 accent-primary outline-none"
+                    className="mt-1 accent-brand outline-none"
                     {...register("kind")}
                   />
                   <span className="text-sm">

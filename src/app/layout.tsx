@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { PREFERENCES_SCRIPT } from "@/lib/preferences";
+import { KeepPreferences } from "@/lib/use-preference";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -17,8 +19,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={cn("font-sans", geist.variable)}>
-      <body className="antialiased">{children}</body>
+    <html
+      lang="es"
+      className={cn("font-sans", geist.variable)}
+      // El tema y el estado del menú se ponen antes de que React empiece.
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
+      </head>
+      <body className="antialiased">
+        <KeepPreferences />
+        {children}
+      </body>
     </html>
   );
 }

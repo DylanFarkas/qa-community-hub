@@ -20,7 +20,7 @@ export async function RelatedPosts({ postId }: { postId: number }) {
           <li key={post.id} className="flex flex-col gap-1">
             <Link
               href={postPath(post.id)}
-              className="font-medium break-words hover:text-primary"
+              className="font-medium break-words hover:text-link"
             >
               {post.title}
             </Link>

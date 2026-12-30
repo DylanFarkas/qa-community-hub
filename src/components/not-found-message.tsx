@@ -7,7 +7,7 @@ export function NotFoundMessage() {
       title="No encontramos esta página"
       description="Puede que el enlace esté mal o que el contenido ya no exista."
     >
-      <Link href="/" className="text-primary underline">
+      <Link href="/" className="text-link underline">
         Ir al inicio
       </Link>
     </PageMessage>

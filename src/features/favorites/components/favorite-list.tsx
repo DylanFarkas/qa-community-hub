@@ -53,7 +53,7 @@ function SavedReplyItem({ reply }: { reply: SavedReply }) {
       <h2 className="text-lg font-semibold break-words">
         <Link
           href={`${postPath(reply.post.id)}#${messageElementId(reply.id)}`}
-          className="hover:text-primary"
+          className="hover:text-link"
         >
           {reply.post.title}
         </Link>

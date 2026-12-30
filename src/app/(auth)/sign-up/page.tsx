@@ -17,7 +17,7 @@ export default function SignUpPage() {
       <SignUpForm />
       <p className="text-sm text-muted-foreground">
         ¿Ya tienes cuenta?{" "}
-        <Link href={SIGN_IN_PATH} className="text-primary underline">
+        <Link href={SIGN_IN_PATH} className="text-link underline">
           Ingresa
         </Link>
       </p>

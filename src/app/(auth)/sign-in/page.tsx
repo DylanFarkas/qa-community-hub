@@ -12,7 +12,7 @@ export default function SignInPage() {
       <SignInForm />
       <p className="text-sm text-muted-foreground">
         ¿No tienes cuenta?{" "}
-        <Link href={SIGN_UP_PATH} className="text-primary underline">
+        <Link href={SIGN_UP_PATH} className="text-link underline">
           Regístrate
         </Link>
       </p>
