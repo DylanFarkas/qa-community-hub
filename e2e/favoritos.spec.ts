@@ -31,9 +31,10 @@ test("cada persona guarda, consulta y retira sus favoritos", async ({
   );
   const save = page.getByRole("button", { name: "Guardar en favoritos" });
   await save.first().click();
-  await expect(
-    page.getByRole("button", { name: "Quitar de favoritos" }),
-  ).toBeFocused();
+  const saved = page.getByRole("button", { name: "Quitar de favoritos" });
+  await expect(saved).toBeFocused();
+  // Cambia antes de guardarse; las dos a la vez podrían quedar en otro orden.
+  await expect(saved).toHaveAttribute("aria-disabled", "false");
   await answer.getByRole("button", { name: "Guardar en favoritos" }).click();
   await expect(
     answer.getByRole("button", { name: "Quitar de favoritos" }),

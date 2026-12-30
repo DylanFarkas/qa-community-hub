@@ -1,5 +1,13 @@
 import type { Page } from "@playwright/test";
-import { expect, expectAccessible, field, openAs, test } from "./support/test";
+import {
+  chooseAction,
+  expect,
+  expectAccessible,
+  field,
+  openAs,
+  openDetails,
+  test,
+} from "./support/test";
 
 function notifications(page: Page) {
   return page
@@ -34,7 +42,7 @@ test("un administrador retira mensajes y publicaciones, y su autor lee el motivo
 
   // Sin motivo no se retira.
   await openAs(page, accounts, admin, `/posts/${post}`);
-  await message.getByRole("button", { name: "Retirar" }).click();
+  await chooseAction(message, "Retirar");
   await expectAccessible(page);
   await confirm.click();
   await expect(reason).toBeFocused();
@@ -62,9 +70,11 @@ test("un administrador retira mensajes y publicaciones, y su autor lee el motivo
   await expect(
     person.getByRole("heading", { name: "Una pregunta por moderar" }),
   ).toBeVisible();
+  await openDetails(person);
   await expect(person.getByRole("button", { name: /Retirar/ })).toHaveCount(0);
 
   // La publicación se va con su hilo, y queda en el historial.
+  await openDetails(page);
   await page.getByRole("button", { name: "Retirar publicación" }).click();
   await reason.fill("Incumple las reglas de uso.");
   await confirm.click();

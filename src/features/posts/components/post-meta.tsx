@@ -41,11 +41,11 @@ export function PostStatus({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-[13px]/5",
+        "inline-flex items-start gap-1.5 align-top text-[13px]/5",
         className,
       )}
     >
-      <Icon aria-hidden className="size-4 shrink-0 stroke-[1.75]" />
+      <Icon aria-hidden className="mt-0.5 size-4 shrink-0 stroke-[1.75]" />
       {status === "pending"
         ? `Sin respuesta hace ${formatElapsed(createdAt, now)}`
         : status

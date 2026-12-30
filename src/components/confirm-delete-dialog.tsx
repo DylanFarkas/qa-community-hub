@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type ComponentProps } from "react";
+import { useState, useTransition, type RefObject } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,17 +10,16 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import type { ActionResult } from "@/lib/action-result";
 import { submitAction } from "@/lib/submit-action";
 
-type ConfirmDeleteButtonProps = Pick<
-  ComponentProps<typeof Button>,
-  "variant" | "size"
-> & {
+type ConfirmDeleteDialogProps = {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  /** Recibe el foco al cerrar. */
+  finalFocus: RefObject<HTMLElement | null>;
   title: string;
   description: string;
   action: () => Promise<ActionResult>;
@@ -28,15 +27,15 @@ type ConfirmDeleteButtonProps = Pick<
   onDeleted: () => void;
 };
 
-export function ConfirmDeleteButton({
+export function ConfirmDeleteDialog({
+  isOpen,
+  onOpenChange,
+  finalFocus,
   title,
   description,
   action,
   onDeleted,
-  variant = "outline",
-  size,
-}: ConfirmDeleteButtonProps) {
-  const [isOpen, setIsOpen] = useState(false);
+}: ConfirmDeleteDialogProps) {
   const [error, setError] = useState<string>();
   const [isPending, startTransition] = useTransition();
 
@@ -50,7 +49,7 @@ export function ConfirmDeleteButton({
       }
       // En otra transición, para cerrar cuando la página ya esté actualizada.
       startTransition(() => {
-        setIsOpen(false);
+        onOpenChange(false);
         onDeleted();
       });
     });
@@ -62,13 +61,13 @@ export function ConfirmDeleteButton({
       onOpenChange={(nextOpen) => {
         if (isPending) return;
         setError(undefined);
-        setIsOpen(nextOpen);
+        onOpenChange(nextOpen);
       }}
     >
-      <AlertDialogTrigger render={<Button variant={variant} size={size} />}>
-        Eliminar
-      </AlertDialogTrigger>
-      <AlertDialogContent className="max-w-[calc(100%-2rem)]! sm:max-w-md!">
+      <AlertDialogContent
+        className="max-w-[calc(100%-2rem)]! sm:max-w-md!"
+        finalFocus={finalFocus}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>

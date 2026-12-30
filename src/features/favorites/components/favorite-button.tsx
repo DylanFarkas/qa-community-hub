@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkCheckIcon, BookmarkIcon } from "lucide-react";
+import { BookmarkIcon } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
@@ -11,14 +11,16 @@ import { cn } from "@/lib/utils";
 type FavoriteButtonProps = {
   target: FavoriteTarget;
   isSaved: boolean;
-  /** Solo el icono, para las listas. Id del título de lo que guarda. */
-  titleId?: string;
+  size?: "sm" | "row" | "icon" | "icon-lg";
+  /** Muestra solo el icono. Id de lo que guarda, para describirlo. */
+  describedBy?: string;
 };
 
 export function FavoriteButton({
   target,
   isSaved: wasSaved,
-  titleId,
+  size = "sm",
+  describedBy,
 }: FavoriteButtonProps) {
   const [error, setError] = useState<string>();
   const [isPending, startTransition] = useTransition();
@@ -35,48 +37,39 @@ export function FavoriteButton({
     });
   }
 
-  if (titleId) {
-    return (
-      <div className="relative shrink-0">
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label={label}
-          aria-describedby={titleId}
-          aria-disabled={isPending}
-          onClick={isPending ? undefined : toggle}
-          className="text-muted-foreground"
-        >
-          <BookmarkIcon
-            aria-hidden
-            className={cn(
-              "size-[18px] stroke-[1.75]",
-              isSaved && "fill-current text-brand",
-            )}
-          />
-        </Button>
-        <FieldError className="absolute top-full right-0 z-10 mt-1 w-56 rounded-lg bg-popover p-3 text-[13px] shadow-lg ring-1 ring-sidebar-border">
-          {error}
-        </FieldError>
-      </div>
-    );
-  }
+  const isIconOnly = describedBy !== undefined;
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div
+      className={
+        isIconOnly ? "relative shrink-0" : "flex flex-col items-start gap-1"
+      }
+    >
       <Button
         variant="ghost"
-        size="sm"
+        size={size}
+        aria-label={isIconOnly ? label : undefined}
+        aria-describedby={describedBy}
         aria-disabled={isPending}
         onClick={isPending ? undefined : toggle}
       >
-        {isSaved ? (
-          <BookmarkCheckIcon aria-hidden />
-        ) : (
-          <BookmarkIcon aria-hidden />
-        )}
-        {label}
+        <BookmarkIcon
+          aria-hidden
+          className={cn(
+            "stroke-[1.75]",
+            size === "icon-lg" && "size-[18px]",
+            isSaved ? "fill-current text-brand" : "text-muted-foreground",
+          )}
+        />
+        {!isIconOnly && label}
       </Button>
-      <FieldError>{error}</FieldError>
+      <FieldError
+        className={cn(
+          isIconOnly &&
+            "absolute top-full right-0 z-10 mt-1 w-56 rounded-lg bg-popover p-3 text-[13px] shadow-lg ring-1 ring-sidebar-border",
+        )}
+      >
+        {error}
+      </FieldError>
     </div>
   );
 }

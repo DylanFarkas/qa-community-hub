@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { CopyIcon } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { TextField } from "@/components/text-field";
@@ -73,10 +74,12 @@ export function DuplicateButton({
     <>
       <Button
         ref={buttonRef}
-        variant="outline"
+        variant="ghost"
+        size="row"
         aria-disabled={isPending}
         onClick={press}
       >
+        <CopyIcon aria-hidden className="text-muted-foreground" />
         {isDuplicate ? "Ya no es duplicada" : "Marcar como duplicada"}
       </Button>
       <FieldError>{unmarkError}</FieldError>

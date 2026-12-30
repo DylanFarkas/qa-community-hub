@@ -5,6 +5,7 @@ import {
   expectAccessible,
   openAs,
   openSection,
+  postStatus,
   test,
 } from "./support/test";
 
@@ -74,10 +75,10 @@ test("las pendientes se ordenan por antigüedad y dicen cuánto esperan", async 
   ]);
 
   await page.goto(`/posts/${ids[0]}`);
-  await expect(page.getByText(/Sin respuesta hace/)).toBeVisible();
+  await expect(postStatus(page)).toHaveText(/Sin respuesta hace/);
   await page.goto(`/posts/${ids[1]}`);
   await expect(
     page.getByRole("heading", { name: "1 respuesta" }),
   ).toBeVisible();
-  await expect(page.getByText(/Sin respuesta hace/)).toHaveCount(0);
+  await expect(postStatus(page)).toHaveText("En conversación");
 });

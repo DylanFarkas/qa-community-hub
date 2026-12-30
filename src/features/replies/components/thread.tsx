@@ -1,3 +1,4 @@
+import { CheckIcon } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 import { AttachmentList } from "@/features/attachments/components/attachment-list";
 import { MemberAvatar } from "@/features/members/components/member-avatar";
@@ -13,15 +14,17 @@ import {
   type Reply,
 } from "@/features/replies/thread";
 import { formatDateTime } from "@/lib/format-date";
+import { formatWhen } from "@/lib/format-elapsed";
 import type { MentionPath } from "@/lib/markdown-mentions";
 
 type ThreadProps = {
-  post: Pick<Post, "id" | "kind" | "author" | "solutionId">;
+  post: Pick<Post, "id" | "kind" | "status" | "author" | "solutionId">;
   replies: Reply[];
   /** Las que guardó en favoritos quien lo está viendo. */
   savedReplyIds: Set<number | null>;
   userId: string;
   isAdmin: boolean;
+  now: Date;
   mentionPath: MentionPath;
 };
 
@@ -29,48 +32,40 @@ export function Thread({
   post,
   replies,
   savedReplyIds,
-  userId,
-  isAdmin,
-  mentionPath,
+  ...viewer
 }: ThreadProps) {
-  const answers = buildThread(replies);
+  const answers = buildThread(replies, post.solutionId);
   const count = answers.filter(({ body }) => body !== null).length;
 
   return (
-    <section
-      aria-labelledby="thread-title"
-      className="mt-8 flex flex-col gap-6 border-t pt-6"
-    >
-      <h2 id="thread-title" className="text-lg font-semibold">
+    <section aria-labelledby="thread-title" className="mt-10 border-t pt-6">
+      <h2 id="thread-title" className="text-lg/6 font-semibold">
         {count === 0
           ? "Sin respuestas todavía"
           : `${count} ${count === 1 ? "respuesta" : "respuestas"}`}
       </h2>
       {answers.length > 0 && (
-        <ol aria-label="Respuestas" className="flex flex-col gap-6">
+        <ol aria-label="Respuestas" className="mt-2 divide-y">
           {answers.map((answer) => (
-            <li key={answer.id} className="flex flex-col gap-4 border-b pb-6">
+            <li key={answer.id} className="py-5">
               <ThreadMessage
                 reply={answer}
                 post={post}
-                userId={userId}
-                isAdmin={isAdmin}
-                mentionPath={mentionPath}
                 isSaved={savedReplyIds.has(answer.id)}
+                {...viewer}
               />
               {answer.comments.length > 0 && (
                 <ol
                   aria-label={`Comentarios a la respuesta de ${answer.author.fullName}`}
-                  className="flex flex-col gap-4 border-l-2 pl-4 sm:ml-4"
+                  className="mt-4 flex flex-col gap-4 border-l-2 pl-5"
                 >
                   {answer.comments.map((comment) => (
                     <li key={comment.id}>
                       <ThreadMessage
                         reply={comment}
+                        isComment
                         post={post}
-                        userId={userId}
-                        isAdmin={isAdmin}
-                        mentionPath={mentionPath}
+                        {...viewer}
                       />
                     </li>
                   ))}
@@ -80,7 +75,7 @@ export function Thread({
           ))}
         </ol>
       )}
-      <AnswerForm postId={post.id} />
+      <AnswerForm postId={post.id} startsOpen={post.status === "pending"} />
       <FocusLinkedMessage />
     </section>
   );
@@ -97,78 +92,132 @@ function deletionNotice({ parentId, isModerated }: Reply): string {
     : "Comentario eliminado.";
 }
 
+type ThreadMessageProps = Omit<ThreadProps, "replies" | "savedReplyIds"> & {
+  reply: Reply | Comment;
+  isComment?: boolean;
+  /** Solo en las respuestas: los comentarios no se guardan. */
+  isSaved?: boolean;
+};
+
 function ThreadMessage({
   reply,
+  isComment = false,
   post,
   userId,
   isAdmin,
+  now,
   mentionPath,
   isSaved,
-}: Pick<
-  ThreadProps,
-  "post" | "userId" | "isAdmin" | "mentionPath"
-> & {
-  reply: Reply | Comment;
-  /** Solo en las respuestas: los comentarios no se guardan. */
-  isSaved?: boolean;
-}) {
-  const replyingTo = "replyingTo" in reply ? reply.replyingTo : null;
+}: ThreadMessageProps) {
+  const isSolution = reply.id === post.solutionId;
 
   return (
     <Message
       id={reply.id}
       postId={post.id}
       authorName={reply.author.fullName}
+      isComment={isComment}
       isDeleted={reply.body === null}
       ownBody={reply.author.id === userId ? reply.body : null}
       canModerate={isAdmin && reply.author.id !== userId}
       attachments={reply.attachments}
       isSaved={isSaved}
-      isSolution={reply.id === post.solutionId}
+      isSolution={isSolution}
       canChooseSolution={
-        post.kind === "question" &&
-        post.author.id === userId &&
-        reply.parentId === null
+        post.kind === "question" && post.author.id === userId && !isComment
       }
+      isSolved={post.solutionId !== null}
       header={
-        <div className="flex items-center gap-2">
-          <MemberAvatar member={reply.author} />
-          <p className="text-sm text-muted-foreground">
-            <MemberLink member={reply.author} />
-            {" · "}
-            <time dateTime={reply.createdAt}>
-              {formatDateTime(reply.createdAt)}
-            </time>
-            {reply.editedAt && reply.body !== null && " · Editado"}
-            {replyingTo && (
-              <>
-                {" · En respuesta a "}
-                <a
-                  href={`#${messageElementId(replyingTo.id)}`}
-                  className="underline underline-offset-3 hover:text-foreground"
-                >
-                  {replyingTo.author.fullName}
-                </a>
-              </>
-            )}
-          </p>
-        </div>
+        isComment ? (
+          <CommentHeader reply={reply} now={now} />
+        ) : (
+          <AnswerHeader reply={reply} now={now} isSolution={isSolution} />
+        )
       }
     >
       {reply.body === null ? (
-        <p className="text-sm text-muted-foreground italic">
-          {deletionNotice(reply)}
-        </p>
+        <p className="text-sm text-muted-foreground">{deletionNotice(reply)}</p>
       ) : (
-        <>
+        <div className="text-[15px]">
           <Markdown
             text={reply.body}
             idPrefix={`message-${reply.id}`}
             mentionPath={mentionPath}
           />
           <AttachmentList files={reply.attachments} />
-        </>
+        </div>
       )}
     </Message>
+  );
+}
+
+type HeaderProps = { reply: Reply | Comment; now: Date };
+
+function AnswerHeader({
+  reply,
+  now,
+  isSolution,
+}: HeaderProps & { isSolution: boolean }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="relative shrink-0">
+        <MemberAvatar member={reply.author} className="size-9 text-[13px]" />
+        {isSolution && (
+          <span
+            aria-hidden
+            className="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full bg-status-solved text-card ring-2 ring-card"
+          >
+            <CheckIcon className="size-3 stroke-3" />
+          </span>
+        )}
+      </span>
+      <div className="min-w-0 text-[13px]/[18px] text-muted-foreground">
+        <p className="truncate text-sm/[18px]">
+          <MemberLink member={reply.author} />
+        </p>
+        <p>
+          <WrittenAt reply={reply} now={now} />
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function CommentHeader({ reply, now }: HeaderProps) {
+  const replyingTo = "replyingTo" in reply ? reply.replyingTo : null;
+
+  return (
+    <div className="flex items-start gap-2.5">
+      <MemberAvatar member={reply.author} className="size-6 text-[10px]" />
+      <p className="min-w-0 text-[13px]/6 text-muted-foreground">
+        <span className="mr-1.5 text-sm">
+          <MemberLink member={reply.author} />
+        </span>
+        <WrittenAt reply={reply} now={now} />
+        {replyingTo && (
+          <>
+            {" · "}
+            <span className="sr-only">En respuesta </span>
+            <a
+              href={`#${messageElementId(replyingTo.id)}`}
+              className="underline underline-offset-3 hover:text-foreground"
+            >
+              a {replyingTo.author.fullName}
+            </a>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+function WrittenAt({ reply, now }: HeaderProps) {
+  return (
+    <>
+      <time dateTime={reply.createdAt} title={formatDateTime(reply.createdAt)}>
+        {formatWhen(reply.createdAt, now)}
+      </time>
+      {reply.editedAt && " · Editado"}
+    </>
   );
 }

@@ -3,7 +3,9 @@ import {
   expectAccessible,
   field,
   openAs,
+  openDetails,
   openSection,
+  postDetails,
   test,
 } from "./support/test";
 
@@ -79,10 +81,11 @@ test("cada persona escribe su propio cargo", async ({ page, accounts }) => {
   await openAs(page, accounts, email, "/");
   await openSection(page, "Mi perfil");
   const jobTitle = field(page, "Tu cargo (opcional)");
-  // También está en el menú, junto al nombre.
+  // También está en el menú, junto al nombre, y en páginas que quedan ocultas.
   const shownTitle = page
     .getByRole("main")
-    .getByText("Analista QA", { exact: true });
+    .getByText("Analista QA", { exact: true })
+    .filter({ visible: true });
   const save = page.getByRole("button", { name: "Guardar", exact: true });
 
   await jobTitle.fill("a");
@@ -95,7 +98,10 @@ test("cada persona escribe su propio cargo", async ({ page, accounts }) => {
   await expectAccessible(page);
 
   await page.goto(`/posts/${post}`);
-  await expect(page.getByText(/Prueba Cargo, Analista QA/)).toBeVisible();
+  await openDetails(page);
+  await expect(
+    postDetails(page).getByText("Analista QA", { exact: true }),
+  ).toBeVisible();
 
   await openSection(page, "Mi perfil");
   await expect(jobTitle).toHaveValue("Analista QA");
@@ -155,7 +161,7 @@ test("cada persona pone, cambia y quita su fotografía", async ({
   // El resto del equipo la ve junto a lo que escribe, pero no la cambia.
   const other = await (await browser.newContext()).newPage();
   await openAs(other, accounts, beto, `/posts/${post}`);
-  const shown = other.locator("article header img");
+  const shown = postDetails(other).locator("img:visible");
   await expect
     .poll(() => shown.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBe(256);

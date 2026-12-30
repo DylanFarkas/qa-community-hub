@@ -6,6 +6,7 @@ import {
   field,
   goHome,
   openAs,
+  openDetails,
   sessionMenu,
   test,
 } from "./support/test";
@@ -85,6 +86,7 @@ test("el muro refleja lo que se publica, edita y elimina", async ({
   await expect(posts(page, marker)).toHaveText(`Original ${marker}`);
 
   await posts(page, marker).click();
+  await openDetails(page);
   await page.getByRole("link", { name: "Editar" }).click();
   await field(page, "Título").fill(`Corregida ${marker}`);
   await page.getByRole("button", { name: "Guardar cambios" }).click();
@@ -93,6 +95,7 @@ test("el muro refleja lo que se publica, edita y elimina", async ({
   await expect(posts(page, marker)).toHaveText(`Corregida ${marker}`);
 
   await posts(page, marker).click();
+  await openDetails(page);
   await page.getByRole("button", { name: "Eliminar" }).click();
   await page
     .getByRole("alertdialog")
@@ -190,5 +193,5 @@ test("cada tarjeta muestra la mejor respuesta, se guarda y lleva a responder", a
   await expect(card("Sin nadie")).not.toContainText("Sigo buscando");
   await card("Sin nadie").getByRole("link", { name: "Responder" }).click();
   await expect(page).toHaveURL(`/posts/${waiting}#answer`);
-  await expect(field(page, "Tu respuesta")).toBeFocused();
+  await expect(field(page, "Escribe una respuesta")).toBeFocused();
 });

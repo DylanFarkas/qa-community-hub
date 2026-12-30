@@ -111,7 +111,7 @@ test("una mención enlaza al perfil y avisa a esa persona", async ({
   const [post] = await accounts.publish(ana, ["Una pregunta con mención"]);
 
   await openAs(page, accounts, ana, `/posts/${post}`);
-  await field(page, "Tu respuesta").fill(
+  await field(page, "Escribe una respuesta").fill(
     `¿Lo sabes, @${username}? No es @nadie.con.este.usuario ni \`@${username}\``,
   );
   await page.getByRole("button", { name: "Responder" }).click();

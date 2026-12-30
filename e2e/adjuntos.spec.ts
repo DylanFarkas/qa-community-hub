@@ -2,10 +2,12 @@ import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import {
   addSession,
+  chooseAction,
   expect,
   expectAccessible,
   field,
   openAs,
+  openDetails,
   test,
 } from "./support/test";
 
@@ -15,7 +17,9 @@ function textFile(name: string, content = "Contenido del registro") {
 
 /** Por su rol, para no encontrar el de una página que quedó oculta. */
 function fileInput(page: Page) {
-  return page.getByRole("button", { name: "Archivos (opcional)" });
+  return page.getByRole("button", {
+    name: /^(Archivos \(opcional\)|Adjuntar archivos)$/,
+  });
 }
 
 test.slow();
@@ -101,6 +105,7 @@ test("se publica con archivos, se abren, se cambian y se borran", async ({
 
   // Al editar se conserva uno y se cambia el otro; el quitado se borra.
   expect(await accounts.filesOf(ana)).toHaveLength(2);
+  await openDetails(page);
   await page.getByRole("link", { name: "Editar" }).click();
   await page.getByRole("button", { name: "Quitar año 2026.log" }).click();
   await fileInput(page).setInputFiles(textFile("b.txt"));
@@ -109,6 +114,7 @@ test("se publica con archivos, se abren, se cambian y se borran", async ({
   await expect(files).toHaveCount(2);
   await expect.poll(async () => (await accounts.filesOf(ana)).length).toBe(2);
 
+  await openDetails(page);
   await page.getByRole("button", { name: "Eliminar" }).click();
   await page
     .getByRole("alertdialog")
@@ -128,7 +134,7 @@ test("se responde con archivos y solo los abre quien tiene acceso", async ({
   const [post] = await accounts.publish(ana, ["Pregunta con respuesta"]);
 
   await openAs(page, accounts, beto, `/posts/${post}`);
-  await field(page, "Tu respuesta").fill("Va el registro");
+  await field(page, "Escribe una respuesta").fill("Va el registro");
   await fileInput(page).setInputFiles(textFile("salida.txt", "uno\ndos"));
   await page.getByRole("button", { name: "Responder" }).click();
   const answer = page.getByRole("article", {
@@ -143,9 +149,9 @@ test("se responde con archivos y solo los abre quien tiene acceso", async ({
   const url = (await link.getAttribute("href"))!;
 
   // Editar solo el texto conserva el archivo.
-  await answer.getByRole("button", { name: "Editar" }).click();
+  await chooseAction(answer, "Editar");
   await answer.getByLabel("Editar mensaje").fill("Va el registro completo");
-  await answer.getByRole("button", { name: "Guardar cambios" }).click();
+  await answer.getByRole("button", { name: "Guardar", exact: true }).click();
   await expect(answer).toContainText("Va el registro completo");
   await expect(link).toBeVisible();
 
@@ -163,7 +169,7 @@ test("se responde con archivos y solo los abre quien tiene acceso", async ({
   expect(response.status()).toBe(307);
   expect(response.headers().location).toContain("/sign-in");
 
-  await answer.getByRole("button", { name: "Eliminar" }).click();
+  await chooseAction(answer, "Eliminar");
   await page
     .getByRole("alertdialog")
     .getByRole("button", { name: "Eliminar" })

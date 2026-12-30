@@ -5,6 +5,7 @@ import {
   field,
   goHome,
   openAs,
+  openDetails,
   test,
 } from "./support/test";
 import type { TestAccounts } from "./support/accounts";
@@ -70,6 +71,7 @@ test("una persona publica una pregunta, la edita y la elimina", async ({
   ).toBeVisible();
   await expect(page).toHaveURL(/\/posts\/\d+$/);
   await expect(page).toHaveTitle(/^¿Cómo automatizo este flujo\?/);
+  await openDetails(page);
   await expect(article).toContainText("Pregunta");
   await expect(article).toContainText("Automatización");
   await expect(article).toContainText("Prueba Autora");
@@ -111,7 +113,8 @@ test("una persona publica una pregunta, la edita y la elimina", async ({
       name: "¿Cómo automatizo el flujo de pagos?",
     }),
   ).toBeVisible();
-  await expect(article).toContainText("Editada el");
+  await expect(article).toContainText("Editada");
+  await openDetails(page);
   await expect(article.getByRole("list", { name: "Etiquetas" })).toHaveCount(0);
 
   await article.getByRole("button", { name: "Eliminar" }).click();
@@ -189,6 +192,7 @@ test("solo su autor puede cambiar una publicación", async ({
   await expect(
     reader.getByRole("heading", { name: "Publicación de otra persona" }),
   ).toBeVisible();
+  await openDetails(reader);
   await expect(reader.getByRole("link", { name: "Editar" })).toHaveCount(0);
   await expect(reader.getByRole("button", { name: "Eliminar" })).toHaveCount(0);
 

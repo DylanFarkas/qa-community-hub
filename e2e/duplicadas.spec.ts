@@ -1,4 +1,11 @@
-import { expect, expectAccessible, field, openAs, test } from "./support/test";
+import {
+  expect,
+  expectAccessible,
+  field,
+  openAs,
+  openDetails,
+  test,
+} from "./support/test";
 
 test("un administrador marca una pregunta como duplicada y quita la marca", async ({
   page,
@@ -22,6 +29,7 @@ test("un administrador marca una pregunta como duplicada y quita la marca", asyn
 
   // Un aporte no se marca.
   await openAs(page, accounts, admin, `/posts/${contribution}`);
+  await openDetails(page);
   await expect(
     page.getByRole("button", { name: "Retirar publicación" }),
   ).toBeVisible();
@@ -29,6 +37,7 @@ test("un administrador marca una pregunta como duplicada y quita la marca", asyn
   await expect(mark).toHaveCount(0);
 
   await page.goto(`/posts/${repeated}`);
+  await openDetails(page);
   await mark.click();
   const link = field(page, "Enlace de la pregunta original");
   const confirm = page
@@ -51,6 +60,7 @@ test("un administrador marca una pregunta como duplicada y quita la marca", asyn
   const person = await (await browser.newContext()).newPage();
   await openAs(person, accounts, ana, `/posts/${repeated}`);
   await expect(person.getByText(/Esta pregunta ya se había hecho/)).toBeVisible();
+  await openDetails(person);
   await expect(
     person.getByRole("button", { name: "Ya no es duplicada" }),
   ).toHaveCount(0);

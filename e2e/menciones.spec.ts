@@ -26,7 +26,7 @@ test("al escribir @ se elige a la persona con el teclado", async ({
   const [post] = await accounts.publish(ana, ["Una pregunta con sugerencias"]);
 
   await openAs(page, accounts, ana, `/posts/${post}`);
-  const text = field(page, "Tu respuesta");
+  const text = field(page, "Escribe una respuesta");
   await text.click();
   await text.pressSequentially(`Hola\n@${surname.slice(0, 7)}`);
   await expect(suggestions(page)).toHaveCount(2);

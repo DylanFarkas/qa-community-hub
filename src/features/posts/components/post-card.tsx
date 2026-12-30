@@ -1,10 +1,10 @@
-import { CircleCheckIcon, FileTextIcon } from "lucide-react";
+import { CircleCheckIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { FileChip } from "@/features/attachments/components/file-chip";
 import {
   attachmentPath,
-  formatFileSize,
   isImage,
   type Attachment,
 } from "@/features/attachments/files";
@@ -68,7 +68,8 @@ export function PostCard({ post, now, isOwn }: PostCardProps) {
               <FavoriteButton
                 target={{ post_id: post.id }}
                 isSaved={post.isSaved}
-                titleId={titleId}
+                size="icon-lg"
+                describedBy={titleId}
               />
             </div>
           </div>
@@ -220,16 +221,8 @@ function FilePreview({ file }: { file: Attachment }) {
     );
   }
   return (
-    <p className="mt-3 flex w-fit max-w-full items-center gap-3 rounded-xl bg-background py-2 pr-4 pl-2 text-[13px]/[18px] text-muted-foreground">
-      <span className="grid size-9 shrink-0 place-items-center rounded-md bg-card">
-        <FileTextIcon aria-hidden className="size-[18px] stroke-[1.75]" />
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate text-sm/[18px] font-medium text-foreground">
-          {file.name}
-        </span>
-        {formatFileSize(file.size)}
-      </span>
-    </p>
+    <div className="mt-3">
+      <FileChip file={file} />
+    </div>
   );
 }

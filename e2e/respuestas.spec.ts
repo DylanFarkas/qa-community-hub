@@ -1,5 +1,13 @@
 import type { Page } from "@playwright/test";
-import { expect, expectAccessible, field, openAs, test } from "./support/test";
+import {
+  chooseAction,
+  expect,
+  expectAccessible,
+  field,
+  openAs,
+  openDetails,
+  test,
+} from "./support/test";
 
 /** El mensaje del hilo que contiene ese texto. */
 function message(page: Page, text: string) {
@@ -23,17 +31,22 @@ test("dos personas conversan en una publicación", async ({
     page.getByRole("heading", { name: "Sin respuestas todavía" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Responder" }).click();
-  await expect(field(page, "Tu respuesta")).toHaveAccessibleDescription(
+  await expect(field(page, "Escribe una respuesta")).toHaveAccessibleDescription(
     /Escribe tu mensaje\.$/,
   );
-  await field(page, "Tu respuesta").fill("Prueba con **Newman**");
+  await field(page, "Escribe una respuesta").fill("Prueba con **Newman**");
   await page.getByRole("button", { name: "Responder" }).click();
 
   const answer = message(page, "Prueba con Newman");
   await expect(answer).toBeFocused();
   await expect(answer).toContainText("Prueba Beto");
   await expect(answer.locator("strong")).toHaveText("Newman");
-  await expect(field(page, "Tu respuesta")).toHaveValue("");
+  await expect(field(page, "Escribe una respuesta")).toHaveValue("");
+  // Queda en una línea; sus botones aparecen al entrar al campo.
+  const submit = page.getByRole("button", { name: "Responder" });
+  await expect(submit).toBeHidden();
+  await field(page, "Escribe una respuesta").click();
+  await expect(submit).toBeInViewport();
   await expect(page.getByRole("heading", { name: "1 respuesta" })).toBeVisible();
   await expectAccessible(page);
 
@@ -41,8 +54,9 @@ test("dos personas conversan en una publicación", async ({
   const other = await (await browser.newContext()).newPage();
   await openAs(other, accounts, ana, path);
   const seen = message(other, "Prueba con Newman");
-  await expect(seen.getByRole("button", { name: "Editar" })).toHaveCount(0);
-  await expect(seen.getByRole("button", { name: "Eliminar" })).toHaveCount(0);
+  await expect(
+    seen.getByRole("button", { name: "Más acciones" }),
+  ).toHaveCount(0);
   await seen.getByRole("button", { name: "Comentar" }).click();
   await expect(field(other, "Tu comentario para Prueba Beto")).toBeFocused();
   await expectAccessible(other);
@@ -87,27 +101,37 @@ test("cada persona edita y elimina lo suyo, y el hilo se conserva", async ({
   await accounts.reply(ana, post, "Un comentario que se queda", answerId);
   await openAs(page, accounts, beto, `/posts/${post}`);
 
+  // Con el teclado: el menú, y el foco en el campo al elegir "Editar".
   const own = message(page, "Texto con una herrata");
-  await own.getByRole("button", { name: "Editar" }).click();
+  const more = own.getByRole("button", { name: "Más acciones" });
+  await more.press("Enter");
+  await expect(own.getByRole("menuitem", { name: "Editar" })).toBeFocused();
+  await expectAccessible(page);
+  await page.keyboard.press("Enter");
   await expect(field(page, "Editar mensaje")).toBeFocused();
   await field(page, "Editar mensaje").fill("No se guarda");
   await page.getByRole("button", { name: "Cancelar" }).click();
   await expect(own).toBeFocused();
   await expect(own).not.toContainText("Editado");
 
-  await own.getByRole("button", { name: "Editar" }).click();
+  await chooseAction(own, "Editar");
   await expect(field(page, "Editar mensaje")).toHaveValue(
     "Texto con una herrata",
   );
   await field(page, "Editar mensaje").fill("Texto sin erratas");
-  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
   const edited = message(page, "Texto sin erratas");
   await expect(edited).toBeFocused();
   await expect(edited).toContainText("Editado");
 
-  await edited.getByRole("button", { name: "Eliminar" }).click();
   const dialog = page.getByRole("alertdialog");
+  await chooseAction(edited, "Eliminar");
   await expect(dialog).toContainText("quedará un aviso");
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+  await expect(
+    edited.getByRole("button", { name: "Más acciones" }),
+  ).toBeFocused();
+  await chooseAction(edited, "Eliminar");
   await dialog.getByRole("button", { name: "Eliminar" }).click();
   const notice = message(page, "Respuesta eliminada.");
   await expect(notice).toBeVisible();
@@ -133,6 +157,7 @@ test("una publicación con respuestas no se puede eliminar", async ({
   await openAs(page, accounts, ana, `/posts/${post}`);
 
   // Alguien responde mientras Ana tiene la página abierta.
+  await openDetails(page);
   await page.getByRole("button", { name: "Eliminar" }).click();
   await accounts.reply(beto, post, "Llegué justo a tiempo");
   const dialog = page.getByRole("alertdialog");
@@ -142,8 +167,9 @@ test("una publicación con respuestas no se puede eliminar", async ({
 
   await page.reload();
   await expect(message(page, "Llegué justo a tiempo")).toBeVisible();
+  await openDetails(page);
   await expect(
-    page.getByText("No puedes eliminarla porque ya tiene respuestas."),
+    page.getByText("No puedes eliminarla porque ya tiene respuestas"),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Eliminar" })).toHaveCount(0);
 });

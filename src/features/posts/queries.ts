@@ -263,16 +263,18 @@ export const getPendingQuestions = cache(
 );
 
 /** Hasta cinco que comparten etiquetas o categoría, de más a menos afines. */
-export async function listRelatedPosts(postId: number): Promise<PostSummary[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .rpc("related_posts", { post_id: postId })
-    .select(SUMMARY_COLUMNS);
-  if (error) {
-    throw new Error("No se pudieron leer las relacionadas", { cause: error });
-  }
-  return data.map(toSummary);
-}
+export const listRelatedPosts = cache(
+  async (postId: number): Promise<PostSummary[]> => {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .rpc("related_posts", { post_id: postId })
+      .select(SUMMARY_COLUMNS);
+    if (error) {
+      throw new Error("No se pudieron leer las relacionadas", { cause: error });
+    }
+    return data.map(toSummary);
+  },
+);
 
 /** Una publicación, o null si no existe o quien pregunta no puede verla. */
 export const getPost = cache(async (id: number): Promise<Post | null> => {

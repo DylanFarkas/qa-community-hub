@@ -5,11 +5,12 @@ import { requireActiveUser } from "@/features/auth/session";
 import { getSavedInPost } from "@/features/favorites/queries";
 import { getMentionPath } from "@/features/members/queries";
 import { PostArticle } from "@/features/posts/components/post-article";
-import { RelatedPosts } from "@/features/posts/components/related-posts";
+import { PostSheetSkeleton } from "@/features/posts/components/post-sheet";
 import { parsePostId } from "@/features/posts/paths";
 import { getPost } from "@/features/posts/queries";
 import { Thread } from "@/features/replies/components/thread";
 import { listReplies } from "@/features/replies/queries";
+import { listParticipants } from "@/features/replies/thread";
 
 type Props = PageProps<"/posts/[id]">;
 
@@ -21,13 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function PostPage({ params }: Props) {
   return (
-    <div className="mx-auto max-w-2xl">
-      <Suspense
-        fallback={<p className="text-sm text-muted-foreground">Cargando…</p>}
-      >
-        <PostDetail params={params} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<PostSheetSkeleton />}>
+      <PostDetail params={params} />
+    </Suspense>
   );
 }
 
@@ -43,28 +40,28 @@ async function PostDetail({ params }: Pick<Props, "params">) {
   ]);
   if (!post) notFound();
 
+  const now = new Date();
+  const isAdmin = user.role === "admin";
   return (
-    <>
-      <PostArticle
-        post={post}
-        isAuthor={post.author.id === user.id}
-        isAdmin={user.role === "admin"}
-        isSaved={saved.isPostSaved}
-        now={new Date()}
-        mentionPath={mentionPath}
-        hasReplies={replies.some(({ body }) => body !== null)}
-      />
+    <PostArticle
+      post={post}
+      participants={listParticipants(post.author, replies)}
+      isAuthor={post.author.id === user.id}
+      isAdmin={isAdmin}
+      isSaved={saved.isPostSaved}
+      hasReplies={replies.some(({ body }) => body !== null)}
+      now={now}
+      mentionPath={mentionPath}
+    >
       <Thread
         post={post}
         replies={replies}
         savedReplyIds={saved.replyIds}
         userId={user.id}
-        isAdmin={user.role === "admin"}
+        isAdmin={isAdmin}
+        now={now}
         mentionPath={mentionPath}
       />
-      <Suspense>
-        <RelatedPosts postId={post.id} />
-      </Suspense>
-    </>
+    </PostArticle>
   );
 }

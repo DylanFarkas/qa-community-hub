@@ -1,131 +1,104 @@
+import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
 import { Markdown } from "@/components/markdown";
 import { buttonVariants } from "@/components/ui/button";
 import { AttachmentList } from "@/features/attachments/components/attachment-list";
+import { HOME_PATH } from "@/features/auth/paths";
 import { FavoriteButton } from "@/features/favorites/components/favorite-button";
-import { MemberAvatar } from "@/features/members/components/member-avatar";
-import { MemberLink } from "@/features/members/components/member-link";
-import { ModeratePostButton } from "@/features/moderation/components/moderate-post-button";
-import { DeletePostButton } from "@/features/posts/components/delete-post-button";
-import { DuplicateButton } from "@/features/posts/components/duplicate-button";
 import {
-  PostClassification,
-  PostTags,
-  WaitingTime,
-} from "@/features/posts/components/post-meta";
-import { editPostPath, postPath } from "@/features/posts/paths";
-import type { Post } from "@/features/posts/queries";
-import { messageElementId } from "@/features/replies/message-id";
-import { formatDate } from "@/lib/format-date";
+  PostDetails,
+  type PostDetailsProps,
+} from "@/features/posts/components/post-details";
+import { PAPER_CLASS, PostSheet } from "@/features/posts/components/post-sheet";
+import { RelatedPosts } from "@/features/posts/components/related-posts";
+import { postPath } from "@/features/posts/paths";
 import type { MentionPath } from "@/lib/markdown-mentions";
 import { cn } from "@/lib/utils";
 
+const TITLE_ID = "post-title";
+
+/** Una publicación con su hilo; al lado, sus datos y lo que se puede hacer. */
 export function PostArticle({
-  post,
-  isAuthor,
-  isAdmin,
-  hasReplies,
-  isSaved,
-  now,
   mentionPath,
-}: {
-  post: Post;
-  isAuthor: boolean;
-  /** Quien la está viendo es administrador. */
-  isAdmin: boolean;
-  /** Con respuestas, su autor ya no puede eliminarla. */
-  hasReplies: boolean;
-  isSaved: boolean;
-  now: Date;
+  children,
+  ...details
+}: PostDetailsProps & {
   mentionPath: MentionPath;
+  /** El hilo. */
+  children: ReactNode;
 }) {
+  const { post, isSaved, now } = details;
+
   return (
-    <article className="flex flex-col gap-5">
-      <header className="flex flex-col gap-3">
-        <PostClassification post={post} />
-        <h1 className="text-2xl font-semibold tracking-tight break-words">
+    <PostSheet aria-labelledby={TITLE_ID}>
+      <header className={cn(PAPER_CLASS, "pt-3 @4xl:pt-5")}>
+        <div className="-mx-2 flex items-center justify-between">
+          <Link
+            href={HOME_PATH}
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "lg" }),
+              "pr-3 pl-2 font-normal",
+            )}
+          >
+            <ArrowLeftIcon aria-hidden className="text-muted-foreground" />
+            <span>
+              <span className="sr-only">Volver a </span>
+              Publicaciones
+            </span>
+          </Link>
+          {/* Con más espacio está con las demás acciones. */}
+          <div className="@4xl:hidden">
+            <FavoriteButton
+              target={{ post_id: post.id }}
+              isSaved={isSaved}
+              size="icon-lg"
+              describedBy={TITLE_ID}
+            />
+          </div>
+        </div>
+        <h1
+          id={TITLE_ID}
+          className="mt-4 mb-3 text-[23px]/[30px] font-semibold tracking-[-0.01em] text-balance wrap-anywhere @2xl:text-[28px]/9 @4xl:mt-7 @4xl:mb-5 @4xl:text-[32px]/10 @4xl:tracking-[-0.015em]"
+        >
           {post.title}
         </h1>
-        <div className="flex items-center gap-2">
-          <MemberAvatar member={post.author} />
-          <p className="text-sm text-muted-foreground">
-            <MemberLink member={post.author} />
-            {post.author.jobTitle && `, ${post.author.jobTitle}`} ·{" "}
-            <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
-            {post.editedAt && (
-              <>
-                {" · Editada el "}
-                <time dateTime={post.editedAt}>{formatDate(post.editedAt)}</time>
-              </>
-            )}
-            <WaitingTime post={post} now={now} />
-          </p>
-        </div>
+      </header>
+
+      <PostDetails {...details} />
+
+      <div
+        className={cn(
+          PAPER_CLASS,
+          "pt-5 pb-28 md:pb-16 @4xl:col-start-1 @4xl:pt-0",
+        )}
+      >
         {post.original && (
-          <p className="rounded-lg bg-muted px-3 py-2 text-sm break-words">
+          <p className="mb-5 rounded-xl bg-muted px-4 py-3 text-sm wrap-anywhere">
             Esta pregunta ya se había hecho:{" "}
             <Link
               href={postPath(post.original.id)}
-              className="font-medium underline underline-offset-3"
+              className="text-link underline underline-offset-3"
             >
               {post.original.title}
             </Link>
           </p>
         )}
-        {post.solutionId && (
-          <a
-            href={`#${messageElementId(post.solutionId)}`}
-            className="w-fit text-sm font-medium text-status-solved underline underline-offset-3"
-          >
-            Ver la solución
-          </a>
-        )}
-      </header>
-
-      <Markdown
-        text={post.body}
-        idPrefix={`post-${post.id}`}
-        mentionPath={mentionPath}
-      />
-
-      <AttachmentList files={post.attachments} />
-
-      <PostTags tags={post.tags} />
-
-      <div className="-ml-2.5">
-        <FavoriteButton target={{ post_id: post.id }} isSaved={isSaved} />
+        <Markdown
+          text={post.body}
+          idPrefix={`post-${post.id}`}
+          mentionPath={mentionPath}
+        />
+        <AttachmentList files={post.attachments} />
+        {children}
+        <Suspense>
+          <RelatedPosts
+            postId={post.id}
+            now={now}
+            className="mt-10 border-t pt-6 @4xl:hidden"
+          />
+        </Suspense>
       </div>
-
-      {isAuthor && (
-        <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-          <Link
-            href={editPostPath(post.id)}
-            className={cn(buttonVariants({ variant: "outline" }))}
-          >
-            Editar
-          </Link>
-          {hasReplies ? (
-            <p className="text-sm text-muted-foreground">
-              No puedes eliminarla porque ya tiene respuestas.
-            </p>
-          ) : (
-            <DeletePostButton postId={post.id} />
-          )}
-        </div>
-      )}
-      {isAdmin && (!isAuthor || post.kind === "question") && (
-        <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-          {post.kind === "question" && (
-            <DuplicateButton
-              postId={post.id}
-              isDuplicate={post.original !== null}
-            />
-          )}
-          {!isAuthor && (
-            <ModeratePostButton postId={post.id} hasReplies={hasReplies} />
-          )}
-        </div>
-      )}
-    </article>
+    </PostSheet>
   );
 }

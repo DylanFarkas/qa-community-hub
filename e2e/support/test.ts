@@ -3,6 +3,7 @@ import {
   test as base,
   expect,
   type BrowserContext,
+  type Locator,
   type Page,
 } from "@playwright/test";
 import { TestAccounts } from "./accounts";
@@ -65,7 +66,9 @@ export async function openAs(
  * cuenta está activa y ya se comprobó en el servidor.
  */
 export function sessionMenu(page: Page) {
-  return page.getByRole("button", { name: /^(Tu cuenta|Más)/ });
+  return page.getByRole("button", {
+    name: /^(Tu cuenta|Más(?! acciones))/,
+  });
 }
 
 /** Enlace del menú a una sección. En el móvil, algunos están en "Más". */
@@ -84,6 +87,42 @@ export async function openSection(
 
 export async function goHome(page: Page) {
   await page.getByRole("link", { name: /^(Publicaciones|Inicio)$/ }).click();
+}
+
+/** Datos y acciones de una publicación, a un lado o bajo el título. */
+export function postDetails(page: Page) {
+  return page.getByRole("complementary", {
+    name: "Detalles de la publicación",
+  });
+}
+
+/** En qué va una publicación, en su página. */
+export function postStatus(page: Page) {
+  return postDetails(page)
+    .getByText(/^(Sin respuesta hace .+|En conversación|Solucionada|Aporte)$/)
+    .filter({ visible: true })
+    .first();
+}
+
+/** Despliega los datos y las acciones, que en el móvil están plegados. */
+export async function openDetails(page: Page) {
+  const details = postDetails(page);
+  await expect(details).toBeVisible();
+  const toggle = details.getByRole("button", { name: /Detalles y acciones$/ });
+  if (!(await toggle.isVisible())) return;
+  if ((await toggle.getAttribute("aria-expanded")) === "false") {
+    await toggle.click();
+  }
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+}
+
+/** Elige en el menú "Más acciones" de un mensaje. */
+export async function chooseAction(
+  message: Locator,
+  name: "Editar" | "Eliminar" | "Retirar",
+) {
+  await message.getByRole("button", { name: "Más acciones" }).click();
+  await message.getByRole("menuitem", { name }).click();
 }
 
 export async function signOut(page: Page) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { moderatePost } from "@/features/moderation/actions";
 import { ModerateButton } from "@/features/moderation/components/moderate-button";
@@ -16,7 +17,8 @@ export function ModeratePostButton({
 
   return (
     <ModerateButton
-      label="Retirar publicación"
+      variant="ghost-destructive"
+      size="row"
       title="¿Retirar esta publicación?"
       description={
         hasReplies
@@ -25,6 +27,9 @@ export function ModeratePostButton({
       }
       action={(values) => moderatePost(postId, values)}
       onDone={() => router.replace(MODERATION_PATH)}
-    />
+    >
+      <Trash2Icon aria-hidden />
+      Retirar publicación
+    </ModerateButton>
   );
 }

@@ -23,12 +23,13 @@ export function ModerateAvatarButton({
     <>
       {hasAvatar && (
         <ModerateButton
-          label="Retirar fotografía"
           title="¿Retirar esta fotografía?"
           description="Se borrará del perfil. La persona podrá subir otra."
           action={(values) => moderateAvatar(accountId, values)}
           onDone={() => setIsDone(true)}
-        />
+        >
+          Retirar fotografía
+        </ModerateButton>
       )}
       <p
         ref={statusRef}
