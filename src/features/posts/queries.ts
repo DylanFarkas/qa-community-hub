@@ -148,6 +148,36 @@ export async function listPosts({
   };
 }
 
+export type PendingQuestions = {
+  count: number;
+  /** La que más tiempo lleva sin respuesta, o null si no hay. */
+  oldest: { id: number; title: string; createdAt: string } | null;
+};
+
+/** Cuántas preguntas esperan respuesta y cuál espera desde hace más. */
+export const getPendingQuestions = cache(
+  async (): Promise<PendingQuestions> => {
+    const supabase = await createClient();
+    const { data, count, error } = await supabase
+      .from("posts")
+      .select("id, title, created_at", { count: "exact" })
+      .eq("status", "pending")
+      .order("created_at")
+      .order("id")
+      .limit(1);
+    if (error) {
+      throw new Error("No se pudieron contar las pendientes", { cause: error });
+    }
+    const [oldest] = data;
+    return {
+      count: count ?? 0,
+      oldest: oldest
+        ? { id: oldest.id, title: oldest.title, createdAt: oldest.created_at }
+        : null,
+    };
+  },
+);
+
 /** Hasta cinco que comparten etiquetas o categoría, de más a menos afines. */
 export async function listRelatedPosts(postId: number): Promise<PostSummary[]> {
   const supabase = await createClient();
