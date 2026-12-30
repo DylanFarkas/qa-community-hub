@@ -9,6 +9,14 @@ export function postPath(id: number): string {
   return `/posts/${id}`;
 }
 
+/** Id del formulario para responder, en la página de la publicación. */
+export const ANSWER_FORM_ID = "answer";
+
+/** La publicación, con el cursor en el campo para responder. */
+export function answerPath(id: number): string {
+  return `${postPath(id)}#${ANSWER_FORM_ID}`;
+}
+
 export function editPostPath(id: number): string {
   return `/posts/${id}/edit`;
 }
