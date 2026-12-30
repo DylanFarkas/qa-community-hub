@@ -23,19 +23,30 @@ import { cn } from "@/lib/utils";
 type MentionTextareaFieldProps = Omit<ComponentProps<typeof Textarea>, "id"> &
   FormFieldProps;
 
-/**
- * Campo de texto largo que sugiere personas al escribir "@". Si no se pueden
- * cargar, funciona como un campo normal.
- */
+/** MentionTextarea con su etiqueta, ayuda y error. */
 export function MentionTextareaField({
   label,
   description,
   error,
+  ...props
+}: MentionTextareaFieldProps) {
+  return (
+    <FormField label={label} description={description} error={error}>
+      {(control) => <MentionTextarea {...control} {...props} />}
+    </FormField>
+  );
+}
+
+/**
+ * Campo de texto largo que sugiere personas al escribir "@". Si no se pueden
+ * cargar, funciona como un campo normal.
+ */
+export function MentionTextarea({
   onChange,
   onFocus,
   onBlur,
   ...props
-}: MentionTextareaFieldProps) {
+}: ComponentProps<typeof Textarea>) {
   const listId = useId();
   const listRef = useRef<HTMLUListElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -123,73 +134,70 @@ export function MentionTextareaField({
   }
 
   return (
-    <FormField label={label} description={description} error={error}>
-      {(control) => (
-        <div className="relative">
-          <Textarea
-            {...control}
-            {...props}
-            aria-autocomplete="list"
-            aria-controls={isOpen ? listId : undefined}
-            aria-activedescendant={isOpen ? optionId(activeIndex) : undefined}
-            onChange={(event) => {
-              onChange?.(event);
-              updateMention(event.currentTarget);
-            }}
-            onSelect={(event) => updateMention(event.currentTarget)}
-            onFocus={(event) => {
-              textareaRef.current = event.currentTarget;
-              onFocus?.(event);
-              loadMembers();
-            }}
-            onBlur={(event) => {
-              onBlur?.(event);
-              setMention(null);
-            }}
-            onKeyDown={onKeyDown}
-          />
-          {isOpen && mention && (
-            <ul
-              ref={listRef}
-              id={listId}
-              role="listbox"
-              aria-label="Personas para mencionar"
-              style={{ top: mention.top }}
-              className="absolute left-0 z-10 mt-1 w-full scroll-my-4 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md sm:w-80"
+    <div className="relative">
+      <Textarea
+        {...props}
+        aria-autocomplete="list"
+        aria-controls={isOpen ? listId : undefined}
+        aria-activedescendant={isOpen ? optionId(activeIndex) : undefined}
+        onChange={(event) => {
+          onChange?.(event);
+          updateMention(event.currentTarget);
+        }}
+        onSelect={(event) => updateMention(event.currentTarget)}
+        onFocus={(event) => {
+          textareaRef.current = event.currentTarget;
+          onFocus?.(event);
+          loadMembers();
+        }}
+        onBlur={(event) => {
+          onBlur?.(event);
+          setMention(null);
+        }}
+        onKeyDown={onKeyDown}
+      />
+      {isOpen && mention && (
+        <ul
+          ref={listRef}
+          id={listId}
+          role="listbox"
+          aria-label="Personas para mencionar"
+          style={{ top: mention.top }}
+          className="absolute left-0 z-10 mt-1 w-full scroll-my-4 rounded-[14px] bg-popover p-1.5 text-popover-foreground shadow-xl ring-1 ring-sidebar-border sm:w-80"
+        >
+          {suggestions.map((member, index) => (
+            <li
+              key={member.username}
+              id={optionId(index)}
+              role="option"
+              aria-selected={index === activeIndex}
+              // Sin esto, el campo perdería el foco antes del clic.
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseMove={() => setActiveIndex(index)}
+              onClick={() => choose(member)}
+              className={cn(
+                "flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm",
+                index === activeIndex && "bg-muted",
+              )}
             >
-              {suggestions.map((member, index) => (
-                <li
-                  key={member.username}
-                  id={optionId(index)}
-                  role="option"
-                  aria-selected={index === activeIndex}
-                  // Sin esto, el campo perdería el foco antes del clic.
-                  onMouseDown={(event) => event.preventDefault()}
-                  onMouseMove={() => setActiveIndex(index)}
-                  onClick={() => choose(member)}
-                  className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm",
-                    index === activeIndex && "bg-muted",
-                  )}
-                >
-                  <MemberAvatar member={member} />
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">
-                      {member.fullName}
-                    </span>
-                    <span className="block truncate">@{member.username}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <span role="status" className="sr-only">
-            {isOpen &&
-              `${suggestions.length} ${suggestions.length === 1 ? "persona" : "personas"} para mencionar. Elige con las flechas y Enter.`}
-          </span>
-        </div>
+              <MemberAvatar member={member} />
+              <span className="min-w-0">
+                <span className="block truncate font-medium">
+                  {member.fullName}
+                </span>
+                <span className="block truncate text-[13px] text-muted-foreground">
+                  @{member.username}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
-    </FormField>
+      <span role="status" className="sr-only">
+        {isOpen &&
+          `${suggestions.length} ${suggestions.length === 1 ? "persona" : "personas"} para mencionar. Elige con las flechas y Enter.`}
+      </span>
+    </div>
   );
 }
 
