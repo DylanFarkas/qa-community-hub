@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { buildThread, type Reply } from "./thread";
+import { buildThread, listParticipants, type Reply } from "./thread";
 
 function reply(id: number, parentId: number | null): Reply {
   return {
@@ -42,6 +42,37 @@ it("agrupa los comentarios por respuesta, en orden, y dice a cuál contestan", (
     ],
     [2, [[4, null]]],
   ]);
+});
+
+it("la solución va de primera, con sus comentarios, y las demás en orden", () => {
+  const replies = [
+    reply(1, null),
+    reply(2, null),
+    reply(3, 1),
+    reply(4, null),
+    reply(5, 4),
+    reply(6, null),
+  ];
+  const order = (solutionId: number | null) =>
+    buildThread(replies, solutionId).map(({ id }) => id);
+
+  expect(order(4)).toEqual([4, 1, 2, 6]);
+  expect(buildThread(replies, 4)[0].comments.map(({ id }) => id)).toEqual([5]);
+  expect(order(1)).toEqual([1, 2, 4, 6]);
+  expect(order(null)).toEqual([1, 2, 4, 6]);
+});
+
+it("cada participante aparece una vez, y no quien solo tiene mensajes eliminados", () => {
+  const author = reply(1, null).author;
+  const people = listParticipants(author, [
+    reply(2, null),
+    { ...reply(3, 2), author },
+    { ...reply(4, null), body: null },
+    reply(2, null),
+    reply(5, 2),
+  ]);
+
+  expect(people.map(({ id }) => id)).toEqual(["autor-1", "autor-2", "autor-5"]);
 });
 
 it("un hilo muy profundo no agota la memoria", () => {
