@@ -6,11 +6,18 @@ import {
   type Attachment,
 } from "@/features/attachments/files";
 import { formatCursor, type PostCursor } from "@/features/posts/cursor";
+import {
+  chooseAnswer,
+  chooseFile,
+  type FeedAnswer,
+  type FeedPost,
+} from "@/features/posts/feed";
 import { getMember } from "@/features/members/queries";
 import { dateRange, type PostFilters } from "@/features/posts/filters";
 import type { QuestionStatus } from "@/features/posts/labels";
 import type { PostOrder } from "@/features/posts/order";
 import type { PostKind } from "@/features/posts/schemas";
+import { markdownExcerpt } from "@/lib/markdown-excerpt";
 import { createClient } from "@/lib/supabase/server";
 
 export type Category = { id: number; name: string };
@@ -50,6 +57,11 @@ export const SUMMARY_COLUMNS = `id, kind, status, title, created_at, edited_at,
   author:profiles!posts_author_id_fkey (id, full_name, username, job_title, avatar_path),
   tags (name)` as const;
 
+// Los favoritos que se leen son siempre los propios.
+const FEED_COLUMNS = `${SUMMARY_COLUMNS}, body, solution_id, ${ATTACHMENT_COLUMNS},
+  favorites (id),
+  replies!replies_post_id_fkey (id, author_id, parent_id, deleted_at)` as const;
+
 /** Categorías en las que se puede publicar, en el orden en que se muestran. */
 export async function listCategories(): Promise<Category[]> {
   const supabase = await createClient();
@@ -76,7 +88,7 @@ export async function listCategoriesToFilter(): Promise<Category[]> {
   return data;
 }
 
-export type PostPage = { posts: PostSummary[]; nextCursor: string | null };
+export type PostPage = { posts: FeedPost[]; nextCursor: string | null };
 
 type ListOptions = Partial<PostFilters> & {
   cursor: PostCursor | null;
@@ -105,14 +117,15 @@ export async function listPosts({
 
   const ascending = order === "oldest";
   const supabase = await createClient();
-  const all = supabase.from("posts").select(SUMMARY_COLUMNS);
+  const all = supabase.from("posts").select(FEED_COLUMNS);
   // La búsqueda devuelve filas de posts: admite los mismos filtros.
   const source = q
     ? (supabase
         .rpc("search_posts", { query: q })
-        .select(SUMMARY_COLUMNS) as unknown as typeof all)
+        .select(FEED_COLUMNS) as unknown as typeof all)
     : all;
   let query = source
+    .order("id", { referencedTable: "replies" })
     .order("created_at", { ascending })
     .order("id", { ascending })
     // Una de más, para saber si hay otra página.
@@ -140,12 +153,83 @@ export async function listPosts({
     throw new Error("No se pudieron leer las publicaciones", { cause: error });
   }
 
-  const posts = data.slice(0, PAGE_SIZE).map(toSummary);
+  const rows = data.slice(0, PAGE_SIZE).map((row) => {
+    const summary = toSummary(row);
+    // Los comentarios y lo eliminado no cuentan. Se descartan aquí porque, en
+    // una búsqueda, la API aplicaría ese filtro a las publicaciones y fallaría.
+    const answers = row.replies
+      .filter(({ parent_id, deleted_at }) => !parent_id && !deleted_at)
+      .map(({ id, author_id }) => ({ id, authorId: author_id }));
+    const solutionId = row.solution_id;
+    return {
+      row,
+      summary,
+      answerId: chooseAnswer({ ...summary, solutionId, answers }),
+      answerCount: answers.length,
+    };
+  });
+  const answers = await listFeedAnswers(
+    rows.flatMap(({ answerId }) => answerId ?? []),
+  );
+  const posts = rows.map(({ row, summary, answerId, answerCount }): FeedPost => {
+    const answer = answerId === null ? undefined : answers.get(answerId);
+    return {
+      ...summary,
+      excerpt: markdownExcerpt(row.body),
+      file: chooseFile(toAttachments(row.attachments)),
+      isSaved: row.favorites.length > 0,
+      answer: answer
+        ? { ...answer, isSolution: answer.id === row.solution_id }
+        : null,
+      answerCount,
+    };
+  });
   const last = posts.at(-1);
   return {
     posts,
     nextCursor: last && data.length > PAGE_SIZE ? formatCursor(last) : null,
   };
+}
+
+/** El texto de esas respuestas, por id. */
+async function listFeedAnswers(
+  ids: number[],
+): Promise<Map<number, Omit<FeedAnswer, "isSolution">>> {
+  if (ids.length === 0) return new Map();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("replies")
+    .select(
+      `id, body, created_at,
+      author:profiles!replies_author_id_fkey (full_name, username, avatar_path)`,
+    )
+    .in("id", ids);
+  if (error) {
+    throw new Error("No se pudieron leer las respuestas", { cause: error });
+  }
+
+  return new Map(
+    data.flatMap(({ id, body, created_at, author }) => {
+      // Se eliminó mientras se armaba la página.
+      if (body === null) return [];
+      const { text, code } = markdownExcerpt(body);
+      return [
+        [
+          id,
+          {
+            id,
+            text: text || (code ?? ""),
+            createdAt: created_at,
+            author: {
+              fullName: author.full_name,
+              username: author.username,
+              avatarPath: author.avatar_path,
+            },
+          },
+        ],
+      ];
+    }),
+  );
 }
 
 export type PendingQuestions = {
