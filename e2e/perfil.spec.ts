@@ -83,7 +83,7 @@ test("cada persona escribe su propio cargo", async ({ page, accounts }) => {
   const shownTitle = page
     .getByRole("main")
     .getByText("Analista QA", { exact: true });
-  const save = page.getByRole("button", { name: "Guardar" });
+  const save = page.getByRole("button", { name: "Guardar", exact: true });
 
   await jobTitle.fill("a");
   await save.click();
@@ -115,7 +115,7 @@ test("cada persona pone, cambia y quita su fotografía", async ({
   const [post] = await accounts.publish(ana, ["Una pregunta con fotografía"]);
   const profile = `/members/${await accounts.usernameOf(ana)}`;
   await openAs(page, accounts, ana, profile);
-  const initials = page.getByRole("main").getByText("PA", { exact: true });
+  const initials = page.locator("header").getByText("PA", { exact: true });
   await expect(initials).toBeVisible();
 
   const input = page.getByRole("button", { name: "Tu fotografía (opcional)" });

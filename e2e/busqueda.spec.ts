@@ -56,20 +56,31 @@ test("se busca sin tildes, se combinan filtros y todo queda en la dirección", a
     `Automatización de regresión ${word}`,
   ]);
 
+  // Las pestañas y los filtros se aplican al elegirlos, y se suman al texto.
   await search.fill(word);
-  await page.getByText("Filtros", { exact: true }).click();
+  await search.press("Enter");
+  await expect(results(page)).toHaveCount(3);
+  const filters = page.getByRole("button", { name: "Filtros" });
+  await filters.click();
   await page
     .getByRole("combobox", { name: "Categoría" })
     .selectOption({ label: "Automatización" });
-  await page.getByLabel("Autor").selectOption({ label: "Prueba Ana Busca" });
-  await expectAccessible(page);
-  await submit.click();
   await expect(results(page)).toHaveCount(2);
-  await expect(page.getByText("Filtros (2)")).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Autor" })
+    .selectOption({ label: "Prueba Ana Busca" });
+  await expect(
+    page.getByRole("button", { name: "Quitar filtro: Prueba Ana Busca" }),
+  ).toBeVisible();
+  await expect(results(page)).toHaveCount(2);
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(filters).toBeFocused();
 
-  await page.getByLabel("Tipo").selectOption({ label: "Pregunta" });
-  await page.getByLabel("Estado").selectOption({ label: "En conversación" });
-  await submit.click();
+  const tabs = page.getByRole("navigation", { name: "Mostrar" });
+  const talking = tabs.getByRole("link", { name: "En conversación" });
+  await talking.click();
+  await expect(talking).toHaveAttribute("aria-current", "true");
   await expect(results(page)).toHaveText([
     `Automatización de regresión ${word}`,
   ]);
@@ -78,10 +89,28 @@ test("se busca sin tildes, se combinan filtros y todo queda en la dirección", a
   await page.reload();
   await expect(results(page)).toHaveCount(1);
   await expect(search).toHaveValue(word);
-  await expect(page.getByLabel("Estado")).toHaveValue("in_conversation");
+  await expect(talking).toHaveAttribute("aria-current", "true");
   await page.goBack();
   await expect(results(page)).toHaveCount(2);
-  await expect(page.getByLabel("Estado")).toHaveValue("");
+  await expect(tabs.getByRole("link", { name: "Todo" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await tabs.getByRole("link", { name: "Aportes" }).click();
+  await expect(results(page)).toHaveText([`Un aporte ${word}`]);
+  await tabs.getByRole("link", { name: "Todo" }).click();
+
+  // Al quitar un filtro, el foco no se pierde.
+  await page
+    .getByRole("button", { name: "Quitar filtro: Automatización" })
+    .click();
+  await expect(filters).toBeFocused();
+  await expect(results(page)).toHaveCount(2);
+  await page
+    .getByRole("button", { name: "Quitar filtro: Prueba Ana Busca" })
+    .click();
+  await expect(results(page)).toHaveCount(3);
+  await expect(page).toHaveURL(`/?q=${word}`);
 
   // Fechas: hoy, en hora de Colombia, entra; mañana ya no.
   const day = (offset: number) =>
@@ -91,15 +120,22 @@ test("se busca sin tildes, se combinan filtros y todo queda en la dirección", a
   await page.goto(`/?q=${word}&from=${day(0)}&to=${day(0)}`);
   await expect(results(page)).toHaveCount(3);
   await page.goto(`/?q=${word}&from=${day(1)}`);
-  await expect(
-    page.getByText("No encontramos publicaciones con esos criterios."),
-  ).toBeVisible();
-
-  await page
-    .getByRole("link", { name: "Quitar la búsqueda y los filtros" })
-    .click();
+  await expect(page.getByText("Nada con esos criterios")).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("link", { name: "Ver todo" }).click();
   await expect(page).toHaveURL("/");
   await expect(search).toHaveValue("");
+
+  // Borrar el texto quita la búsqueda, y volver atrás lo recupera.
+  await page.goto(`/?q=${word}`);
+  await expect(results(page)).toHaveCount(3);
+  await page.getByRole("button", { name: "Borrar el texto" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await page.goBack();
+  await expect(page).toHaveURL(`/?q=${word}`);
+  await expect(search).toHaveValue(word);
 });
 
 test("los resultados también se paginan y una dirección rara no falla", async ({
@@ -128,7 +164,7 @@ test("los resultados también se paginan y una dirección rara no falla", async 
     await expect(results(page)).toHaveCount(20);
   }
   await page.goto(`/?q=${word}&author=nadie.con.este.nombre`);
-  await expect(page.getByText(/No encontramos publicaciones/)).toBeVisible();
+  await expect(page.getByText("Nada con esos criterios")).toBeVisible();
 });
 
 test("una publicación muestra las relacionadas, primero por etiqueta", async ({

@@ -1,32 +1,36 @@
 import Link from "next/link";
 import { MemberLink } from "@/features/members/components/member-link";
+import { PostCard } from "@/features/posts/components/post-card";
 import {
   PostClassification,
   PostTags,
   WaitingTime,
 } from "@/features/posts/components/post-meta";
+import type { FeedPost } from "@/features/posts/feed";
 import { postPath } from "@/features/posts/paths";
 import type { PostSummary } from "@/features/posts/queries";
 import { formatDate } from "@/lib/format-date";
 
-export function PostList({
-  posts,
-  now,
-}: {
-  posts: PostSummary[];
+type PostListProps = {
+  posts: FeedPost[];
   now: Date;
-}) {
+  /** Quien consulta. */
+  userId: string;
+};
+
+export function PostList({ posts, now, userId }: PostListProps) {
   return (
-    <ul aria-label="Publicaciones" className="divide-y border-y">
+    <ul aria-label="Publicaciones" className="flex flex-col gap-4">
       {posts.map((post) => (
-        <li key={post.id} className="flex flex-col gap-2 py-4">
-          <PostListItem post={post} now={now} />
+        <li key={post.id}>
+          <PostCard post={post} now={now} isOwn={post.author.id === userId} />
         </li>
       ))}
     </ul>
   );
 }
 
+/** Solo los datos de una publicación, para listas con otros contenidos. */
 export function PostListItem({ post, now }: { post: PostSummary; now: Date }) {
   return (
     <>

@@ -1,136 +1,272 @@
 "use client";
 
+import { SearchIcon, XIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useTransition, type FormEvent } from "react";
-import { SelectField } from "@/components/select-field";
-import { TextField } from "@/components/text-field";
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useTransition,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Button } from "@/components/ui/button";
 import {
-  countFilters,
+  FilterMenu,
+  type FilterOptions,
+} from "@/features/posts/components/filter-menu";
+import { TAB_CLASS } from "@/features/posts/components/tab-class";
+import {
   filterParams,
   MAX_SEARCH_LENGTH,
+  type FilterParams,
   type PostFilters,
 } from "@/features/posts/filters";
-import {
-  POST_KIND_LABELS,
-  QUESTION_STATUS_LABELS,
-} from "@/features/posts/labels";
 import { feedPath } from "@/features/posts/paths";
 import { focusPostSearch, POST_SEARCH_ID } from "@/features/posts/search-field";
+import { formatDate } from "@/lib/format-date";
+import { cn } from "@/lib/utils";
 
-type PostSearchProps = {
+const TABS = [
+  { label: "Todo", kind: null, status: null },
+  { label: "Pendientes", kind: null, status: "pending" },
+  { label: "En conversación", kind: null, status: "in_conversation" },
+  { label: "Solucionadas", kind: null, status: "solved" },
+  { label: "Aportes", kind: "contribution", status: null },
+] as const;
+
+type PostSearchProps = FilterOptions & {
   filters: PostFilters;
-  categories: { id: number; name: string }[];
-  members: { username: string; fullName: string }[];
+  /** Preguntas del equipo que esperan respuesta. */
+  pendingCount: number;
+  /** Los resultados. */
+  children: ReactNode;
 };
 
-function toOptions(labels: Record<string, string>) {
-  return Object.entries(labels).map(([value, label]) => ({ value, label }));
-}
-
-/** Sin JavaScript también funciona: es un formulario GET con la misma URL. */
-export function PostSearch({ filters, categories, members }: PostSearchProps) {
+/**
+ * Buscador, pestañas y filtros del muro. Todo queda en la dirección, para
+ * poder compartirla o volver atrás.
+ */
+export function PostSearch({
+  filters,
+  pendingCount,
+  categories,
+  members,
+  children,
+}: PostSearchProps) {
   const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
   const [isPending, startTransition] = useTransition();
-  const values = filterParams(filters);
-  const active = countFilters(filters);
+  // Lo elegido se marca enseguida, mientras llegan los resultados.
+  const [shown, setShown] = useOptimistic(filterParams(filters));
 
   useEffect(() => {
     if (window.location.hash === `#${POST_SEARCH_ID}`) focusPostSearch();
   }, []);
 
-  function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const params = Object.fromEntries(
-      Object.keys(values).map((name) => [
-        name,
-        String(data.get(name) ?? "").trim(),
-      ]),
-    );
-    startTransition(() => router.push(feedPath(null, params)));
+  // El texto cambia con la dirección, por ejemplo al volver atrás, salvo que
+  // en el campo haya algo distinto que todavía no se busca.
+  const text = filters.q ?? "";
+  const lastText = useRef(text);
+  useEffect(() => {
+    const input = inputRef.current;
+    if (input?.value.trim() === lastText.current) input.value = text;
+    lastText.current = text;
+  }, [text]);
+
+  function apply(changes: Partial<FilterParams>) {
+    const q = inputRef.current?.value.trim() || null;
+    const next = { ...shown, q, ...changes };
+    startTransition(() => {
+      setShown(next);
+      router.push(feedPath(null, next), { scroll: false });
+    });
   }
 
+  function search(event: FormEvent) {
+    event.preventDefault();
+    apply({});
+    // Cierra el teclado del móvil, que taparía los resultados.
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      inputRef.current?.blur();
+    }
+  }
+
+  /** Sin texto no hay nada que buscar: vuelve a mostrar todo. */
+  function clearText() {
+    const input = inputRef.current;
+    if (!input) return;
+    input.value = "";
+    input.focus();
+    if (shown.q) apply({});
+  }
+
+  const chips = activeFilters(shown, { categories, members });
+  // El total es de todo el equipo: con otros filtros no coincidiría.
+  const showsCount = pendingCount > 0 && chips.length === 0 && !shown.q;
+
   return (
-    <form
-      id={POST_SEARCH_ID}
-      role="search"
-      method="get"
-      action={feedPath(null)}
-      onSubmit={search}
-      className="flex flex-col gap-3"
-    >
-      <div className="flex items-end gap-2">
-        <div className="min-w-0 flex-1">
-          <TextField
-            label="Buscar"
+    <>
+      <div className="flex flex-col gap-4">
+        {/* Antes de que cargue JavaScript también funciona, con la misma URL. */}
+        <form
+          id={POST_SEARCH_ID}
+          role="search"
+          method="get"
+          action={feedPath(null)}
+          onSubmit={search}
+          className="relative"
+        >
+          <SearchIcon
+            aria-hidden
+            className="pointer-events-none absolute top-4.25 left-4.5 size-[18px] stroke-[1.75] text-muted-foreground"
+          />
+          <input
+            ref={inputRef}
             type="search"
             name="q"
+            aria-label="Buscar"
+            placeholder="Busca una pregunta o un tema"
+            enterKeyHint="search"
+            autoComplete="off"
             maxLength={MAX_SEARCH_LENGTH}
-            defaultValue={values.q ?? ""}
+            defaultValue={text}
+            onChange={(event) => {
+              if (event.target.value === "") clearText();
+            }}
+            className="peer h-13 w-full rounded-[14px] bg-card pr-4 pl-12 text-base shadow-[0_1px_2px_oklch(0.2_0.02_255/4%)] ring-1 ring-sidebar-border outline-none not-placeholder-shown:pr-34 placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring dark:shadow-none [&::-webkit-search-cancel-button]:hidden"
+          />
+          <div className="absolute top-2 right-2 flex gap-1 peer-placeholder-shown:hidden">
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              aria-label="Borrar el texto"
+              onClick={clearText}
+              className="rounded-md text-muted-foreground"
+            >
+              <XIcon aria-hidden />
+            </Button>
+            <Button
+              type="submit"
+              variant="secondary"
+              size="lg"
+              className="rounded-md px-3"
+            >
+              Buscar
+            </Button>
+          </div>
+          {Object.entries(shown).map(
+            ([name, value]) =>
+              name !== "q" &&
+              value && (
+                <input key={name} type="hidden" name={name} value={value} />
+              ),
+          )}
+        </form>
+
+        <div className="flex items-center gap-2">
+          <nav
+            aria-label="Mostrar"
+            className="no-scrollbar flex min-w-0 flex-1 gap-0.5 overflow-x-auto mask-r-from-[calc(100%-1.5rem)] pr-4"
+          >
+            {TABS.map(({ label, kind, status }) => (
+              <Link
+                key={label}
+                href={feedPath(null, { ...shown, kind, status })}
+                aria-current={
+                  // El estado ya dice que es una pregunta.
+                  shown.status === status && (status || shown.kind === kind)
+                    ? "true"
+                    : undefined
+                }
+                onNavigate={(event) => {
+                  event.preventDefault();
+                  apply({ kind, status });
+                }}
+                className={TAB_CLASS}
+              >
+                {label}
+                {status === "pending" && showsCount && (
+                  <span className="text-[13px] font-normal tabular-nums opacity-75">
+                    {pendingCount}
+                  </span>
+                )}
+              </Link>
+            ))}
+          </nav>
+          <FilterMenu
+            values={shown}
+            onChange={apply}
+            buttonRef={filterButtonRef}
+            categories={categories}
+            members={members}
           />
         </div>
-        <Button type="submit" className="h-10 px-4" disabled={isPending}>
-          {isPending ? "Buscando…" : "Buscar"}
-        </Button>
+
+        {chips.length > 0 && (
+          <ul aria-label="Filtros activos" className="flex flex-wrap gap-2">
+            {chips.map(({ name, label }) => (
+              <li key={name}>
+                <button
+                  type="button"
+                  aria-label={`Quitar filtro: ${label}`}
+                  onClick={() => {
+                    // Este botón va a desaparecer.
+                    filterButtonRef.current?.focus();
+                    apply({ [name]: null });
+                  }}
+                  className="flex h-7 items-center gap-1 rounded-lg bg-muted pr-2 pl-3 text-[13px] transition-colors outline-none hover:bg-border focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {label}
+                  <XIcon
+                    aria-hidden
+                    className="size-3.5 text-muted-foreground"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      <details open={active > 0}>
-        <summary className="w-fit cursor-pointer text-sm font-medium">
-          Filtros{active > 0 && ` (${active})`}
-        </summary>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <SelectField
-            label="Tipo"
-            name="kind"
-            placeholder="Todos"
-            allowEmpty
-            options={toOptions(POST_KIND_LABELS)}
-            defaultValue={values.kind ?? ""}
-          />
-          <SelectField
-            label="Estado"
-            name="status"
-            placeholder="Todos"
-            allowEmpty
-            options={toOptions(QUESTION_STATUS_LABELS)}
-            defaultValue={values.status ?? ""}
-          />
-          <SelectField
-            label="Categoría"
-            name="category"
-            placeholder="Todas"
-            allowEmpty
-            options={categories.map(({ id, name }) => ({
-              value: id,
-              label: name,
-            }))}
-            defaultValue={values.category ?? ""}
-          />
-          <SelectField
-            label="Autor"
-            name="author"
-            placeholder="Todo el equipo"
-            allowEmpty
-            options={members.map(({ username, fullName }) => ({
-              value: username,
-              label: fullName,
-            }))}
-            defaultValue={values.author ?? ""}
-          />
-          <TextField
-            label="Desde"
-            type="date"
-            name="from"
-            defaultValue={values.from ?? ""}
-          />
-          <TextField
-            label="Hasta"
-            type="date"
-            name="to"
-            defaultValue={values.to ?? ""}
-          />
-        </div>
-      </details>
-    </form>
+
+      <div
+        aria-busy={isPending}
+        className={cn(
+          "flex flex-col gap-6 transition-opacity",
+          isPending && "opacity-60",
+        )}
+      >
+        {children}
+      </div>
+    </>
   );
+}
+
+/** Los filtros puestos que no se ven en las pestañas, con su texto. */
+function activeFilters(
+  { kind, status, category, author, from, to }: FilterParams,
+  { categories, members }: FilterOptions,
+): { name: keyof FilterParams; label: string }[] {
+  const chips: { name: keyof FilterParams; label: string }[] = [];
+  if (kind === "question" && !status) {
+    chips.push({ name: "kind", label: "Preguntas" });
+  }
+  if (category) {
+    const match = categories.find(({ id }) => String(id) === category);
+    chips.push({ name: "category", label: match?.name ?? "Otra categoría" });
+  }
+  if (author) {
+    const match = members.find(({ username }) => username === author);
+    chips.push({ name: "author", label: match?.fullName ?? `@${author}` });
+  }
+  if (from) chips.push({ name: "from", label: `Desde el ${formatDay(from)}` });
+  if (to) chips.push({ name: "to", label: `Hasta el ${formatDay(to)}` });
+  return chips;
+}
+
+/** Un día de Colombia: "29 de diciembre de 2026". */
+function formatDay(day: string): string {
+  return formatDate(`${day}T12:00:00-05:00`);
 }

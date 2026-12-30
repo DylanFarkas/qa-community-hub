@@ -1,4 +1,10 @@
-import { CheckIcon } from "lucide-react";
+import {
+  CheckIcon,
+  CircleCheckIcon,
+  CircleDashedIcon,
+  CircleDotIcon,
+  LightbulbIcon,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   POST_KIND_LABELS,
@@ -7,12 +13,47 @@ import {
 } from "@/features/posts/labels";
 import type { PostSummary } from "@/features/posts/queries";
 import { formatElapsed } from "@/lib/format-elapsed";
+import { cn } from "@/lib/utils";
 
 const STATUS_STYLES: Record<QuestionStatus, string> = {
   pending: "border-status-pending/40 text-status-pending",
   in_conversation: "border-status-active/40 text-status-active",
   solved: "border-status-solved/40 text-status-solved",
 };
+
+const PROGRESS = {
+  pending: { Icon: CircleDashedIcon, className: "text-status-pending" },
+  in_conversation: { Icon: CircleDotIcon, className: "text-status-active" },
+  solved: { Icon: CircleCheckIcon, className: "text-status-solved" },
+};
+
+/** En qué va una pregunta, como el resultado de una prueba; o que es un aporte. */
+export function PostStatus({
+  post: { status, createdAt },
+  now,
+}: {
+  post: Pick<PostSummary, "status" | "createdAt">;
+  now: Date;
+}) {
+  const { Icon, className } = status
+    ? PROGRESS[status]
+    : { Icon: LightbulbIcon, className: "text-muted-foreground" };
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-[13px]/5",
+        className,
+      )}
+    >
+      <Icon aria-hidden className="size-4 shrink-0 stroke-[1.75]" />
+      {status === "pending"
+        ? `Sin respuesta hace ${formatElapsed(createdAt, now)}`
+        : status
+          ? QUESTION_STATUS_LABELS[status]
+          : POST_KIND_LABELS.contribution}
+    </span>
+  );
+}
 
 /** Tipo, estado y categoría de una publicación. */
 export function PostClassification({

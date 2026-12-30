@@ -121,7 +121,74 @@ test("una dirección con un cursor inválido muestra el muro", async ({
     ).toBeVisible();
   }
   await page.goto("/?cursor=2001-01-01T00:00:00Z_1");
+  await expect(page.getByText("No hay más publicaciones")).toBeVisible();
+});
+
+test("cada tarjeta muestra la mejor respuesta, se guarda y lleva a responder", async ({
+  page,
+  accounts,
+}) => {
+  const marker = randomUUID().slice(0, 8);
+  const ana = await accounts.create("Prueba Ana Muro", { status: "active" });
+  const beto = await accounts.create("Prueba Beto Muro", { status: "active" });
+  const [waiting, talking, solved] = await accounts.publish(ana, [
+    `Sin nadie ${marker}`,
+    `Conversada ${marker}`,
+    `Resuelta ${marker}`,
+  ]);
+  await accounts.createPost(beto, {
+    title: `Con código ${marker}`,
+    kind: "contribution",
+    body: "Así **quedó**:\n\n```ts\nawait page.click();\n```",
+  });
+  await accounts.reply(ana, waiting, "Sigo buscando");
+  const first = await accounts.reply(beto, talking, "Una primera idea");
+  await accounts.reply(ana, talking, "Un comentario no cuenta", first);
+  await accounts.reply(beto, talking, "Prueba con *Newman*");
+  await accounts.reply(ana, talking, "Gracias, lo intento");
+  const solution = await accounts.reply(beto, solved, "Era la zona horaria");
+  await accounts.reply(beto, solved, "Me alegra");
+  const { client } = await accounts.sessionFor(ana);
+  const marked = await client.rpc("set_solution", {
+    post_id: solved,
+    reply_id: solution,
+  });
+  expect(marked.error).toBeNull();
+
+  await openAs(page, accounts, beto, `/`);
+  const card = (title: string) =>
+    page
+      .getByRole("list", { name: "Publicaciones" })
+      .getByRole("listitem")
+      .filter({ hasText: `${title} ${marker}` });
+
+  await expect(card("Conversada")).toContainText("En conversación");
+  await expect(card("Conversada")).toContainText("Prueba con Newman");
+  await expect(card("Conversada")).not.toContainText("Gracias, lo intento");
   await expect(
-    page.getByText("No hay más publicaciones."),
+    card("Conversada").getByRole("link", { name: "Ver las otras 2 respuestas" }),
   ).toBeVisible();
+  await expect(card("Resuelta")).toContainText("Solución");
+  await expect(card("Resuelta")).toContainText("Era la zona horaria");
+  await expect(card("Con código")).toContainText("Así quedó:");
+  await expect(card("Con código")).toContainText("await page.click();");
+  await expect(card("Con código")).toContainText("Aporte");
+  await expectAccessible(page);
+
+  // Se guarda sin salir del muro, y sigue guardada al volver.
+  const save = card("Resuelta").getByRole("button");
+  await expect(save).toHaveAccessibleName("Guardar en favoritos");
+  await save.click();
+  await expect(save).toHaveAccessibleName("Quitar de favoritos");
+  await expect(save).toBeFocused();
+  await expect(save).toHaveAttribute("aria-disabled", "false");
+  await page.reload();
+  await expect(save).toHaveAccessibleName("Quitar de favoritos");
+
+  // Lo que agregó quien pregunta no es una respuesta.
+  await expect(card("Sin nadie")).toContainText(/Sin respuesta hace/);
+  await expect(card("Sin nadie")).not.toContainText("Sigo buscando");
+  await card("Sin nadie").getByRole("link", { name: "Responder" }).click();
+  await expect(page).toHaveURL(`/posts/${waiting}#answer`);
+  await expect(field(page, "Tu respuesta")).toBeFocused();
 });

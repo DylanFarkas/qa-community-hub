@@ -68,13 +68,16 @@ export function sessionMenu(page: Page) {
   return page.getByRole("button", { name: /^(Tu cuenta|Más)/ });
 }
 
-/** Enlace a una sección. En el móvil, algunos están dentro de "Más". */
+/** Enlace del menú a una sección. En el móvil, algunos están en "Más". */
 export async function openSection(
   page: Page,
   name: "Pendientes" | "Favoritos" | "Mi perfil" | "Administración",
 ) {
   await expect(sessionMenu(page)).toBeVisible();
-  const link = page.getByRole("link", { name: new RegExp(`^${name}`) });
+  const link = page
+    .getByRole("navigation", { name: "Principal" })
+    .or(page.getByRole("dialog"))
+    .getByRole("link", { name: new RegExp(`^${name}`) });
   if (!(await link.isVisible())) await sessionMenu(page).click();
   await link.click();
 }
@@ -89,6 +92,8 @@ export async function signOut(page: Page) {
 }
 
 export async function expectAccessible(page: Page) {
+  // Mientras llegan los resultados, la lista está atenuada.
+  await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
   // A mitad de una animación los colores todavía son semitransparentes. Las de
   // lo que no se ve, como los filtros cerrados, no avisan cuando terminan.
   await page.evaluate(() =>

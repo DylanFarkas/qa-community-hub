@@ -47,18 +47,12 @@ export function parseFilters(
   return filtersSchema.parse(params);
 }
 
-export function filterParams(
-  filters: PostFilters,
-): Record<string, string | null> {
+/** Los filtros como van en la dirección. */
+export type FilterParams = Record<keyof PostFilters, string | null>;
+
+export function filterParams(filters: PostFilters): FilterParams {
   const { category, ...rest } = filters;
   return { ...rest, category: category === null ? null : String(category) };
-}
-
-/** Cuántos filtros hay, sin contar el texto. */
-export function countFilters(filters: PostFilters): number {
-  return Object.entries(filters).filter(
-    ([name, value]) => name !== "q" && value !== null,
-  ).length;
 }
 
 /** Desde el primer instante de `from` hasta antes del día siguiente a `to`. */

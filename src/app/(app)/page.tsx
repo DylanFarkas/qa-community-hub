@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { EmptyState } from "@/components/empty-state";
+import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser } from "@/features/auth/session";
 import { listMembers } from "@/features/members/queries";
 import { PostFeed } from "@/features/posts/components/post-feed";
+import { PostFeedSkeleton } from "@/features/posts/components/post-feed-skeleton";
 import { PostSearch } from "@/features/posts/components/post-search";
 import { parseCursor } from "@/features/posts/cursor";
 import { filterParams, parseFilters } from "@/features/posts/filters";
-import { feedPath } from "@/features/posts/paths";
-import { listCategoriesToFilter, listPosts } from "@/features/posts/queries";
+import { feedPath, NEW_POST_PATH } from "@/features/posts/paths";
+import {
+  getPendingQuestions,
+  listCategoriesToFilter,
+  listPosts,
+  type PostPage,
+} from "@/features/posts/queries";
+import { cn } from "@/lib/utils";
 
 type Props = PageProps<"/">;
 
@@ -16,10 +25,18 @@ export const metadata: Metadata = { title: "Publicaciones" };
 
 export default function HomePage({ searchParams }: Props) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex max-w-180 flex-col gap-5">
       <h1 className="text-2xl font-semibold tracking-tight">Publicaciones</h1>
       <Suspense
-        fallback={<p className="text-sm text-muted-foreground">Cargando…</p>}
+        fallback={
+          <>
+            <div
+              aria-hidden
+              className="mb-13 h-13 rounded-[14px] bg-card ring-1 ring-sidebar-border"
+            />
+            <PostFeedSkeleton />
+          </>
+        }
       >
         <Feed searchParams={searchParams} />
       </Suspense>
@@ -28,45 +45,80 @@ export default function HomePage({ searchParams }: Props) {
 }
 
 async function Feed({ searchParams }: Pick<Props, "searchParams">) {
-  await requireActiveUser();
+  const user = await requireActiveUser();
   const params = await searchParams;
   const cursor = parseCursor(params.cursor);
   const filters = parseFilters(params);
   const query = filterParams(filters);
   const isFiltered = Object.values(query).some((value) => value !== null);
-  const [page, categories, members] = await Promise.all([
+  const [page, pending, categories, members] = await Promise.all([
     listPosts({ cursor, ...filters }),
+    getPendingQuestions(),
     listCategoriesToFilter(),
     listMembers(),
   ]);
 
   return (
-    <>
-      <PostSearch
-        // Al cambiar la dirección, los campos muestran lo que hay en ella.
-        key={feedPath(null, query)}
-        filters={filters}
-        categories={categories}
-        members={members}
-      />
-      {isFiltered && (
-        <Link
-          href={feedPath(null)}
-          className="w-fit text-sm underline underline-offset-3"
-        >
-          Quitar la búsqueda y los filtros
-        </Link>
-      )}
+    <PostSearch
+      filters={filters}
+      pendingCount={pending.count}
+      categories={categories}
+      members={members}
+    >
+      <p role="status" className="sr-only">
+        {isFiltered && describeResults(page)}
+      </p>
       <PostFeed
         page={page}
+        userId={user.id}
         isFirstPage={!cursor}
         pathFor={(next) => feedPath(next, query)}
-        emptyMessage={
-          isFiltered
-            ? "No encontramos publicaciones con esos criterios."
-            : "Todavía no hay publicaciones. Comparte la primera."
-        }
+        empty={isFiltered ? <NoResults /> : <NoPosts />}
       />
-    </>
+    </PostSearch>
+  );
+}
+
+/** Para los lectores de pantalla, que no ven cambiar la lista. */
+function describeResults({ posts, nextCursor }: PostPage): string {
+  if (posts.length === 0) return "Sin resultados";
+  if (nextCursor) return `Más de ${posts.length} publicaciones`;
+  return posts.length === 1 ? "1 publicación" : `${posts.length} publicaciones`;
+}
+
+function NoResults() {
+  return (
+    <EmptyState
+      title="Nada con esos criterios"
+      description="Prueba con otra palabra o quita un filtro"
+      action={
+        <Link
+          href={feedPath(null)}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "lg" }),
+            "px-3.5",
+          )}
+        >
+          Ver todo
+        </Link>
+      }
+    />
+  );
+}
+
+function NoPosts() {
+  return (
+    <EmptyState
+      title="Todavía no hay publicaciones"
+      description="Pregunta algo o comparte lo que aprendiste"
+      action={
+        <Link
+          href={NEW_POST_PATH}
+          className={cn(buttonVariants({ size: "lg" }), "px-3.5")}
+        >
+          Crear la primera
+        </Link>
+      }
+    />
   );
 }

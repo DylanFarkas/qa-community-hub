@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { requireActiveUser } from "@/features/auth/session";
 import { PostFeed } from "@/features/posts/components/post-feed";
+import { PostFeedSkeleton } from "@/features/posts/components/post-feed-skeleton";
+import { TAB_CLASS } from "@/features/posts/components/tab-class";
 import { parseCursor } from "@/features/posts/cursor";
 import type { PostOrder } from "@/features/posts/order";
 import { pendingPath } from "@/features/posts/paths";
@@ -19,7 +22,7 @@ const ORDERS: { order: PostOrder; label: string }[] = [
 
 export default function PendingPage({ searchParams }: Props) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex max-w-180 flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">
           Preguntas pendientes
@@ -29,7 +32,11 @@ export default function PendingPage({ searchParams }: Props) {
         </p>
       </div>
       <Suspense
-        fallback={<p className="text-sm text-muted-foreground">Cargando…</p>}
+        fallback={
+          <div className="pt-14">
+            <PostFeedSkeleton />
+          </div>
+        }
       >
         <PendingQuestions searchParams={searchParams} />
       </Suspense>
@@ -38,20 +45,20 @@ export default function PendingPage({ searchParams }: Props) {
 }
 
 async function PendingQuestions({ searchParams }: Pick<Props, "searchParams">) {
-  await requireActiveUser();
+  const user = await requireActiveUser();
   const params = await searchParams;
   const cursor = parseCursor(params.cursor);
   const order = params.order === "newest" ? "newest" : "oldest";
 
   return (
     <>
-      <nav aria-label="Orden" className="flex flex-wrap gap-4 text-sm">
+      <nav aria-label="Orden" className="flex flex-wrap gap-0.5">
         {ORDERS.map((option) => (
           <Link
             key={option.order}
             href={pendingPath(option.order, null)}
             aria-current={option.order === order ? "true" : undefined}
-            className="text-muted-foreground underline-offset-4 hover:text-foreground aria-[current]:font-medium aria-[current]:text-foreground aria-[current]:underline"
+            className={TAB_CLASS}
           >
             {option.label}
           </Link>
@@ -59,10 +66,16 @@ async function PendingQuestions({ searchParams }: Pick<Props, "searchParams">) {
       </nav>
       <PostFeed
         page={await listPosts({ cursor, order, status: "pending" })}
+        userId={user.id}
         order={order}
         isFirstPage={!cursor}
         pathFor={(next) => pendingPath(order, next)}
-        emptyMessage="No hay preguntas pendientes. Todas tienen respuesta."
+        empty={
+          <EmptyState
+            title="No hay preguntas pendientes"
+            description="Todas tienen respuesta"
+          />
+        }
       />
     </>
   );

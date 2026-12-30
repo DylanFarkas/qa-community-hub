@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  countFilters,
   dateRange,
   filterParams,
   parseFilters,
@@ -35,7 +34,6 @@ describe("filtros del muro", () => {
 
     expect(parseFilters(Object.fromEntries(url.searchParams))).toEqual(filters);
     expect(url.searchParams.get("cursor")).toBe("2026-12-29T00:00:00Z_1");
-    expect(countFilters(filters)).toBe(6);
   });
 
   it("ignora solo los que no son válidos", () => {
@@ -51,7 +49,6 @@ describe("filtros del muro", () => {
         to: "2026-12-31",
       }),
     ).toEqual({ ...NONE, to: "2026-12-31" });
-    expect(countFilters({ ...NONE, q: "api" })).toBe(0);
   });
 
   it("incluye completo el último día, en hora de Colombia", () => {

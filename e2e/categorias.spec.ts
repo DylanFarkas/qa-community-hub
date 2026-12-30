@@ -87,11 +87,13 @@ test("un administrador crea, renombra y desactiva una categoría", async ({
   ).toHaveText(name);
 
   await person.goto("/");
-  await person.getByText("Filtros", { exact: true }).click();
+  await person.getByRole("button", { name: "Filtros" }).click();
   await person
     .getByRole("combobox", { name: "Categoría" })
     .selectOption({ label: name });
-  await person.getByRole("button", { name: "Buscar" }).click();
+  await expect(
+    person.getByRole("button", { name: `Quitar filtro: ${name}` }),
+  ).toBeVisible();
   await expect(person.getByRole("link", { name: title })).toBeVisible();
 
   await row.getByRole("button", { name: "Activar" }).click();

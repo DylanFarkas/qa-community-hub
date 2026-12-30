@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { requireActiveUser } from "@/features/auth/session";
 import { AvatarForm } from "@/features/members/components/avatar-form";
@@ -82,12 +83,17 @@ async function MemberProfile({ params, searchParams }: Props) {
         </h2>
         <PostFeed
           page={await listPosts({ cursor, authorId: member.id })}
+          userId={user.id}
           isFirstPage={!cursor}
           pathFor={(next) => memberPath(member.username, next)}
-          emptyMessage={
-            isOwn
-              ? "Todavía no has publicado nada."
-              : "Todavía no ha publicado nada."
+          empty={
+            <EmptyState
+              title={
+                isOwn
+                  ? "Todavía no has publicado nada"
+                  : "Todavía no ha publicado nada"
+              }
+            />
           }
         />
       </section>
