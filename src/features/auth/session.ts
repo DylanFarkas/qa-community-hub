@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type Account = {
   id: string;
+  email: string;
   fullName: string;
   username: string;
   role: Database["public"]["Enums"]["user_role"];
@@ -36,6 +37,7 @@ export const requireAccount = cache(async (): Promise<Account | null> => {
 
   return {
     id: data.id,
+    email: session.claims.email ?? "",
     fullName: data.full_name,
     username: data.username,
     role: data.role,

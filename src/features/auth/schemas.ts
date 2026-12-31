@@ -65,6 +65,11 @@ export const signUpSchema = z.object({
 
 export const changePasswordSchema = z.object({ password: newPasswordSchema });
 
+export const replacePasswordSchema = changePasswordSchema.extend({
+  currentPassword: z.string().min(1, "Escribe tu contraseña actual."),
+});
+
 export type SignInValues = z.input<typeof signInSchema>;
 export type SignUpValues = z.input<typeof signUpSchema>;
 export type ChangePasswordValues = z.input<typeof changePasswordSchema>;
+export type ReplacePasswordValues = z.input<typeof replacePasswordSchema>;
