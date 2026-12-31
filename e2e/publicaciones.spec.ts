@@ -31,6 +31,17 @@ async function fillPost(page: Page, title: string, body: string) {
   await category(page).selectOption({ label: "Automatización" });
 }
 
+/** En el móvil, la vista previa reemplaza al formulario. */
+async function showPreview(page: Page) {
+  const button = page.getByRole("button", { name: "Vista previa" });
+  if (await button.isVisible()) await button.click();
+}
+
+async function showForm(page: Page) {
+  const button = page.getByRole("button", { name: "Escribir" });
+  if (await button.isVisible()) await button.click();
+}
+
 /** Publica y devuelve la dirección de la publicación. */
 async function publish(page: Page, title: string, body = "Contenido.") {
   await fillPost(page, title, body);
@@ -50,7 +61,7 @@ test("una persona publica una pregunta, la edita y la elimina", async ({
   await openAsNew(page, accounts, "Prueba Autora", "/");
   await page.getByRole("link", { name: "Nueva publicación" }).click();
   await expect(page).toHaveURL("/posts/new");
-  await expect(page.getByText(/No incluyas datos de clientes/)).toBeVisible();
+  await expect(page.getByText(/^Sin datos de clientes/)).toBeVisible();
   await expect(page.getByRole("radio", { name: /Pregunta/ })).toBeChecked();
   await expectAccessible(page);
 
@@ -60,7 +71,25 @@ test("una persona publica una pregunta, la edita y la elimina", async ({
     '# Contexto\n\nUso **Postman**. <img src=x onerror="document.title=1">\n\n| a | b |\n|---|---|\n| 1 | 2 |',
   );
   await field(page, "Etiquetas (opcional)").fill(`#${tag.toUpperCase()}`);
-  await page.getByRole("button", { name: "Publicar" }).click();
+  await field(page, "Etiquetas (opcional)").press("Enter");
+  await expect(field(page, "Contenido")).toHaveValue(/^# Contexto/);
+
+  // La vista previa interpreta lo mismo que la publicación.
+  const preview = page.getByRole("region", { name: "Vista previa" });
+  await showPreview(page);
+  await expect(
+    preview.getByRole("heading", { name: "¿Cómo automatizo este flujo?" }),
+  ).toBeVisible();
+  await expect(preview.locator("strong")).toHaveText("Postman");
+  await expect(preview.getByRole("table")).toBeVisible();
+  await expect(preview).toContainText("Prueba Autora");
+  await expect(preview).toContainText("Automatización");
+  await expect(preview).toContainText(`#${tag}`);
+  await expect(preview).toContainText("<img src=x");
+  await expect(preview.locator("img")).toHaveCount(0);
+  await expectAccessible(page);
+  await showForm(page);
+  await page.getByRole("button", { name: "Publicar", exact: true }).click();
 
   const article = page.getByRole("article");
   await expect(
@@ -98,13 +127,16 @@ test("una persona publica una pregunta, la edita y la elimina", async ({
   await expect(category(page).locator("option:checked")).toHaveText(
     "Automatización",
   );
-  await expect(field(page, "Etiquetas (opcional)")).toHaveValue(tag);
+  const chosenTags = page.getByRole("list", { name: "Etiquetas elegidas" });
+  await expect(chosenTags.getByRole("listitem")).toHaveText([tag]);
   // El tipo no se puede cambiar.
   await expect(page.getByRole("radio")).toHaveCount(0);
   await expectAccessible(page);
 
   await field(page, "Título").fill("¿Cómo automatizo el flujo de pagos?");
-  await field(page, "Etiquetas (opcional)").fill("");
+  await page.getByRole("button", { name: `Quitar ${tag}` }).click();
+  await expect(chosenTags).toHaveCount(0);
+  await expect(field(page, "Etiquetas (opcional)")).toBeFocused();
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page).toHaveURL(postUrl);
   await expect(
@@ -177,6 +209,54 @@ test("una segunda publicación empieza en blanco", async ({
   await expect(field(page, "Título")).toHaveValue("");
   await expect(field(page, "Contenido")).toHaveValue("");
   await expect(page.getByRole("radio", { name: /Pregunta/ })).toBeChecked();
+});
+
+test("los botones dan formato y las teclas no pierden el texto", async ({
+  page,
+  accounts,
+}) => {
+  await openAsNew(page, accounts, "Prueba Formato", "/posts/new");
+  const text = field(page, "Contenido");
+  await field(page, "Título").fill("Título de una línea");
+  await field(page, "Título").press("Enter");
+  await expect(text).toBeFocused();
+  await expect(field(page, "Título")).toHaveValue("Título de una línea");
+
+  await text.fill("un texto");
+  await text.press("ControlOrMeta+a");
+  await page.getByRole("button", { name: "Negrita" }).click();
+  await expect(text).toHaveValue("**un texto**");
+  await expect(text).toBeFocused();
+  await page.keyboard.type("otro");
+  await expect(text).toHaveValue("**otro**");
+
+  // La barra es una sola parada del tabulador; dentro se usan las flechas.
+  await page.getByRole("button", { name: "Negrita" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    page.getByRole("button", { name: "Código", exact: true }),
+  ).toBeFocused();
+
+  // En las etiquetas, Enter agrega en vez de publicar.
+  const tags = field(page, "Etiquetas (opcional)");
+  await tags.fill("Móvil");
+  await tags.press("Enter");
+  await expect(
+    page.getByRole("list", { name: "Etiquetas elegidas" }),
+  ).toHaveText("móvil");
+  await expect(tags).toHaveValue("");
+  await expect(page).toHaveURL("/posts/new");
+
+  // Un enlace de la vista previa no se lleva el formulario.
+  await text.fill("Mira [el inicio](/)");
+  await showPreview(page);
+  const [tab] = await Promise.all([
+    page.waitForEvent("popup"),
+    page.getByRole("link", { name: "el inicio" }).click(),
+  ]);
+  await tab.close();
+  await showForm(page);
+  await expect(text).toHaveValue("Mira [el inicio](/)");
 });
 
 test("solo su autor puede cambiar una publicación", async ({

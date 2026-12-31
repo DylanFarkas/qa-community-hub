@@ -68,3 +68,20 @@ export async function getMentionPath(): Promise<MentionPath> {
   const usernames = new Set(members.map(({ username }) => username));
   return (username) => (usernames.has(username) ? memberPath(username) : null);
 }
+
+/** Quién escribe y a quién puede mencionar, para la vista previa de un texto. */
+export async function getComposerPeople(username: string): Promise<{
+  author: Pick<Member, "fullName" | "jobTitle" | "avatarPath">;
+  usernames: string[];
+}> {
+  const [author, members] = await Promise.all([
+    getMember(username),
+    listMembers(),
+  ]);
+  if (!author) throw new Error("No se encontró el perfil propio");
+  const { fullName, jobTitle, avatarPath } = author;
+  return {
+    author: { fullName, jobTitle, avatarPath },
+    usernames: members.map(({ username }) => username),
+  };
+}

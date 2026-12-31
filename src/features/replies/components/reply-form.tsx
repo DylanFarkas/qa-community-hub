@@ -5,14 +5,14 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
-import { AttachmentsButton } from "@/features/attachments/components/attachments-field";
+import { AttachmentsButton } from "@/features/attachments/components/attachments-button";
 import { ChosenFiles } from "@/features/attachments/components/chosen-files";
 import { useAttachments } from "@/features/attachments/components/use-attachments";
 import type {
   Attachment,
   FileReference,
 } from "@/features/attachments/files";
-import { MentionTextarea } from "@/features/members/components/mention-textarea-field";
+import { MentionTextarea } from "@/features/members/components/mention-textarea";
 import { replySchema, type ReplyValues } from "@/features/replies/schemas";
 import type { ActionResult } from "@/lib/action-result";
 import { applyActionErrors } from "@/lib/apply-action-errors";

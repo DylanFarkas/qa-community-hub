@@ -1,52 +1,75 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ShieldAlertIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { useForm } from "react-hook-form";
-import { SelectField } from "@/components/select-field";
-import { TextField } from "@/components/text-field";
-import { Button } from "@/components/ui/button";
+import { useId, useState, useTransition } from "react";
 import {
-  FieldError,
-  FieldGroup,
-  FieldLegend,
-  FieldSet,
-} from "@/components/ui/field";
-import { AttachmentsField } from "@/features/attachments/components/attachments-field";
+  Controller,
+  useForm,
+  useWatch,
+  type UseFormRegister,
+} from "react-hook-form";
+import { MarkdownToolbar } from "@/components/markdown-toolbar";
+import { SelectField } from "@/components/select-field";
+import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
+import { AttachmentsButton } from "@/features/attachments/components/attachments-button";
+import { ChosenFiles } from "@/features/attachments/components/chosen-files";
 import { useAttachments } from "@/features/attachments/components/use-attachments";
-import { MentionTextareaField } from "@/features/members/components/mention-textarea-field";
+import { MentionTextarea } from "@/features/members/components/mention-textarea";
 import { createPost, updatePost } from "@/features/posts/actions";
+import {
+  COMPOSER_CLASS,
+  COMPOSER_HEADER_CLASS,
+  COMPOSER_PANES_CLASS,
+  ComposerPane,
+} from "@/features/posts/components/composer-layout";
+import { POST_KIND_ICONS } from "@/features/posts/components/post-kind-icons";
+import type { PostPreviewProps } from "@/features/posts/components/post-preview";
+import { TagsField } from "@/features/posts/components/tags-field";
+import { POST_KIND_LABELS } from "@/features/posts/labels";
 import { postPath } from "@/features/posts/paths";
-import type { Category, Post } from "@/features/posts/queries";
+import type { Post } from "@/features/posts/queries";
 import {
   createPostSchema,
+  POST_KINDS,
   type CreatePostValues,
   type PostKind,
 } from "@/features/posts/schemas";
 import { applyActionErrors } from "@/lib/apply-action-errors";
 import { submitAction } from "@/lib/submit-action";
+import { cn } from "@/lib/utils";
 
-const KIND_OPTIONS: { value: PostKind; label: string; description: string }[] =
-  [
-    {
-      value: "question",
-      label: "Pregunta",
-      description: "Necesitas ayuda y esperas una respuesta.",
-    },
-    {
-      value: "contribution",
-      label: "Aporte",
-      description: "Compartes algo que aprendiste o que funciona.",
-    },
-  ];
+// Aparte, para que el formulario responda sin esperar al que interpreta Markdown.
+const PostPreview = dynamic(() =>
+  import("@/features/posts/components/post-preview").then(
+    (module) => module.PostPreview,
+  ),
+);
+
+const PLACEHOLDERS: Record<PostKind, { title: string; body: string }> = {
+  question: {
+    title: "¿Qué quieres preguntar?",
+    body: "Cuenta qué necesitas, qué ya intentaste y qué esperabas que pasara",
+  },
+  contribution: {
+    title: "¿Qué quieres compartir?",
+    body: "Cuenta qué hiciste, cómo funciona y cuándo sirve",
+  },
+};
 
 const FIELDS = ["kind", "title", "body", "categoryId", "tags"] as const;
 
-type PostFormProps = { categories: Category[]; post?: Post };
+type PostFormProps = Pick<
+  PostPreviewProps,
+  "categories" | "author" | "usernames"
+> & { post?: Post };
 
-export function CreatePostForm({ categories }: { categories: Category[] }) {
-  return <PostForm categories={categories} />;
+export function CreatePostForm(props: Omit<PostFormProps, "post">) {
+  return <PostForm {...props} />;
 }
 
 /** Al entrar de nuevo a editar, parte de lo guardado y no de un intento viejo. */
@@ -55,23 +78,36 @@ export function EditPostForm(props: Required<PostFormProps>) {
   return <PostForm key={bfcacheId} {...props} />;
 }
 
-function PostForm({ categories, post }: PostFormProps) {
+function PostForm({ categories, author, usernames, post }: PostFormProps) {
+  const id = useId();
   const router = useRouter();
   const [isNavigating, startNavigation] = useTransition();
-  const { register, handleSubmit, setError, reset, formState } =
-    useForm<CreatePostValues>({
-      resolver: zodResolver(createPostSchema),
-      defaultValues: {
-        kind: post?.kind ?? "question",
-        title: post?.title ?? "",
-        body: post?.body ?? "",
-        categoryId: post ? String(post.category.id) : "",
-        tags: post?.tags.join(", ") ?? "",
-      },
-    });
+  /** Solo cuando no caben el formulario y la vista previa. */
+  const [isPreviewing, setIsPreviewing] = useState(false);
+  const {
+    register,
+    control,
+    handleSubmit,
+    setError,
+    setFocus,
+    setValue,
+    reset,
+    formState,
+  } = useForm<CreatePostValues>({
+    resolver: zodResolver(createPostSchema),
+    defaultValues: {
+      kind: post?.kind ?? "question",
+      title: post?.title ?? "",
+      body: post?.body ?? "",
+      categoryId: post ? String(post.category.id) : "",
+      tags: post?.tags.join(", ") ?? "",
+    },
+  });
+  const placeholders = PLACEHOLDERS[useWatch({ control, name: "kind" })];
   const { errors, isSubmitting } = formState;
   const attachments = useAttachments(post?.attachments);
   const isBusy = isSubmitting || isNavigating;
+  const heading = post ? "Editar publicación" : "Nueva publicación";
 
   const onSubmit = handleSubmit(async (values) => {
     const files = await attachments.upload();
@@ -83,7 +119,7 @@ function PostForm({ categories, post }: PostFormProps) {
       applyActionErrors(setError, result, FIELDS);
       return;
     }
-    const id = post?.id ?? result.data?.id;
+    const savedId = post?.id ?? result.data?.id;
     startNavigation(() => {
       // Next.js conserva esta página: sin esto, la próxima publicación
       // empezaría con el texto de la anterior.
@@ -91,7 +127,7 @@ function PostForm({ categories, post }: PostFormProps) {
         reset();
         attachments.reset();
       }
-      if (id) router.replace(postPath(id));
+      if (savedId) router.replace(postPath(savedId));
     });
   });
 
@@ -101,84 +137,248 @@ function PostForm({ categories, post }: PostFormProps) {
       onSubmit={onSubmit}
       onPaste={attachments.onPaste}
       noValidate
+      className={cn(COMPOSER_CLASS, "max-md:bg-card")}
     >
-      <FieldGroup>
-        <p className="rounded-lg border border-status-pending/40 bg-status-pending/10 px-3 py-2 text-sm">
-          No incluyas datos de clientes, credenciales ni información de sistemas
-          internos del banco.
-        </p>
-        {!post && (
-          <FieldSet>
-            <FieldLegend variant="label">¿Qué quieres publicar?</FieldLegend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {KIND_OPTIONS.map(({ value, label, description }) => (
-                <label
-                  key={value}
-                  className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 has-checked:border-brand has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
-                >
-                  <input
-                    type="radio"
-                    value={value}
-                    className="mt-1 accent-brand outline-none"
-                    {...register("kind")}
-                  />
-                  <span className="text-sm">
-                    <span className="block font-medium">{label}</span>
-                    <span className="text-muted-foreground">{description}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-            <FieldError>{errors.kind?.message}</FieldError>
-          </FieldSet>
-        )}
-        <TextField
-          label="Título"
-          autoComplete="off"
-          error={errors.title?.message}
-          {...register("title")}
-        />
-        <MentionTextareaField
-          label="Contenido"
-          description="Puedes usar Markdown: **negrita**, `código`, listas y tablas. Menciona a alguien con @."
-          className="min-h-48"
-          error={errors.body?.message}
-          {...register("body")}
-        />
-        <SelectField
-          label="Categoría"
-          placeholder="Elige una categoría"
-          options={categories.map(({ id, name }) => ({
-            value: id,
-            label: name,
-          }))}
-          error={errors.categoryId?.message}
-          {...register("categoryId")}
-        />
-        <TextField
-          label="Etiquetas (opcional)"
-          description="Hasta 5, separadas por comas. Por ejemplo: postman, api, c#"
-          autoComplete="off"
-          autoCapitalize="none"
-          error={errors.tags?.message}
-          {...register("tags")}
-        />
-        <AttachmentsField attachments={attachments} disabled={isBusy} />
-        <FieldError>{errors.root?.serverError?.message}</FieldError>
-        <Button
-          type="submit"
-          className="h-10 w-full sm:w-fit sm:px-6"
-          disabled={isBusy}
+      {/* El que se ve está en la hoja del formulario, que puede ocultarse. */}
+      <h1 className="sr-only">{heading}</h1>
+      <PreviewSwitch isPreviewing={isPreviewing} onChange={setIsPreviewing} />
+
+      <div className={COMPOSER_PANES_CLASS}>
+        <ComposerPane
+          aria-label="Formulario"
+          className={cn("bg-card", isPreviewing && "hidden @4xl:flex")}
         >
-          {post
-            ? isBusy
-              ? "Guardando…"
-              : "Guardar cambios"
-            : isBusy
-              ? "Publicando…"
-              : "Publicar"}
-        </Button>
-      </FieldGroup>
+          <div className={COMPOSER_HEADER_CLASS}>
+            <span aria-hidden className="text-[15px]/6 font-semibold">
+              {heading}
+            </span>
+            {!post && <KindSwitch register={register} />}
+          </div>
+
+          <div className="relative flex flex-1 flex-col gap-5 px-4 py-5 md:min-h-0 md:overflow-y-auto md:px-5 md:py-6">
+            <FieldError>{errors.kind?.message}</FieldError>
+            <div className="flex flex-col gap-2">
+              <Textarea
+                rows={1}
+                aria-label="Título"
+                aria-invalid={Boolean(errors.title)}
+                aria-describedby={errors.title && `${id}-title-error`}
+                placeholder={placeholders.title}
+                autoComplete="off"
+                enterKeyHint="next"
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing) {
+                    return;
+                  }
+                  // El título es una sola frase, aunque ocupe varias líneas.
+                  event.preventDefault();
+                  setFocus("body");
+                }}
+                className="min-h-7 resize-none rounded-none border-0 bg-transparent p-0 text-[22px]/7 font-semibold wrap-anywhere focus-visible:ring-0 aria-invalid:ring-0 md:text-[22px]/7 dark:bg-transparent"
+                {...register("title")}
+              />
+              <FieldError id={`${id}-title-error`}>
+                {errors.title?.message}
+              </FieldError>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <div className="@container rounded-xl ring-1 ring-input transition-shadow has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-ring has-[textarea[aria-invalid=true]]:ring-destructive">
+                <div className="flex flex-wrap items-center border-b border-sidebar-border px-1.5 py-1">
+                  <MarkdownToolbar
+                    textareaId={`${id}-body`}
+                    disabled={isBusy}
+                  />
+                  <AttachmentsButton
+                    attachments={attachments}
+                    disabled={isBusy}
+                  />
+                </div>
+                <MentionTextarea
+                  id={`${id}-body`}
+                  aria-label="Contenido"
+                  aria-invalid={Boolean(errors.body)}
+                  aria-describedby={`${id}-warning ${id}-body-error`}
+                  placeholder={placeholders.body}
+                  className="min-h-50 resize-none rounded-none border-0 bg-transparent px-4 py-3 text-base/6 focus-visible:ring-0 aria-invalid:ring-0 md:text-[15px]/6 dark:bg-transparent"
+                  {...register("body")}
+                />
+                <div className="px-3 pb-3 empty:hidden">
+                  <ChosenFiles attachments={attachments} disabled={isBusy} />
+                </div>
+              </div>
+              <FieldError id={`${id}-body-error`}>
+                {errors.body?.message}
+              </FieldError>
+              <FieldError>{attachments.error}</FieldError>
+            </div>
+
+            <div className="grid items-start gap-5 @lg:grid-cols-2 @lg:gap-4">
+              <SelectField
+                label="Categoría"
+                placeholder="Elige una categoría"
+                options={categories.map(({ id, name }) => ({
+                  value: id,
+                  label: name,
+                }))}
+                error={errors.categoryId?.message}
+                {...register("categoryId")}
+              />
+              <Controller
+                control={control}
+                name="tags"
+                render={({ field: { ref, value } }) => (
+                  <TagsField
+                    ref={ref}
+                    value={value}
+                    onChange={(tags) =>
+                      setValue("tags", tags, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      })
+                    }
+                    error={errors.tags?.message}
+                    disabled={isBusy}
+                  />
+                )}
+              />
+            </div>
+          </div>
+
+          {/* En el móvil deja lugar para la barra de navegación. */}
+          <div className="sticky bottom-0 z-20 flex shrink-0 flex-col gap-2 border-t border-sidebar-border bg-card px-4 pt-2.5 pb-22 md:static md:rounded-b-[18px] md:px-5 md:py-3">
+            <FieldError>{errors.root?.serverError?.message}</FieldError>
+            <div className="flex items-center justify-between gap-4">
+              <p
+                id={`${id}-warning`}
+                className="flex gap-2 text-xs/4 text-muted-foreground md:text-[13px]/[18px]"
+              >
+                <ShieldAlertIcon
+                  aria-hidden
+                  className="mt-px hidden size-4 shrink-0 stroke-[1.75] md:block"
+                />
+                Sin datos de clientes, credenciales ni información interna del
+                banco
+              </p>
+              <Button
+                type="submit"
+                size="lg"
+                className="px-3.5"
+                disabled={isBusy}
+              >
+                {post
+                  ? isBusy
+                    ? "Guardando…"
+                    : "Guardar cambios"
+                  : isBusy
+                    ? "Publicando…"
+                    : "Publicar"}
+              </Button>
+            </div>
+          </div>
+        </ComposerPane>
+
+        <ComposerPane
+          aria-label="Vista previa"
+          className={cn(
+            // La hoja es del color del fondo: el código necesita el otro.
+            "[--background:var(--card)] max-md:pb-28 md:ring-input",
+            !isPreviewing && "hidden @4xl:flex",
+          )}
+        >
+          <div className={cn(COMPOSER_HEADER_CLASS, "@max-4xl:sr-only")}>
+            <h2 className="text-[15px]/6 font-semibold">Vista previa</h2>
+          </div>
+          <div
+            tabIndex={0}
+            className="relative flex-1 px-4 py-5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:min-h-0 md:overflow-y-auto md:rounded-b-[18px] md:px-8 md:py-7"
+          >
+            <PostPreview
+              control={control}
+              files={attachments.files}
+              categories={categories}
+              author={author}
+              usernames={usernames}
+              isNew={!post}
+            />
+          </div>
+        </ComposerPane>
+      </div>
     </form>
   );
 }
+
+function PreviewSwitch({
+  isPreviewing,
+  onChange,
+}: {
+  isPreviewing: boolean;
+  onChange: (isPreviewing: boolean) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Modo"
+      className="mx-3 mt-3 mb-1 flex gap-0.5 rounded-[10px] bg-muted p-0.5 md:mx-0 md:mt-0 md:mb-3 @4xl:hidden"
+    >
+      {[
+        { label: "Escribir", value: false },
+        { label: "Vista previa", value: true },
+      ].map(({ label, value }) => (
+        <button
+          key={label}
+          type="button"
+          aria-pressed={isPreviewing === value}
+          onClick={() => onChange(value)}
+          className={cn(
+            SEGMENT_CLASS,
+            "flex-1 aria-pressed:bg-segment aria-pressed:font-medium aria-pressed:text-foreground aria-pressed:shadow-xs",
+          )}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function KindSwitch({
+  register,
+}: {
+  register: UseFormRegister<CreatePostValues>;
+}) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="sr-only">Qué quieres publicar</legend>
+      <div className="flex gap-0.5 rounded-[10px] bg-muted p-0.5">
+        {POST_KINDS.map((kind) => {
+          const Icon = POST_KIND_ICONS[kind];
+          return (
+            <label
+              key={kind}
+              className={cn(
+                SEGMENT_CLASS,
+                "relative cursor-pointer has-checked:bg-segment has-checked:font-medium has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring",
+              )}
+            >
+              <input
+                type="radio"
+                value={kind}
+                className="peer absolute inset-0 m-0 cursor-pointer opacity-0"
+                {...register("kind")}
+              />
+              <Icon
+                aria-hidden
+                className="hidden size-4 stroke-[1.75] peer-checked:text-link @md:block"
+              />
+              {POST_KIND_LABELS[kind]}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+const SEGMENT_CLASS =
+  "flex h-8 items-center justify-center gap-2 rounded-lg px-3 text-sm text-foreground/80 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";

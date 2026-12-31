@@ -8,7 +8,6 @@ import {
   type ComponentProps,
   type KeyboardEvent,
 } from "react";
-import { FormField, type FormFieldProps } from "@/components/form-field";
 import { Textarea } from "@/components/ui/textarea";
 import { MemberAvatar } from "@/features/members/components/member-avatar";
 import {
@@ -19,23 +18,6 @@ import {
   type MentionQuery,
 } from "@/features/members/mention-query";
 import { cn } from "@/lib/utils";
-
-type MentionTextareaFieldProps = Omit<ComponentProps<typeof Textarea>, "id"> &
-  FormFieldProps;
-
-/** MentionTextarea con su etiqueta, ayuda y error. */
-export function MentionTextareaField({
-  label,
-  description,
-  error,
-  ...props
-}: MentionTextareaFieldProps) {
-  return (
-    <FormField label={label} description={description} error={error}>
-      {(control) => <MentionTextarea {...control} {...props} />}
-    </FormField>
-  );
-}
 
 /**
  * Campo de texto largo que sugiere personas al escribir "@". Si no se pueden
