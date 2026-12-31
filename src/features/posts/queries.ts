@@ -52,7 +52,7 @@ export type Post = PostSummary & {
 
 const PAGE_SIZE = 20;
 
-export const SUMMARY_COLUMNS = `id, kind, status, title, created_at, edited_at,
+const SUMMARY_COLUMNS = `id, kind, status, title, created_at, edited_at,
   category:categories!posts_category_id_fkey (id, name),
   author:profiles!posts_author_id_fkey (id, full_name, username, job_title, avatar_path),
   tags (name)` as const;
@@ -315,7 +315,7 @@ type SummaryRow = {
   tags: { name: string }[];
 };
 
-export function toSummary(row: SummaryRow): PostSummary {
+function toSummary(row: SummaryRow): PostSummary {
   return {
     id: row.id,
     kind: row.kind,

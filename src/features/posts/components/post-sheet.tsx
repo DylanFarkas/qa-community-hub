@@ -5,14 +5,18 @@ import { cn } from "@/lib/utils";
 export const PAPER_CLASS = "mx-auto w-full max-w-190 px-5 @2xl:px-10";
 
 /**
- * Hoja donde se lee una publicación: ocupa toda el área principal. Con espacio
+ * Hoja donde se lee, como la de una publicación: ocupa toda el área principal. Con espacio
  * suficiente, sus datos van en una segunda columna; depende del ancho de la
  * hoja (@container), que cambia al contraer el menú.
  */
-export function PostSheet({ className, ...props }: ComponentProps<"article">) {
+export function PostSheet({
+  as: Tag = "article",
+  className,
+  ...props
+}: ComponentProps<"article"> & { as?: "article" | "section" }) {
   return (
     <div className="@container flex min-h-dvh md:p-3">
-      <article
+      <Tag
         className={cn(
           "grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr] bg-card md:rounded-[18px] md:shadow-[0_1px_2px_oklch(0.2_0.02_255/4%)] md:ring-1 md:ring-sidebar-border @4xl:grid-cols-[minmax(0,1fr)_18.5rem] @4xl:grid-rows-[auto_1fr] md:dark:shadow-none",
           className,

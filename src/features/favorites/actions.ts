@@ -16,10 +16,14 @@ const favoriteSchema = z.object({
 
 export type FavoriteTarget = { post_id: number } | { reply_id: number };
 
-/** Guarda o retira un favorito de quien hace la petición. */
+/**
+ * Guarda o retira un favorito de quien hace la petición. Actualiza la página,
+ * salvo que se quiera poder deshacer: ahí lo retirado debe seguir en su lugar.
+ */
 export async function setFavorite(
   target: FavoriteTarget,
   isSaved: boolean,
+  shouldRefresh = true,
 ): Promise<ActionResult> {
   const input = favoriteSchema.safeParse({ target, isSaved });
   if (!input.success) return invalidInput(input.error);
@@ -42,6 +46,6 @@ export async function setFavorite(
     };
   }
 
-  refresh();
+  if (shouldRefresh) refresh();
   return { ok: true, data: undefined };
 }
