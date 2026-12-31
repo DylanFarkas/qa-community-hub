@@ -120,14 +120,39 @@ export function postStatus(page: Page) {
 
 /** Despliega los datos y las acciones, que en el móvil están plegados. */
 export async function openDetails(page: Page) {
-  const details = postDetails(page);
+  await unfold(postDetails(page), /Detalles y acciones$/);
+}
+
+/** Datos de una persona y, en el perfil propio, lo de su cuenta. */
+export function memberDetails(page: Page) {
+  return page.getByRole("complementary", { name: "Datos de la persona" });
+}
+
+export async function openMemberDetails(page: Page) {
+  await unfold(memberDetails(page), /^(Datos|Tus datos y tu cuenta)$/);
+}
+
+async function unfold(details: Locator, name: RegExp) {
   await expect(details).toBeVisible();
-  const toggle = details.getByRole("button", { name: /Detalles y acciones$/ });
+  const toggle = details.getByRole("button", { name });
   if (!(await toggle.isVisible())) return;
   if ((await toggle.getAttribute("aria-expanded")) === "false") {
     await toggle.click();
   }
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
+}
+
+/** Elige una imagen como fotografía propia, en el perfil. */
+export async function choosePhoto(
+  page: Page,
+  photo: { name: string; mimeType: string; buffer: Buffer },
+) {
+  await page.getByRole("button", { name: /^Tu fotografía/ }).click();
+  const chooser = page.waitForEvent("filechooser");
+  await page
+    .getByRole("menuitem", { name: /^(Subir|Cambiar) fotografía$/ })
+    .click();
+  await (await chooser).setFiles(photo);
 }
 
 /** Elige en el menú "Más acciones" de un mensaje. */

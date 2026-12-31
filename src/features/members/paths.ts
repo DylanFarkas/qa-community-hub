@@ -1,11 +1,17 @@
 import { withQuery } from "@/lib/with-query";
 
-/** Perfil de un integrante y, con un cursor, otra página de lo que publicó. */
+/** Lo que se ve de lo que escribió una persona. */
+export type MemberTab = "posts" | "replies";
+
+/** Perfil de un integrante y, con un cursor, otra página de lo que escribió. */
 export function memberPath(
   username: string,
-  cursor: string | null = null,
+  { tab = "posts", cursor = null }: { tab?: MemberTab; cursor?: string | null } = {},
 ): string {
-  return withQuery(`/members/${username}`, { cursor });
+  return withQuery(`/members/${username}`, {
+    tab: tab === "posts" ? null : tab,
+    cursor,
+  });
 }
 
 /** Comprueba los permisos cada vez que se pide. */

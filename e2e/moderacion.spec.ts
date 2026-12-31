@@ -1,12 +1,14 @@
 import type { Page } from "@playwright/test";
 import {
   chooseAction,
+  choosePhoto,
   expect,
   expectAccessible,
   field,
   inboxItems as notifications,
   openAs,
   openDetails,
+  openMemberDetails,
   reading,
   test,
 } from "./support/test";
@@ -116,25 +118,24 @@ test("un administrador retira la fotografía de otra persona", async ({
 
   const person = await (await browser.newContext()).newPage();
   await openAs(person, accounts, ana, profile);
-  await person
-    .getByRole("button", { name: "Tu fotografía (opcional)" })
-    .setInputFiles({
-      name: "foto.png",
-      mimeType: "image/png",
-      buffer: await person.screenshot(),
-    });
-  await expect(person.getByText("Fotografía guardada.")).toBeVisible({
+  await choosePhoto(person, {
+    name: "foto.png",
+    mimeType: "image/png",
+    buffer: await person.screenshot(),
+  });
+  await expect(person.getByText("Fotografía guardada")).toBeVisible({
     timeout: 20_000,
   });
 
   await openAs(page, accounts, admin, profile);
+  await openMemberDetails(page);
   await page.getByRole("button", { name: "Retirar fotografía" }).click();
   await field(page, "Motivo").fill("No es una fotografía suya.");
   await page
     .getByRole("alertdialog")
     .getByRole("button", { name: "Retirar" })
     .click();
-  const done = page.getByText("Retiraste la fotografía.");
+  const done = page.getByText("Retiraste la fotografía");
   await expect(done).toBeVisible();
   await expect(done).toBeFocused();
   await expect(page.locator("header img:visible")).toHaveCount(0);

@@ -45,6 +45,44 @@ export const getMember = cache(
   },
 );
 
+export type Participation = {
+  posts: number;
+  /** Sin contar los comentarios a otros mensajes. */
+  replies: number;
+  /** Cuántas de esas respuestas se aceptaron como solución. */
+  solutions: number;
+};
+
+/** Cuánto ha escrito una persona. */
+export const getParticipation = cache(
+  async (memberId: string): Promise<Participation> => {
+    const supabase = await createClient();
+    const count = { count: "exact", head: true } as const;
+    const [posts, replies, solutions] = await Promise.all([
+      supabase.from("posts").select("id", count).eq("author_id", memberId),
+      supabase
+        .from("replies")
+        .select("id", count)
+        .eq("author_id", memberId)
+        .is("parent_id", null)
+        .is("deleted_at", null),
+      supabase
+        .from("posts")
+        .select("id, solution:replies!posts_solution_fkey!inner (id)", count)
+        .eq("solution.author_id", memberId),
+    ]);
+    const error = posts.error ?? replies.error ?? solutions.error;
+    if (error) {
+      throw new Error("No se pudo contar lo que escribió", { cause: error });
+    }
+    return {
+      posts: posts.count ?? 0,
+      replies: replies.count ?? 0,
+      solutions: solutions.count ?? 0,
+    };
+  },
+);
+
 /** Integrantes aprobados, por nombre, para elegir uno de una lista. */
 export async function listMembers(): Promise<
   Pick<Member, "username" | "fullName">[]
