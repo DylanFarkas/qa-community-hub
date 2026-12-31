@@ -12,6 +12,8 @@ export type FormFieldProps = {
   label: string;
   description?: string;
   error?: string;
+  /** Más ayuda, cuando no cabe en una frase. */
+  details?: ReactNode;
 };
 
 type ControlProps = {
@@ -25,12 +27,14 @@ export function FormField({
   label,
   description,
   error,
+  details,
   children,
 }: FormFieldProps & { children: (control: ControlProps) => ReactNode }) {
   const id = useId();
   const describedBy = [
     description && `${id}-description`,
     error && `${id}-error`,
+    details && `${id}-details`,
   ].filter(Boolean);
 
   return (
@@ -47,6 +51,7 @@ export function FormField({
         </FieldDescription>
       )}
       <FieldError id={`${id}-error`}>{error}</FieldError>
+      {details && <div id={`${id}-details`}>{details}</div>}
     </Field>
   );
 }

@@ -7,12 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-type TextFieldProps = Omit<ComponentProps<typeof Input>, "id"> & FormFieldProps;
+type TextFieldProps = Omit<ComponentProps<typeof Input>, "id"> &
+  FormFieldProps & {
+    /** Más alto y con los extremos redondos, como en el ingreso. */
+    pill?: boolean;
+  };
 
 export function TextField({
   label,
   description,
   error,
+  details,
+  pill = false,
   type = "text",
   className,
   ...props
@@ -21,13 +27,19 @@ export function TextField({
   const isPassword = type === "password";
 
   return (
-    <FormField label={label} description={description} error={error}>
+    <FormField label={label} description={description} error={error} details={details}>
       {(control) => (
         <div className="relative">
           <Input
             {...control}
             type={isPassword && revealed ? "text" : type}
-            className={cn("h-10", isPassword && "pr-11", className)}
+            className={cn(
+              "h-10",
+              isPassword && "pr-11",
+              pill && "h-11 rounded-full bg-background px-5 md:text-[15px]",
+              pill && isPassword && "pr-13",
+              className,
+            )}
             {...props}
           />
           {isPassword && (
@@ -35,12 +47,15 @@ export function TextField({
               type="button"
               variant="ghost"
               size="icon"
-              className="absolute top-1 right-1 text-muted-foreground"
+              className={cn(
+                "absolute top-1 right-1 text-muted-foreground",
+                pill && "top-1.5 right-2 rounded-full",
+              )}
               aria-label="Mostrar contraseña"
               aria-pressed={revealed}
               onClick={() => setRevealed((value) => !value)}
             >
-              {revealed ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />}
+              {revealed ? <EyeIcon aria-hidden /> : <EyeOffIcon aria-hidden />}
             </Button>
           )}
         </div>

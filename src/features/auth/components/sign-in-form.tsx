@@ -8,6 +8,7 @@ import { FieldError, FieldGroup } from "@/components/ui/field";
 import { signIn } from "@/features/auth/actions";
 import { returnPathFrom } from "@/features/auth/paths";
 import { signInSchema, type SignInValues } from "@/features/auth/schemas";
+import { flipMosaic } from "@/features/auth/components/access-mosaic";
 import { applyActionErrors } from "@/lib/apply-action-errors";
 import { submitAction } from "@/lib/submit-action";
 
@@ -29,6 +30,7 @@ export function SignInForm() {
       return;
     }
     // Carga completa: descarta lo que el navegador guardó sin sesión.
+    flipMosaic();
     window.location.replace(returnPathFrom(window.location.search));
   });
 
@@ -38,21 +40,25 @@ export function SignInForm() {
     <form method="post" onSubmit={onSubmit} noValidate>
       <FieldGroup>
         <TextField
+          pill
           label="Correo"
           type="email"
           autoComplete="username"
+          placeholder="nombre@empresa.com"
           error={errors.email?.message}
           {...register("email")}
         />
         <TextField
+          pill
           label="Contraseña"
           type="password"
           autoComplete="current-password"
+          placeholder="Tu contraseña"
           error={errors.password?.message}
           {...register("password")}
         />
         <FieldError>{errors.root?.serverError?.message}</FieldError>
-        <Button type="submit" className="h-10 w-full" disabled={isBusy}>
+        <Button type="submit" className="h-11 w-full rounded-full text-[15px]" disabled={isBusy}>
           {isBusy ? "Ingresando…" : "Ingresar"}
         </Button>
       </FieldGroup>

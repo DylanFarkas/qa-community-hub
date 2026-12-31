@@ -5,11 +5,22 @@ import { z } from "@/lib/zod";
 // que es quien las hace cumplir.
 const MIN_LENGTH = 8;
 const MAX_BYTES = 72;
-const REQUIREMENTS: [RegExp, string][] = [
-  [/[a-z]/, "una minúscula"],
-  [/[A-Z]/, "una mayúscula"],
-  [/[0-9]/, "un número"],
-  [/[!@#$%^&*()_+\-=[\]{};'\\:"|<>?,./`~]/, "un símbolo"],
+const has = (rule: RegExp) => (password: string) => rule.test(password);
+
+export const PASSWORD_RULES = [
+  {
+    label: `${MIN_LENGTH} caracteres`,
+    missing: `mínimo ${MIN_LENGTH} caracteres`,
+    isMet: (password: string) => password.length >= MIN_LENGTH,
+  },
+  { label: "Una minúscula", missing: "una minúscula", isMet: has(/[a-z]/) },
+  { label: "Una mayúscula", missing: "una mayúscula", isMet: has(/[A-Z]/) },
+  { label: "Un número", missing: "un número", isMet: has(/[0-9]/) },
+  {
+    label: "Un símbolo",
+    missing: "un símbolo",
+    isMet: has(/[!@#$%^&*()_+\-=[\]{};'\\:"|<>?,./`~]/),
+  },
 ];
 
 export const PASSWORD_HINT =
@@ -20,12 +31,9 @@ const list = new Intl.ListFormat("es", { type: "conjunction" });
 /** Contraseña nueva. Para ingresar no se usa: solo se exige que no esté vacía. */
 export const newPasswordSchema = z.string().check((ctx) => {
   const password = ctx.value;
-  const missing = REQUIREMENTS.filter(([rule]) => !rule.test(password)).map(
-    ([, name]) => name,
+  const missing = PASSWORD_RULES.filter(({ isMet }) => !isMet(password)).map(
+    (rule) => rule.missing,
   );
-  if (password.length < MIN_LENGTH) {
-    missing.unshift(`mínimo ${MIN_LENGTH} caracteres`);
-  }
 
   if (missing.length > 0) {
     ctx.issues.push({

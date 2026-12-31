@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AccessHeader } from "@/features/auth/components/access-header";
 import { ChangePasswordForm } from "@/features/auth/components/change-password-form";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { HOME_PATH } from "@/features/auth/paths";
@@ -26,14 +27,14 @@ async function ChangePassword() {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-lg font-semibold">Crea tu contraseña</h1>
-        <p className="text-sm text-muted-foreground">
-          Entraste con una contraseña temporal. Cámbiala para continuar.
-        </p>
-      </div>
+      <AccessHeader title="Crea tu contraseña">
+        Entraste con una temporal. Cámbiala para continuar
+      </AccessHeader>
       <ChangePasswordForm />
-      <SignOutButton variant="ghost" className="h-10 w-full" />
+      <SignOutButton
+        variant="ghost"
+        className="h-11 w-full rounded-full text-[15px]"
+      />
     </>
   );
 }

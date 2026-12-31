@@ -30,16 +30,28 @@ test("una persona se registra, espera la aprobación y entra", async ({
 
   await field(page, "Nombre completo").fill("Prueba Registro");
   await field(page, "Correo").fill(email);
+  // La lista de requisitos se marca mientras se escribe.
+  const rules = page.getByRole("listitem");
+  await password.fill("Ab1");
+  await expect(rules.filter({ hasText: "listo" })).toHaveCount(3);
+  await expect(rules.filter({ hasText: "falta" })).toHaveText([
+    /8 caracteres/,
+    /Un símbolo/,
+  ]);
   await password.fill(accounts.password);
+  await expect(rules.filter({ hasText: "listo" })).toHaveCount(5);
   await submit.click();
 
-  const pending = page.getByRole("heading", { name: /pendiente de aprob/ });
+  const pending = page.getByRole("heading", {
+    name: "Falta que aprueben tu cuenta",
+  });
   await expect(page).toHaveURL("/account-status");
   await expect(pending).toBeVisible();
   await expectAccessible(page);
 
   // Aún no puede entrar, ni desde el botón ni escribiendo la dirección.
   await page.getByRole("button", { name: "Comprobar de nuevo" }).click();
+  await expect(page.getByText("Todavía no la han aprobado")).toBeVisible();
   await expect(pending).toBeVisible();
   await page.goto("/");
   await expect(page).toHaveURL("/account-status");
@@ -71,8 +83,7 @@ test("no se puede registrar un correo que ya tiene cuenta", async ({
   await page.goto("/sign-up");
   await field(page, "Nombre completo").fill("Otra Persona");
   await field(page, "Correo").fill(email.toUpperCase());
-  await field(page, "Contraseña")
-    .fill(accounts.password);
+  await field(page, "Contraseña").fill(accounts.password);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
 
   await expect(field(page, "Correo")).toHaveAccessibleDescription(
