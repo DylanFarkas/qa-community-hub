@@ -1,182 +1,176 @@
 import { useId, type ReactNode } from "react";
-import { formatAverageTime, formatShare } from "@/features/activity/format";
+import { QuestionsChart } from "@/features/activity/components/questions-chart";
+import { describeAnswers, formatShare } from "@/features/activity/format";
 import type { Activity } from "@/features/activity/queries";
 import { formatFileSize } from "@/features/attachments/files";
+import { MemberAvatar } from "@/features/members/components/member-avatar";
 import { MemberLink } from "@/features/members/components/member-link";
 
 export function ActivityPanel({ activity }: { activity: Activity }) {
   const {
     questions,
-    pendingQuestions,
     solvedQuestions,
+    comments,
     activeMembers,
     participatingMembers,
     storage,
   } = activity;
-  const answered = questions - pendingQuestions;
 
   return (
     <>
-      <Section title="Contenido">
-        <Figures>
+      <p className="mt-2 mb-9 max-w-[26em] text-xl/7 font-medium tracking-[-0.01em] text-pretty @2xl:text-2xl/8">
+        {describeAnswers(
+          questions,
+          activity.pendingQuestions,
+          activity.firstAnswerSeconds,
+        )}
+      </p>
+
+      <QuestionsChart weeks={activity.weeks} />
+
+      <section aria-label="Cifras" className={SECTION_CLASS}>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-6 @2xl:grid-cols-3">
+          <Figure
+            label="Solucionadas"
+            value={formatShare(solvedQuestions, questions)}
+            detail={`${solvedQuestions} de ${questions} ${questions === 1 ? "pregunta" : "preguntas"}`}
+          />
+          <Figure
+            label="Participan"
+            value={formatShare(participatingMembers, activeMembers)}
+            detail={`${participatingMembers} de ${activeMembers} ${activeMembers === 1 ? "persona" : "personas"}`}
+          />
           <Figure label="Publicaciones" value={activity.posts} />
           <Figure
             label="Respuestas"
             value={activity.answers}
-            detail={`Y ${activity.comments} ${activity.comments === 1 ? "comentario" : "comentarios"}`}
+            detail={`Y ${comments} ${comments === 1 ? "comentario" : "comentarios"}`}
           />
           <Figure
-            label="Guardadas en favoritos"
+            label="En favoritos"
             value={activity.favorites}
             detail="Publicaciones y respuestas"
           />
           <Figure
-            label="Integrantes que participan"
-            value={formatShare(participatingMembers, activeMembers)}
-            detail={`${participatingMembers} de ${activeMembers} con cuenta activa`}
-          />
-        </Figures>
-      </Section>
-
-      <Section title="Preguntas">
-        <Figures>
-          <Figure
-            label="Respondidas"
-            value={formatShare(answered, questions)}
-            detail={`${answered} de ${questions}`}
-          />
-          <Figure
-            label="Solucionadas"
-            value={formatShare(solvedQuestions, questions)}
-            detail={`${solvedQuestions} de ${questions}`}
-          />
-          <Figure label="Pendientes" value={pendingQuestions} />
-          <Figure
-            label="Repetidas"
+            label="Preguntas repetidas"
             value={activity.duplicateQuestions}
             detail="Marcadas como duplicadas"
           />
-          <Figure
-            label="Primera respuesta"
-            value={formatAverageTime(activity.firstAnswerSeconds)}
-            detail="En promedio"
-          />
-        </Figures>
-      </Section>
+        </dl>
+      </section>
 
-      <div className="grid gap-8 md:grid-cols-2">
-        <Section title="Quienes más participan">
-          <Ranking
-            nameLabel="Integrante"
-            rows={activity.topMembers.map((member) => ({
-              key: member.username,
-              name: <MemberLink member={member} />,
-              ...member,
-            }))}
-          />
-        </Section>
-        <Section title="Categorías con más actividad">
-          <Ranking
-            nameLabel="Categoría"
-            rows={activity.topCategories.map((category) => ({
-              key: category.name,
-              ...category,
-            }))}
-          />
-        </Section>
+      <div className={`${SECTION_CLASS} grid gap-x-12 gap-y-9 @2xl:grid-cols-2`}>
+        <Ranking
+          title="Quienes más participan"
+          rows={activity.topMembers.map((member) => ({
+            ...member,
+            key: member.username,
+            name: <MemberLink member={member} />,
+            icon: <MemberAvatar member={member} className="size-8 text-[11px]" />,
+          }))}
+        />
+        <Ranking
+          title="Categorías con más actividad"
+          rows={activity.topCategories.map((category) => ({
+            ...category,
+            key: category.name,
+            name: <span className="font-medium">{category.name}</span>,
+          }))}
+        />
       </div>
 
-      <Section title="Almacenamiento">
-        <p>
-          {formatFileSize(storage.usedBytes)} de{" "}
-          {formatFileSize(storage.limitBytes)} en {storage.files}{" "}
-          {storage.files === 1 ? "archivo" : "archivos"} (
-          {formatShare(storage.usedBytes, storage.limitBytes)})
+      <section aria-labelledby="storage" className={SECTION_CLASS}>
+        <h2 id="storage" className="font-semibold">
+          Almacenamiento
+        </h2>
+        <p className="mt-2 flex flex-wrap justify-between gap-x-3 text-sm/5">
+          <span>
+            {formatFileSize(storage.usedBytes)} de{" "}
+            {formatFileSize(storage.limitBytes)}
+          </span>
+          <span className="text-muted-foreground">
+            {storage.files} {storage.files === 1 ? "archivo" : "archivos"}
+          </span>
         </p>
-        <div aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
+        <div
+          aria-hidden
+          className="mt-3 mb-2 h-2 overflow-hidden rounded-full bg-muted"
+        >
           <div
             className="h-full rounded-full bg-brand"
-            style={{
-              width: `${Math.min(100, (100 * storage.usedBytes) / storage.limitBytes)}%`,
-            }}
+            style={{ width: percent(storage.usedBytes, storage.limitBytes) }}
           />
         </div>
-        <p className="text-sm text-muted-foreground">
-          Al llegar al tope no se pueden subir más archivos.
+        <p className="text-[13px]/5 text-muted-foreground">
+          Al llegar al tope no se pueden subir más archivos
         </p>
-      </Section>
+      </section>
     </>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-3">
-      <h2 id={id} className="text-lg font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
+const SECTION_CLASS = "mt-9 border-t border-sidebar-border pt-8";
+
+function percent(part: number, total: number): string {
+  return `${Math.min(100, (100 * part) / total)}%`;
 }
 
-function Figures({ children }: { children: ReactNode }) {
-  return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">{children}</dl>
-  );
-}
+type FigureProps = { label: string; value: string | number; detail?: string };
 
-function Figure({
-  label,
-  value,
-  detail,
-}: {
-  label: string;
-  value: string | number;
-  detail?: string;
-}) {
+function Figure({ label, value, detail }: FigureProps) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border p-4">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-2xl font-semibold tracking-tight">{value}</dd>
-      {detail && <dd className="text-sm text-muted-foreground">{detail}</dd>}
+    <div>
+      <dt className="text-[13px]/5 text-muted-foreground">{label}</dt>
+      <dd className="text-2xl/8 font-semibold tracking-[-0.01em] tabular-nums">
+        {value}
+      </dd>
+      {detail && (
+        <dd className="text-[13px]/5 text-muted-foreground">{detail}</dd>
+      )}
     </div>
   );
 }
 
-type Row = { key: string; name: ReactNode; posts: number; messages: number };
+type Row = {
+  key: string;
+  icon?: ReactNode;
+  name: ReactNode;
+  posts: number;
+  messages: number;
+};
 
-function Ranking({ nameLabel, rows }: { nameLabel: string; rows: Row[] }) {
-  if (rows.length === 0) {
-    return <p className="text-muted-foreground">Todavía no hay actividad.</p>;
-  }
+function Ranking({ title, rows }: { title: string; rows: Row[] }) {
+  const id = useId();
+  const most = Math.max(...rows.map(({ posts, messages }) => posts + messages));
+
   return (
-    <table className="w-full text-sm">
-      <thead>
-        <tr className="border-b text-muted-foreground">
-          <th scope="col" className="py-2 text-left font-normal">
-            {nameLabel}
-          </th>
-          <th scope="col" className="py-2 pl-3 text-right font-normal">
-            Publicaciones
-          </th>
-          <th scope="col" className="py-2 pl-3 text-right font-normal">
-            Mensajes
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(({ key, name, posts, messages }) => (
-          <tr key={key} className="border-b">
-            <th scope="row" className="py-2 text-left font-medium break-words">
-              {name}
-            </th>
-            <td className="py-2 pl-3 text-right tabular-nums">{posts}</td>
-            <td className="py-2 pl-3 text-right tabular-nums">{messages}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <section aria-labelledby={id} className="min-w-0">
+      <h2 id={id} className="mb-4 font-semibold">
+        {title}
+      </h2>
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Todavía no hay actividad</p>
+      ) : (
+        <ol className="grid gap-4 text-sm/5">
+          {rows.map(({ key, icon, name, posts, messages }) => (
+            <li key={key} className="flex items-center gap-3">
+              {icon}
+              <div className="min-w-0 flex-1">
+                <p className="wrap-anywhere">{name}</p>
+                <p className="text-[13px]/5 text-muted-foreground tabular-nums">
+                  {posts} {posts === 1 ? "publicación" : "publicaciones"} ·{" "}
+                  {messages} {messages === 1 ? "mensaje" : "mensajes"}
+                </p>
+                <div
+                  aria-hidden
+                  className="mt-2 h-1 rounded-r-sm bg-foreground/25"
+                  style={{ width: percent(posts + messages, most) }}
+                />
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }

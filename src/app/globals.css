@@ -25,6 +25,9 @@
     --color-chart-3: var(--chart-3);
     --color-chart-2: var(--chart-2);
     --color-chart-1: var(--chart-1);
+    --color-data-pending: var(--data-pending);
+    --color-data-active: var(--data-active);
+    --color-data-solved: var(--data-solved);
     --color-status-pending: var(--status-pending);
     --color-status-active: var(--status-active);
     --color-status-solved: var(--status-solved);
@@ -90,6 +93,10 @@
     --status-pending: oklch(0.5 0.12 60);
     --status-active: oklch(0.47 0.13 255);
     --status-solved: oklch(0.46 0.11 150);
+    /* Lo mismo en las gráficas, donde rellena un área. */
+    --data-pending: #c77700;
+    --data-active: #0281ff;
+    --data-solved: #2f9e5b;
     --radius: 0.625rem;
     --sidebar: oklch(1 0 0);
     --sidebar-foreground: #0a0a0a;
@@ -129,6 +136,9 @@
     --status-pending: oklch(0.82 0.12 75);
     --status-active: oklch(0.78 0.1 255);
     --status-solved: oklch(0.8 0.13 150);
+    --data-pending: #c98a1f;
+    --data-active: #3d8fe8;
+    --data-solved: #3aa866;
     --sidebar: #111111;
     --sidebar-foreground: #fafafa;
     --sidebar-muted: #a3a3a3;
