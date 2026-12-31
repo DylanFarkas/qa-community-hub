@@ -76,6 +76,14 @@ test("se publica con archivos, se abren, se cambian y se borran", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Quitar sobra.txt" }).click();
   await expect(chosen).toHaveCount(2);
+  // La captura se ve antes de subirla.
+  await expect
+    .poll(() =>
+      chosen
+        .locator("img")
+        .evaluate((img: HTMLImageElement) => img.naturalWidth),
+    )
+    .toBe(3200);
   await expectAccessible(page);
 
   await page.getByRole("button", { name: "Publicar", exact: true }).click();

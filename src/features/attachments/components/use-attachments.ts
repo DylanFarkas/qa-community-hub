@@ -13,16 +13,22 @@ import {
 } from "@/features/attachments/files";
 import type { ActionResult } from "@/lib/action-result";
 
-export type SelectedFile = { key: string; name: string; size: number } & (
-  | { file: File; path?: undefined }
-  /** Ya está en el almacenamiento. */
-  | { file?: undefined; path: string }
-);
+export type SelectedFile = {
+  key: string;
+  name: string;
+  size: number;
+  /** Falta si ya hacía parte de la publicación o del mensaje. */
+  file?: File;
+  /** Su lugar en el almacenamiento, cuando ya se subió. */
+  path?: string;
+  /** Solo de los que ya se guardaron. */
+  id?: number;
+};
 
 /** Archivos de un formulario. Se suben al enviarlo, no al elegirlos. */
 export function useAttachments(saved: Attachment[] = []) {
   const [files, setFiles] = useState<SelectedFile[]>(() =>
-    saved.map(({ path, name, size }) => ({ key: path, path, name, size })),
+    saved.map(({ id, path, name, size }) => ({ key: path, id, path, name, size })),
   );
   const [error, setError] = useState<string>();
 
@@ -75,7 +81,7 @@ export function useAttachments(saved: Attachment[] = []) {
     setFiles(
       files.map((file, index) => {
         const result = results[index];
-        return result.ok ? { ...file, ...result.data, file: undefined } : file;
+        return result.ok ? { ...file, ...result.data } : file;
       }),
     );
 
@@ -93,15 +99,16 @@ export function useAttachments(saved: Attachment[] = []) {
   return { files, error, add, remove, reset, onPaste, upload };
 }
 
-async function uploadIfNeeded(
-  selected: SelectedFile,
-): Promise<ActionResult<FileReference>> {
-  if (selected.path !== undefined) {
-    return { ok: true, data: { path: selected.path, name: selected.name } };
+async function uploadIfNeeded({
+  path: uploadedPath,
+  name: chosenName,
+  file: original,
+}: SelectedFile): Promise<ActionResult<FileReference>> {
+  if (uploadedPath !== undefined) {
+    return { ok: true, data: { path: uploadedPath, name: chosenName } };
   }
-  const original = selected.file;
-  const file = await compressImage(original);
-  const name = file === original ? selected.name : file.name;
+  const file = await compressImage(original!);
+  const name = file === original ? chosenName : file.name;
   if (file.size > MAX_FILE_SIZE) {
     return { ok: false, message: `"${name}" pesa más de 10 MB.` };
   }

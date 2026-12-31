@@ -1,9 +1,10 @@
 "use client";
 
-import { XIcon } from "lucide-react";
+import { FileTextIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SelectedImage } from "@/features/attachments/components/selected-image";
 import type { useAttachments } from "@/features/attachments/components/use-attachments";
-import { formatFileSize } from "@/features/attachments/files";
+import { formatFileSize, isImageName } from "@/features/attachments/files";
 
 type ChosenFilesProps = {
   attachments: ReturnType<typeof useAttachments>;
@@ -19,22 +20,39 @@ export function ChosenFiles({
 
   return (
     <ul aria-label="Archivos elegidos" className="flex flex-wrap gap-2">
-      {files.map(({ key, name, size }) => (
+      {files.map((selected) => (
         <li
-          key={key}
-          className="flex h-8 max-w-full items-center gap-2 rounded-lg bg-muted pr-0.5 pl-2.5 text-[13px]"
+          key={selected.key}
+          className="flex h-13 max-w-full items-center gap-2.5 rounded-xl bg-muted p-1.5 text-[13px]/[18px]"
         >
-          <span className="min-w-0 truncate">{name}</span>
-          <span className="shrink-0 text-muted-foreground">
-            {formatFileSize(size)}
+          <span className="grid h-10 w-14 shrink-0 place-items-center overflow-hidden rounded-md bg-card text-muted-foreground">
+            {isImageName(selected.name) ? (
+              <SelectedImage
+                selected={selected}
+                alt=""
+                className="size-full object-cover"
+              />
+            ) : (
+              <FileTextIcon
+                aria-hidden
+                className="size-[18px] stroke-[1.75]"
+              />
+            )}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate font-medium">{selected.name}</span>
+            <span className="block text-xs/4 text-muted-foreground">
+              {formatFileSize(selected.size)}
+            </span>
           </span>
           <Button
             type="button"
             variant="ghost"
-            size="icon-sm"
-            aria-label={`Quitar ${name}`}
+            size="icon"
+            className="text-muted-foreground"
+            aria-label={`Quitar ${selected.name}`}
             disabled={disabled}
-            onClick={() => remove(key)}
+            onClick={() => remove(selected.key)}
           >
             <XIcon aria-hidden />
           </Button>

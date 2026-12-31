@@ -57,6 +57,11 @@ export function mimeTypeOf(name: string): string | null {
   return Object.hasOwn(MIME_TYPES, extension) ? MIME_TYPES[extension] : null;
 }
 
+/** Se decide por el nombre, para lo que todavía no se ha guardado. */
+export function isImageName(name: string): boolean {
+  return isImage({ mimeType: mimeTypeOf(name) ?? "" });
+}
+
 export function isImage({ mimeType }: Pick<Attachment, "mimeType">): boolean {
   return mimeType.startsWith("image/");
 }
