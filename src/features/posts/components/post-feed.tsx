@@ -1,11 +1,9 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { buttonVariants } from "@/components/ui/button";
+import { Pager } from "@/components/pager";
 import { PostList } from "@/features/posts/components/post-list";
 import type { PostOrder } from "@/features/posts/order";
 import type { PostPage } from "@/features/posts/queries";
-import { cn } from "@/lib/utils";
 
 const PAGE_LABELS: Record<PostOrder, { first: string; next: string }> = {
   newest: { first: "Volver a las más recientes", next: "Ver más antiguas" },
@@ -34,10 +32,6 @@ export function PostFeed({
   empty,
 }: PostFeedProps) {
   const labels = PAGE_LABELS[order];
-  const linkClass = cn(
-    buttonVariants({ variant: "outline", size: "lg" }),
-    "px-3.5",
-  );
 
   return (
     <>
@@ -48,23 +42,14 @@ export function PostFeed({
       ) : (
         <EmptyState title="No hay más publicaciones" />
       )}
-      {(!isFirstPage || nextCursor) && (
-        <nav
-          aria-label="Páginas"
-          className="flex flex-wrap justify-center gap-2"
-        >
-          {!isFirstPage && (
-            <Link href={pathFor(null)} className={linkClass}>
-              {labels.first}
-            </Link>
-          )}
-          {nextCursor && (
-            <Link href={pathFor(nextCursor)} className={linkClass}>
-              {labels.next}
-            </Link>
-          )}
-        </nav>
-      )}
+      <Pager
+        first={isFirstPage ? null : { href: pathFor(null), label: labels.first }}
+        next={
+          nextCursor
+            ? { href: pathFor(nextCursor), label: labels.next }
+            : null
+        }
+      />
     </>
   );
 }
