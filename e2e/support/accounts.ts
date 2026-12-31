@@ -37,7 +37,7 @@ async function startSession(email: string, password: string) {
  * Supabase, con correos que no existen, y solo se borran las de esta prueba.
  */
 export class TestAccounts {
-  readonly password = `Prueba#${randomUUID().slice(0, 8)}`;
+  readonly password = `Prueba#1${randomUUID().slice(0, 8)}`;
   private readonly emails = new Set<string>();
   private readonly tags = new Set<string>();
   private readonly categories = new Set<string>();
