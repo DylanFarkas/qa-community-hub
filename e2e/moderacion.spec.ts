@@ -4,16 +4,12 @@ import {
   expect,
   expectAccessible,
   field,
+  inboxItems as notifications,
   openAs,
   openDetails,
+  reading,
   test,
 } from "./support/test";
-
-function notifications(page: Page) {
-  return page
-    .getByRole("list", { name: "Notificaciones" })
-    .getByRole("listitem");
-}
 
 function log(page: Page) {
   return page
@@ -62,11 +58,12 @@ test("un administrador retira mensajes y publicaciones, y su autor lee el motivo
   await expect(notifications(person)).toContainText(
     "Un administrador retiró tu respuesta",
   );
-  await expect(notifications(person)).toContainText(
-    "Motivo: Tiene datos de un cliente.",
-  );
-  await expectAccessible(person);
   await notifications(person).getByRole("link").click();
+  const removed = reading(person, "Una pregunta por moderar");
+  await expect(removed).toContainText("Tiene datos de un cliente.");
+  await expectAccessible(person);
+  await removed.getByRole("link", { name: "Abrir la publicación" }).click();
+  await expect(person).toHaveURL(`/posts/${post}`);
   await expect(
     person.getByRole("heading", { name: "Una pregunta por moderar" }),
   ).toBeVisible();
@@ -90,21 +87,19 @@ test("un administrador retira mensajes y publicaciones, y su autor lee el motivo
     page.getByRole("heading", { name: /No encontramos/ }),
   ).toBeVisible();
 
-  // Sin publicación que abrir, el aviso no es un enlace, pero se marca.
+  // Sin publicación que abrir, el aviso solo dice el motivo.
   const author = await (await browser.newContext()).newPage();
   await openAs(author, accounts, ana, "/notifications");
   await expect(notifications(author)).toHaveCount(1);
   await expect(notifications(author)).toContainText(
-    /Un administrador retiró tu publicación del \d+ de/,
+    "Un administrador retiró tu publicación",
   );
-  await expect(notifications(author).getByRole("link")).toHaveCount(0);
-  await notifications(author)
-    .getByRole("button", { name: "Marcar como leída" })
-    .click();
-  await expect(author.getByText("No tienes nada sin leer.")).toBeVisible();
+  await notifications(author).getByRole("link").click();
+  const notice = reading(author, /^Tu publicación del \d+ de/);
+  await expect(notice).toContainText("Incumple las reglas de uso.");
   await expect(
-    author.getByText(/Un administrador retiró tu publicación/),
-  ).toBeFocused();
+    notice.getByRole("link", { name: "Abrir la publicación" }),
+  ).toHaveCount(0);
 });
 
 test("un administrador retira la fotografía de otra persona", async ({

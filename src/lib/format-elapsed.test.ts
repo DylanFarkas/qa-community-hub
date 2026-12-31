@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { formatElapsed, formatWhen } from "./format-elapsed";
+import { formatElapsed, formatWhen, formatWhenShort } from "./format-elapsed";
 
 const now = new Date("2026-12-29T12:00:00Z");
 
@@ -23,4 +23,15 @@ it("dice hace cuánto fue lo reciente y la fecha de lo demás", () => {
   expect(formatWhen("2026-12-22T12:00:00Z", now)).toBe(
     "22 de diciembre de 2026",
   );
+});
+
+it.each([
+  ["2026-12-29T11:59:01Z", "ahora"],
+  ["2026-12-29T11:48:00Z", "12 min"],
+  ["2026-12-29T09:00:00Z", "3 h"],
+  ["2026-12-28T12:00:00Z", "1 día"],
+  ["2026-12-22T12:00:01Z", "6 días"],
+  ["2026-12-22T12:00:00Z", "22 dic"],
+])("en una lista estrecha, %s es: %s", (date, expected) => {
+  expect(formatWhenShort(date, now)).toBe(expected);
 });

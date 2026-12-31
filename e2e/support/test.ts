@@ -58,7 +58,21 @@ export async function openAs(
 ) {
   await addSession(page.context(), accounts, email);
   await page.goto(path);
-  await expect(page).toHaveURL(path);
+  // La bandeja agrega a la dirección lo que abre.
+  const { pathname } = new URL(path, "http://localhost");
+  await expect(page).toHaveURL((url) => url.pathname === pathname);
+}
+
+/** Notificaciones de la bandeja; con espacio, la primera se abre sola. */
+export function inboxItems(page: Page) {
+  return page
+    .getByRole("list", { name: "Notificaciones" })
+    .getByRole("listitem");
+}
+
+/** La notificación que se está leyendo, con ese título. */
+export function reading(page: Page, title: string | RegExp) {
+  return page.getByRole("region", { name: title });
 }
 
 /**

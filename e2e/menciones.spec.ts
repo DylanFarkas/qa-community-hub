@@ -1,6 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, expectAccessible, field, openAs, test } from "./support/test";
+import {
+  expect,
+  expectAccessible,
+  field,
+  inboxItems,
+  openAs,
+  test,
+} from "./support/test";
 
 /** Apellido que nadie más tiene, para no depender de quién esté registrado. */
 function uniqueSurname(): string {
@@ -60,7 +67,7 @@ test("al escribir @ se elige a la persona con el teclado", async ({
 
   const other = await (await browser.newContext()).newPage();
   await openAs(other, accounts, caro, "/notifications");
-  await expect(other.getByText(/te mencionó en un mensaje de/)).toBeVisible();
+  await expect(inboxItems(other)).toContainText("Prueba Ana te mencionó");
   await openAs(other, accounts, beto, "/notifications");
   await expect(
     other.getByText(/Todavía no tienes notificaciones/),

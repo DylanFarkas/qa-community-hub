@@ -19,3 +19,18 @@ export function formatDate(value: string): string {
 export function formatDateTime(value: string): string {
   return dateAndTime.format(new Date(value));
 }
+
+const dayAndMonth = new Intl.DateTimeFormat("es-CO", {
+  day: "numeric",
+  month: "short",
+  timeZone: "America/Bogota",
+});
+
+/** "29 dic" */
+export function formatShortDate(value: string): string {
+  return dayAndMonth
+    .formatToParts(new Date(value))
+    .filter(({ type }) => type !== "literal")
+    .map(({ value }) => value)
+    .join(" ");
+}

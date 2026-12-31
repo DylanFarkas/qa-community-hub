@@ -4,7 +4,9 @@ import {
   expect,
   expectAccessible,
   field,
+  inboxItems as items,
   openAs,
+  reading,
   test,
 } from "./support/test";
 
@@ -18,56 +20,85 @@ function menuLink(page: Page) {
     .getByRole("link", { name: /^(Notificaciones|Avisos)/ });
 }
 
-function items(page: Page) {
-  return page
-    .getByRole("list", { name: "Notificaciones" })
-    .getByRole("listitem");
+/** Caben la lista y la lectura a la vez. */
+function hasTwoPanes(page: Page): boolean {
+  return (page.viewportSize()?.width ?? 0) > 1100;
 }
 
-test("cada persona consulta sus notificaciones y las marca como leídas", async ({
+test("cada persona lee sus notificaciones en la bandeja", async ({
   page,
   browser,
   accounts,
 }) => {
   const ana = await accounts.create("Prueba Ana", { status: "active" });
   const beto = await accounts.create("Prueba Beto", { status: "active" });
-  const [post] = await accounts.publish(ana, ["Una pregunta con avisos"]);
-  const own = await accounts.reply(ana, post, "Relleno\n\n".repeat(60));
-  const answer = await accounts.reply(beto, post, "Una respuesta que avisa");
+  const title = "Una pregunta con avisos";
+  const [post] = await accounts.publish(ana, [title]);
+  const own = await accounts.reply(
+    ana,
+    post,
+    `Un mensaje mío${"\n\nRelleno".repeat(60)}`,
+  );
+  const answer = await accounts.reply(beto, post, "Una **respuesta** que avisa");
   await accounts.reply(beto, post, "Un comentario que avisa", own);
   const regretted = await accounts.reply(beto, post, "Me voy a arrepentir");
 
   await openAs(page, accounts, ana, "/");
   await expect(menuLink(page)).toContainText("3 sin leer");
   await menuLink(page).click();
-  await expect(page).toHaveURL("/notifications");
   await expect(items(page)).toHaveCount(3);
-  await expect(items(page).nth(1)).toContainText(
-    "Prueba Beto comentó tu mensaje en “Una pregunta con avisos”",
-  );
+  const comment = items(page).nth(1);
+  await expect(comment).toContainText("Prueba Beto comentó tu mensaje");
+  await expect(comment).toContainText(title);
+  await expect(comment).toContainText("Sin leer");
   await expect(items(page).nth(2)).toContainText(
-    "Prueba Beto respondió tu publicación “Una pregunta con avisos”",
+    "Prueba Beto respondió tu publicación",
   );
-  await expect(page.getByText("3 sin leer.", { exact: true })).toBeVisible();
+
+  // Con espacio, la primera se abre sola y queda como leída.
+  const twoPanes = hasTwoPanes(page);
+  const message = reading(page, title);
+  if (twoPanes) {
+    await expect(message).toContainText("Me voy a arrepentir");
+    await expect(items(page).first().getByText("Sin leer")).toHaveCount(0);
+    await expect(menuLink(page)).toContainText("2 sin leer");
+  } else {
+    await expect(message).toHaveCount(0);
+    await expect(menuLink(page)).toContainText("3 sin leer");
+  }
   await expectAccessible(page);
 
-  // Una, con su botón.
-  const comment = items(page).nth(1);
-  await comment.getByRole("button", { name: "Marcar como leída" }).click();
-  await expect(comment.getByRole("button")).toHaveCount(0);
+  // Al abrir otra se lee completa, con aquello a lo que contesta.
+  await comment.getByRole("link").click();
+  await expect(message).toContainText("Un comentario que avisa");
+  await expect(message).toContainText("Tu mensaje");
+  await expect(message).toContainText("Un mensaje mío");
+  await expect(menuLink(page)).toContainText(
+    `${twoPanes ? 1 : 2} sin leer`,
+  );
+  await expectAccessible(page);
+  if (twoPanes) {
+    await expect(comment.getByRole("link")).toBeFocused();
+  } else {
+    await expect(message.getByRole("heading", { name: title })).toBeFocused();
+    await page.getByRole("link", { name: "Volver a Notificaciones" }).click();
+    await expect(message).toHaveCount(0);
+    await expect(comment.getByRole("link")).toBeFocused();
+  }
   await expect(comment.getByText("Sin leer")).toHaveCount(0);
-  await expect(comment.getByRole("link")).toBeFocused();
-  await expect(menuLink(page)).toContainText("2 sin leer");
 
-  // Otra, al abrirla: lleva hasta el mensaje.
-  await items(page).nth(2).getByRole("link").click();
+  // Con el teclado, y de ahí hasta el mensaje.
+  await page.keyboard.press("ArrowDown");
+  await expect(items(page).nth(2).getByRole("link")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(message).toContainText("Una respuesta que avisa");
+  await message.getByRole("link", { name: "Abrir y responder" }).click();
   await expect(page).toHaveURL(`/posts/${post}#reply-${answer}`);
   await expect(
     page
       .getByRole("article", { name: "Mensaje de Prueba Beto" })
       .filter({ hasText: "Una respuesta que avisa" }),
   ).toBeInViewport();
-  await expect(menuLink(page)).toContainText("1 sin leer");
 
   // La de un mensaje eliminado desaparece.
   const { client } = await accounts.sessionFor(beto);
@@ -76,22 +107,25 @@ test("cada persona consulta sus notificaciones y las marca como leídas", async 
   ).toBeNull();
   await accounts.reply(beto, post, "Otra respuesta");
   await accounts.reply(beto, post, "Y otra más");
-  await page.goto("/notifications");
+  await page.goto("/notifications?filter=unread");
+  await expect(items(page)).toHaveCount(2);
+  await page.getByRole("link", { name: "Todas", exact: true }).click();
   await expect(items(page)).toHaveCount(4);
 
   // Todas a la vez.
   await page.getByRole("button", { name: "Marcar todas como leídas" }).click();
-  await expect(page.getByText("No tienes nada sin leer.")).toBeFocused();
   await expect(
-    page.getByRole("button", { name: /Marcar (todas|como)/ }),
+    page.getByRole("heading", { level: 1, name: "Notificaciones" }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Marcar todas como leídas" }),
   ).toHaveCount(0);
   await expect(menuLink(page)).toHaveText(NOTHING_UNREAD);
+  await page.goto("/notifications?filter=unread");
+  await expect(page.getByText("No tienes nada sin leer")).toBeVisible();
   await expectAccessible(page);
-  await page.reload();
-  await expect(items(page)).toHaveCount(4);
-  await expect(page.getByText("No tienes nada sin leer.")).toBeVisible();
 
-  // Beto no recibe avisos de lo que él mismo escribió.
+  // Beto no recibe avisos de lo que él mismo escribió, ni ve los de Ana.
   const other = await (await browser.newContext()).newPage();
   await openAs(other, accounts, beto, "/notifications");
   await expect(
@@ -129,9 +163,8 @@ test("una mención enlaza al perfil y avisa a esa persona", async ({
   const other = await (await browser.newContext()).newPage();
   await openAs(other, accounts, beto, "/notifications");
   await expect(items(other)).toHaveCount(1);
-  await expect(items(other)).toContainText(
-    "Prueba Ana te mencionó en un mensaje de “Una pregunta con mención”",
-  );
+  await expect(items(other)).toContainText("Prueba Ana te mencionó");
+  await expect(items(other)).toContainText("Una pregunta con mención");
 });
 
 test("el contador cambia solo cuando alguien responde", async ({
@@ -158,9 +191,17 @@ test("el contador cambia solo cuando alguien responde", async ({
   // Con la lista abierta, aparece también en ella.
   await menuLink(page).click();
   await expect(items(page)).toHaveCount(2);
+  const opened = hasTwoPanes(page) ? 1 : 0;
+  await expect(menuLink(page)).toContainText(`${2 - opened} sin leer`);
   await accounts.reply(beto, post, "Tercera respuesta");
   await expect(items(page)).toHaveCount(3, { timeout: 20_000 });
-  await expect(menuLink(page)).toContainText("3 sin leer");
+  await expect(menuLink(page)).toContainText(`${3 - opened} sin leer`);
+  // Lo que se estaba leyendo no cambia.
+  if (opened) {
+    await expect(reading(page, "Una pregunta en vivo")).toContainText(
+      "Segunda respuesta",
+    );
+  }
 
   // Al marcarlas, el contador vuelve a cero y sigue escuchando.
   await page.getByRole("button", { name: "Marcar todas como leídas" }).click();
