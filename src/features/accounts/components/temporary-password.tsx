@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { CopyIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertDialogCancel,
   AlertDialogDescription,
@@ -9,8 +10,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 /** Muestra la contraseña dentro del diálogo; al cerrarlo no se recupera. */
 export function TemporaryPassword({
@@ -20,7 +19,6 @@ export function TemporaryPassword({
   name: string;
   password: string;
 }) {
-  const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [copyMessage, setCopyMessage] = useState("");
 
@@ -30,7 +28,7 @@ export function TemporaryPassword({
   async function copy() {
     try {
       await navigator.clipboard.writeText(password);
-      setCopyMessage("Copiada.");
+      setCopyMessage("Copiada");
     } catch {
       inputRef.current?.select();
       setCopyMessage("No se pudo copiar. Selecciónala y cópiala a mano.");
@@ -42,21 +40,22 @@ export function TemporaryPassword({
       <AlertDialogHeader>
         <AlertDialogTitle>Contraseña temporal de {name}</AlertDialogTitle>
         <AlertDialogDescription>
-          Envíasela por un medio privado. No se volverá a mostrar.
+          Envíasela por un medio privado. No se volverá a mostrar
         </AlertDialogDescription>
       </AlertDialogHeader>
       <div className="flex flex-col gap-2">
-        <Label htmlFor={id}>Contraseña temporal</Label>
-        <div className="flex gap-2">
-          <Input
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-background p-3 pl-4">
+          <input
             ref={inputRef}
-            id={id}
+            aria-label="Contraseña temporal"
             readOnly
             value={password}
-            className="font-mono"
+            size={14}
+            className="h-9 min-w-0 flex-1 rounded-md bg-transparent font-mono text-xl font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onFocus={(event) => event.currentTarget.select()}
           />
-          <Button type="button" variant="outline" onClick={copy}>
+          <Button type="button" variant="outline" size="lg" onClick={copy}>
+            <CopyIcon aria-hidden />
             Copiar
           </Button>
         </div>

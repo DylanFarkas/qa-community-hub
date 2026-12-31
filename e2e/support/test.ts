@@ -99,6 +99,23 @@ export async function openSection(
   await link.click();
 }
 
+/** Sección de la administración: en el menú lateral o, en el móvil, arriba. */
+export async function openAdminSection(
+  page: Page,
+  name: "Cuentas" | "Categorías" | "Moderación" | "Actividad",
+) {
+  const link = adminSection(page, name);
+  await link.click();
+  await expect(link).toHaveAttribute("aria-current", "page");
+}
+
+export function adminSection(page: Page, name: string) {
+  return page
+    .getByRole("list", { name: "Secciones de administración" })
+    .or(page.getByRole("navigation", { name: "Administración" }))
+    .getByRole("link", { name: new RegExp(`^${name}`) });
+}
+
 export async function goHome(page: Page) {
   await page.getByRole("link", { name: /^(Publicaciones|Inicio)$/ }).click();
 }
@@ -153,6 +170,12 @@ export async function choosePhoto(
     .getByRole("menuitem", { name: /^(Subir|Cambiar) fotografía$/ })
     .click();
   await (await chooser).setFiles(photo);
+}
+
+/** Elige en el menú de tres puntos de una cuenta o una categoría. */
+export async function chooseRowAction(row: Locator, name: string) {
+  await row.getByRole("button", { name: /^Acciones de / }).click();
+  await row.getByRole("menuitem", { name }).click();
 }
 
 /** Elige en el menú "Más acciones" de un mensaje. */

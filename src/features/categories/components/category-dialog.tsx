@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTransition } from "react";
+import { useTransition, type RefObject } from "react";
 import { useForm } from "react-hook-form";
 import { TextField } from "@/components/text-field";
 import {
@@ -30,6 +30,8 @@ type CategoryDialogProps = {
   open: boolean;
   onClose: () => void;
   onDone: (message: string) => void;
+  /** Recibe el foco al cerrar. */
+  finalFocus: RefObject<HTMLElement | null>;
 };
 
 export function CategoryDialog({
@@ -37,6 +39,7 @@ export function CategoryDialog({
   open,
   onClose,
   onDone,
+  finalFocus,
 }: CategoryDialogProps) {
   const [isPending, startTransition] = useTransition();
   const { register, handleSubmit, setError, formState } =
@@ -59,8 +62,8 @@ export function CategoryDialog({
       startTransition(() =>
         onDone(
           category
-            ? `La categoría ahora se llama “${values.name}”.`
-            : `Creaste la categoría “${values.name}”.`,
+            ? `La categoría ahora se llama “${values.name}”`
+            : `Creaste la categoría “${values.name}”`,
         ),
       );
     });
@@ -73,7 +76,10 @@ export function CategoryDialog({
         if (!nextOpen && !isPending) onClose();
       }}
     >
-      <AlertDialogContent className="max-w-[calc(100%-2rem)]! sm:max-w-md!">
+      <AlertDialogContent
+        className="max-w-[calc(100%-2rem)]! sm:max-w-md!"
+        finalFocus={finalFocus}
+      >
         <form
           method="post"
           onSubmit={onSubmit}
@@ -86,8 +92,8 @@ export function CategoryDialog({
             </AlertDialogTitle>
             <AlertDialogDescription>
               {category
-                ? "El nombre cambia también en lo que ya está publicado."
-                : "Todo el equipo podrá elegirla al publicar."}
+                ? "El nombre cambia también en lo que ya está publicado"
+                : "Todo el equipo podrá elegirla al publicar"}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <TextField

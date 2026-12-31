@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import {
+  chooseRowAction,
   expect,
   expectAccessible,
   field,
@@ -22,11 +23,23 @@ async function openAccountsAsAdmin(page: Page, accounts: TestAccounts) {
   return email;
 }
 
-/** Fila de una cuenta dentro de una de las listas. */
-function accountIn(page: Page, section: string, email: string) {
+/** Una cuenta por aprobar. */
+function pendingAccount(page: Page, email: string) {
   return page
-    .getByRole("region", { name: section })
+    .getByRole("region", { name: "Por aprobar" })
     .getByRole("listitem")
+    .filter({ hasText: email });
+}
+
+/** Fila de una cuenta en la tabla que se está viendo. */
+function accountRow(
+  page: Page,
+  table: "Activas" | "Desactivadas",
+  email: string,
+) {
+  return page
+    .getByRole("table", { name: table })
+    .getByRole("row")
     .filter({ hasText: email });
 }
 
@@ -43,12 +56,12 @@ test("un administrador aprueba una cuenta y luego la desactiva", async ({
   await expectAccessible(page);
 
   // Nadie administra su propia cuenta.
-  const own = accountIn(page, "Activas", adminEmail);
+  const own = accountRow(page, "Activas", adminEmail);
   await expect(own.getByText("Tú", { exact: true })).toBeVisible();
   await expect(own.getByRole("button")).toHaveCount(0);
 
   const dialog = page.getByRole("alertdialog");
-  const pending = accountIn(page, "Pendientes de aprobación", email);
+  const pending = pendingAccount(page, email);
   await pending.getByRole("button", { name: "Activar" }).click();
   await expect(dialog).toContainText(`Confirma antes`);
   await expect(dialog).toContainText(email);
@@ -61,12 +74,12 @@ test("un administrador aprueba una cuenta y luego la desactiva", async ({
 
   await pending.getByRole("button", { name: "Activar" }).click();
   await dialog.getByRole("button", { name: "Activar" }).click();
-  const notice = page.getByText("Activaste la cuenta de Prueba Nueva.");
+  const notice = page.getByText("Activaste la cuenta de Prueba Nueva");
   await expect(notice).toBeVisible();
   // Sin esperar: el aviso y la lista deben cambiar a la vez.
   expect(await pending.count()).toBe(0);
   await expect(notice).toBeFocused();
-  const active = accountIn(page, "Activas", email);
+  const active = accountRow(page, "Activas", email);
   await expect(active).toBeVisible();
 
   const person = await (await browser.newContext()).newPage();
@@ -74,9 +87,19 @@ test("un administrador aprueba una cuenta y luego la desactiva", async ({
   await signIn(person, email, accounts.password);
   await expect(sessionMenu(person)).toBeVisible();
 
-  await active.getByRole("button", { name: "Desactivar" }).click();
+  // Cancelar devuelve el foco al menú del que salió.
+  await chooseRowAction(active, "Desactivar");
+  await page.keyboard.press("Escape");
+  await expect(active.getByRole("button")).toBeFocused();
+
+  await chooseRowAction(active, "Desactivar");
   await dialog.getByRole("button", { name: "Desactivar" }).click();
-  await expect(accountIn(page, "Desactivadas", email)).toBeVisible();
+  await expect(
+    page.getByText("Desactivaste la cuenta de Prueba Nueva"),
+  ).toBeFocused();
+  await expect(active).toHaveCount(0);
+  await page.getByRole("button", { name: /^Desactivadas/ }).click();
+  await expect(accountRow(page, "Desactivadas", email)).toBeVisible();
 
   await person.reload();
   await expect(
@@ -98,8 +121,8 @@ test("una contraseña temporal cierra las sesiones y obliga a cambiarla", async 
   await expect(sessionMenu(oldSession)).toBeVisible();
 
   await openAccountsAsAdmin(page, accounts);
-  const row = accountIn(page, "Activas", email);
-  await row.getByRole("button", { name: "Contraseña temporal" }).click();
+  const row = accountRow(page, "Activas", email);
+  await chooseRowAction(row, "Contraseña temporal");
   await page.getByRole("button", { name: "Generar" }).click();
   const temporary = await field(page, "Contraseña temporal").inputValue();
   await expect(field(page, "Contraseña temporal")).toBeFocused();
@@ -175,7 +198,7 @@ test("un administrador registra una cuenta y esa persona crea su contraseña", a
   await dialog.getByRole("button", { name: "Listo" }).click();
   await expect(open).toBeFocused();
 
-  const row = accountIn(page, "Activas", email);
+  const row = accountRow(page, "Activas", email);
   await expect(row).toContainText("Prueba Registrada");
   await expect(row.getByText("Debe cambiar la contraseña")).toBeVisible();
 
@@ -204,11 +227,11 @@ test("un administrador corrige los datos de otra persona y le da el rol", async 
   });
   const username = await accounts.usernameOf(email);
   await openAccountsAsAdmin(page, accounts);
-  const row = accountIn(page, "Activas", email);
+  const row = accountRow(page, "Activas", email);
   const dialog = page.getByRole("alertdialog");
   const save = dialog.getByRole("button", { name: "Guardar" });
 
-  await row.getByRole("button", { name: "Editar" }).click();
+  await chooseRowAction(row, "Editar");
   await expect(field(page, "Nombre completo")).toHaveValue("Prueba Equivocada");
   await expect(dialog).toContainText(`@${username}, no cambia`);
   await expectAccessible(page);
@@ -219,9 +242,9 @@ test("un administrador corrige los datos de otra persona y le da el rol", async 
 
   await field(page, "Nombre completo").fill("Prueba Corregida");
   await field(page, "Cargo (opcional)").fill("Analista QA");
-  await dialog.getByRole("combobox", { name: "Rol" }).selectOption("admin");
+  await dialog.getByRole("radio", { name: /^Administrador/ }).check();
   await save.click();
-  const notice = page.getByText("Guardaste los datos de Prueba Corregida.");
+  const notice = page.getByText("Guardaste los datos de Prueba Corregida");
   await expect(notice).toBeFocused();
   await expect(row).toContainText("Prueba Corregida");
   await expect(row).toContainText("Analista QA");
@@ -234,8 +257,8 @@ test("un administrador corrige los datos de otra persona y le da el rol", async 
   ).toBeVisible();
 
   // Quitar el rol surte efecto en la sesión que ya estaba abierta.
-  await row.getByRole("button", { name: "Editar" }).click();
-  await dialog.getByRole("combobox", { name: "Rol" }).selectOption("member");
+  await chooseRowAction(row, "Editar");
+  await dialog.getByRole("radio", { name: /^Integrante/ }).check();
   await save.click();
   await expect(notice).toBeFocused();
   await person.reload();
@@ -276,6 +299,35 @@ test("para un integrante, la administración no existe", async ({
     page.getByRole("heading", { name: "No encontramos esta página" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("navigation", { name: "Administración" }),
+    page.getByRole("link", { name: /^(Administración|Moderación)/ }),
   ).toHaveCount(0);
+});
+
+test("se busca una cuenta por el nombre, sin tildes", async ({
+  page,
+  accounts,
+}) => {
+  const email = await accounts.create("Prueba Úrsula", { status: "inactive" });
+  await openAccountsAsAdmin(page, accounts);
+
+  await page.getByRole("searchbox", { name: "Buscar una persona" }).fill(
+    `ursula ${email.split("@")[0]}`,
+  );
+  // Los contadores dicen en qué lista está.
+  await expect(page.getByText("Nadie coincide con la búsqueda")).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Desactivadas 1" }).click();
+  const row = accountRow(page, "Desactivadas", email);
+  await expect(row).toBeVisible();
+
+  await chooseRowAction(row, "Volver a activar");
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Activar" })
+    .click();
+  await expect(
+    page.getByText("Activaste la cuenta de Prueba Úrsula"),
+  ).toBeFocused();
+  await page.getByRole("button", { name: "Activas 1" }).click();
+  await expect(accountRow(page, "Activas", email)).toBeVisible();
 });

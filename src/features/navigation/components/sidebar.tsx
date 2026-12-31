@@ -2,12 +2,10 @@ import {
   BellIcon,
   BookmarkIcon,
   ClockIcon,
-  ShieldCheckIcon,
   SquarePenIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { ACCOUNTS_PATH } from "@/features/accounts/paths";
 import { HOME_PATH } from "@/features/auth/paths";
 import type { Account } from "@/features/auth/session";
 import { FAVORITES_PATH } from "@/features/favorites/paths";
@@ -17,6 +15,7 @@ import {
   AccountIdentity,
   AccountSummary,
 } from "@/features/navigation/components/account-summary";
+import { AdminNav } from "@/features/navigation/components/admin-nav";
 import { CollapseButton } from "@/features/navigation/components/collapse-button";
 import { NavLink } from "@/features/navigation/components/nav-link";
 import { PostsNav } from "@/features/navigation/components/posts-nav";
@@ -118,18 +117,13 @@ export function Sidebar({
             />
           </li>
           {user.role === "admin" && (
-            <li className="mt-4">
-              <NavLink
-                href={ACCOUNTS_PATH}
-                icon={<ShieldCheckIcon aria-hidden />}
-                label="Administración"
-                count={
-                  <Suspense>
-                    <AccountsCount />
-                  </Suspense>
-                }
-              />
-            </li>
+            <AdminNav
+              accountsCount={
+                <Suspense>
+                  <AccountsCount />
+                </Suspense>
+              }
+            />
           )}
         </ul>
       </nav>

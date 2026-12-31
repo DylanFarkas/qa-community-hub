@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActivityPanel } from "@/features/activity/components/activity-panel";
 import { getActivity } from "@/features/activity/queries";
+import { AdminHeader } from "@/features/admin/components/admin-header";
+import { AdminSkeleton } from "@/features/admin/components/admin-skeleton";
 import { requireAdmin } from "@/features/auth/session";
 
 export const metadata: Metadata = { title: "Actividad" };
 
 export default function ActivityPage() {
   return (
-    <Suspense
-      fallback={<p className="text-sm text-muted-foreground">Cargando…</p>}
-    >
+    <Suspense fallback={<AdminSkeleton />}>
       <ActivityOverview />
     </Suspense>
   );
@@ -21,9 +21,9 @@ async function ActivityOverview() {
   const activity = await getActivity();
 
   return (
-    <div className="flex flex-col gap-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Actividad</h1>
+    <>
+      <AdminHeader title="Actividad" />
       <ActivityPanel activity={activity} />
-    </div>
+    </>
   );
 }

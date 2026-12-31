@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Badge } from "@/components/ui/badge";
+import { CheckIcon, PencilIcon, PlusIcon, XIcon } from "lucide-react";
+import { useRef, useState, useTransition } from "react";
+import { ActionMenu, ActionMenuItem } from "@/components/action-menu";
+import { SavedStatus } from "@/components/saved-status";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
+import { AdminHeader } from "@/features/admin/components/admin-header";
 import { setCategoryActive } from "@/features/categories/actions";
 import { CategoryDialog } from "@/features/categories/components/category-dialog";
 import type { ManagedCategory } from "@/features/categories/queries";
@@ -20,8 +23,13 @@ export function CategoryManager({
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
+  const openerRef = useRef<HTMLElement>(null);
 
-  function openDialog(category: ManagedCategory | null) {
+  function openDialog(
+    category: ManagedCategory | null,
+    opener: HTMLElement | null,
+  ) {
+    openerRef.current = opener;
     setEdited(category);
     setOpenCount((count) => count + 1);
     setNotice("");
@@ -30,6 +38,7 @@ export function CategoryManager({
   }
 
   function toggle({ id, name, isActive }: ManagedCategory) {
+    if (isPending) return;
     setNotice("");
     setError("");
     startTransition(async () => {
@@ -38,8 +47,8 @@ export function CategoryManager({
         if (result.ok) {
           setNotice(
             isActive
-              ? `Desactivaste “${name}”. Lo ya publicado la conserva.`
-              : `Activaste “${name}”.`,
+              ? `Desactivaste “${name}”. Lo ya publicado la conserva`
+              : `Activaste “${name}”`,
           );
         } else {
           setError(
@@ -51,56 +60,38 @@ export function CategoryManager({
     });
   }
 
+  const mostPosts = Math.max(1, ...categories.map(({ postCount }) => postCount));
+
   return (
     <>
-      <Button className="w-fit" onClick={() => openDialog(null)}>
-        Nueva categoría
-      </Button>
-      <p
-        role="status"
-        className="rounded-lg text-sm text-primary empty:absolute not-empty:bg-primary/5 not-empty:px-3 not-empty:py-2"
-      >
-        {notice}
-      </p>
-      <FieldError>{error}</FieldError>
-
-      <ul aria-label="Categorías" className="divide-y rounded-xl border">
-        {categories.map((category) => (
-          <li
-            key={category.id}
-            className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+      <AdminHeader
+        title="Categorías"
+        description="Una desactivada no se puede elegir al publicar, pero se conserva en lo ya publicado"
+        action={
+          <Button
+            size="lg"
+            className="px-3.5"
+            onClick={(event) => openDialog(null, event.currentTarget)}
           >
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium break-words">{category.name}</span>
-                {!category.isActive && (
-                  <Badge variant="outline">Desactivada</Badge>
-                )}
-              </div>
-              <p className="text-sm text-muted-foreground">
-                {category.postCount === 1
-                  ? "1 publicación"
-                  : `${category.postCount} publicaciones`}
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              <Button variant="outline" onClick={() => openDialog(category)}>
-                Renombrar
-                <span className="sr-only"> ({category.name})</span>
-              </Button>
-              <Button
-                variant="outline"
-                // Sin "disabled", que le quitaría el foco.
-                aria-disabled={isPending}
-                onClick={() => {
-                  if (!isPending) toggle(category);
-                }}
-              >
-                {category.isActive ? "Desactivar" : "Activar"}
-                <span className="sr-only"> ({category.name})</span>
-              </Button>
-            </div>
-          </li>
+            <PlusIcon aria-hidden />
+            Nueva categoría
+          </Button>
+        }
+      />
+      <div className="mt-3 mb-4">
+        <SavedStatus>{notice}</SavedStatus>
+        <FieldError>{error}</FieldError>
+      </div>
+
+      <ul aria-label="Categorías">
+        {categories.map((category) => (
+          <CategoryRow
+            key={category.id}
+            category={category}
+            share={category.postCount / mostPosts}
+            onRename={(opener) => openDialog(category, opener)}
+            onToggle={() => toggle(category)}
+          />
         ))}
       </ul>
 
@@ -113,7 +104,69 @@ export function CategoryManager({
           setIsOpen(false);
           setNotice(message);
         }}
+        finalFocus={openerRef}
       />
     </>
+  );
+}
+
+type CategoryRowProps = {
+  category: ManagedCategory;
+  /** De 0 a 1, frente a la que más publicaciones tiene. */
+  share: number;
+  onRename: (opener: HTMLElement | null) => void;
+  onToggle: () => void;
+};
+
+function CategoryRow({
+  category: { name, isActive, postCount },
+  share,
+  onRename,
+  onToggle,
+}: CategoryRowProps) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <li className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto_2rem] items-center gap-x-3 border-t border-sidebar-border py-2 text-sm/5 @2xl:grid-cols-[minmax(0,1fr)_10rem_7.5rem_2rem] @2xl:gap-x-5">
+      <div className="min-w-0">
+        <span
+          className={
+            isActive
+              ? "font-medium wrap-anywhere"
+              : "font-medium wrap-anywhere text-muted-foreground"
+          }
+        >
+          {name}
+        </span>
+        {!isActive && (
+          <span className="block text-[13px]/5 text-muted-foreground">
+            Desactivada
+          </span>
+        )}
+      </div>
+      <div aria-hidden className="hidden h-1 @2xl:block">
+        <div
+          className="h-full rounded-r-sm bg-foreground/25"
+          style={{ width: `${100 * share}%` }}
+        />
+      </div>
+      <span className="text-right whitespace-nowrap text-muted-foreground tabular-nums">
+        {postCount === 1 ? "1 publicación" : `${postCount} publicaciones`}
+      </span>
+      <ActionMenu
+        label={`Acciones de ${name}`}
+        align="end"
+        triggerRef={triggerRef}
+      >
+        <ActionMenuItem onClick={() => onRename(triggerRef.current)}>
+          <PencilIcon aria-hidden />
+          Renombrar
+        </ActionMenuItem>
+        <ActionMenuItem onClick={onToggle}>
+          {isActive ? <XIcon aria-hidden /> : <CheckIcon aria-hidden />}
+          {isActive ? "Desactivar" : "Activar"}
+        </ActionMenuItem>
+      </ActionMenu>
+    </li>
   );
 }

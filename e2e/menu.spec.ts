@@ -1,7 +1,9 @@
 import type { Page } from "@playwright/test";
 import {
+  adminSection,
   expect,
   expectAccessible,
+  openAdminSection,
   openAs,
   openSection,
   sessionMenu,
@@ -176,12 +178,62 @@ test("la administración avisa de las cuentas por aprobar", async ({
   await openAs(page, accounts, admin, "/");
   await openSection(page, "Administración");
   await expect(page).toHaveURL("/admin/accounts");
-  await page.goto("/admin/activity");
-  await expect(sessionMenu(page)).toBeVisible();
-  const link = page.getByRole("link", { name: /^Administración/ });
-  if (!(await link.isVisible())) await sessionMenu(page).click();
-  await expect(link).toContainText(/\d+ por aprobar/);
-  await expect(link).toHaveAttribute("aria-current", "true");
+  // El contador pasa a la sección donde se aprueban.
+  await expect(adminSection(page, "Cuentas")).toContainText(/\d+ por aprobar/);
+  await openAdminSection(page, "Actividad");
+  await expect(page).toHaveURL("/admin/activity");
+  await expect(adminSection(page, "Cuentas")).not.toHaveAttribute(
+    "aria-current",
+  );
+});
+
+test.describe("secciones de la administración", () => {
+  test.skip(({ isMobile }) => isMobile, "En el móvil van sobre la página.");
+
+  test("se abren al entrar y siguen a mano con el menú contraído", async ({
+    page,
+    accounts,
+  }) => {
+    const admin = await accounts.create("Prueba Admin", {
+      status: "active",
+      role: "admin",
+    });
+    await openAs(page, accounts, admin, "/favorites");
+    const parent = menu(page).getByRole("link", { name: /^Administración/ });
+    const toggle = menu(page).getByRole("button", {
+      name: "Secciones de administración",
+    });
+    const tabs = page.getByRole("navigation", { name: "Administración" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(menuLink(page, "Moderación")).toBeHidden();
+
+    await parent.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await menuLink(page, "Moderación").click();
+    await expect(page).toHaveURL("/admin/moderation");
+    await expect(menuLink(page, "Moderación")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(parent).not.toHaveAttribute("aria-current");
+    await expect(tabs).toBeHidden();
+
+    await toggle.click();
+    await expect(menuLink(page, "Moderación")).toBeHidden();
+    await expect(parent).toHaveAttribute("aria-current", "true");
+
+    await page.getByRole("button", { name: "Contraer el menú" }).click();
+    await tabs.getByRole("link", { name: "Categorías" }).click();
+    await expect(page).toHaveURL("/admin/categories");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Categorías" }),
+    ).toBeVisible();
+    await expectAccessible(page);
+
+    await menuLink(page, "Favoritos").click();
+    await page.getByRole("button", { name: "Expandir el menú" }).click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
 });
 
 test("se puede saltar el menú con el teclado", async ({ page, accounts }) => {

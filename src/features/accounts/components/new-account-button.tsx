@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { UserRoundPlusIcon } from "lucide-react";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { TextField } from "@/components/text-field";
@@ -54,7 +55,10 @@ export function NewAccountButton() {
 
   return (
     <>
-      <Button onClick={open}>Registrar cuenta</Button>
+      <Button size="lg" onClick={open} className="px-3.5">
+        <UserRoundPlusIcon aria-hidden />
+        Registrar cuenta
+      </Button>
       <AlertDialog
         open={isOpen}
         onOpenChange={(nextOpen) => {

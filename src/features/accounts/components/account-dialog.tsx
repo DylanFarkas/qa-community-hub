@@ -44,14 +44,14 @@ function contentFor({ account, action }: AccountRequest): Content {
         title: `¿Activar la cuenta de ${name}?`,
         description: `Confirma antes, por Teams u otro medio, que ${account.email} es de esa persona: la aplicación no verifica los correos. Podrá ver y publicar contenido.`,
         confirm: "Activar",
-        done: `Activaste la cuenta de ${name}.`,
+        done: `Activaste la cuenta de ${name}`,
       };
     case "reactivate":
       return {
         title: `¿Volver a activar la cuenta de ${name}?`,
         description: "Podrá entrar de nuevo con su correo y su contraseña.",
         confirm: "Activar",
-        done: `Activaste la cuenta de ${name}.`,
+        done: `Activaste la cuenta de ${name}`,
       };
     case "reject":
       return {
@@ -59,7 +59,7 @@ function contentFor({ account, action }: AccountRequest): Content {
         description:
           "No podrá entrar. La cuenta pasará a la lista de desactivadas, por si necesitas activarla después.",
         confirm: "Rechazar",
-        done: `Rechazaste la solicitud de ${name}.`,
+        done: `Rechazaste la solicitud de ${name}`,
       };
     case "deactivate":
       return {
@@ -67,7 +67,7 @@ function contentFor({ account, action }: AccountRequest): Content {
         description:
           "Perderá el acceso de inmediato. Lo que publicó se conserva.",
         confirm: "Desactivar",
-        done: `Desactivaste la cuenta de ${name}.`,
+        done: `Desactivaste la cuenta de ${name}`,
       };
     case "resetPassword":
       return {
@@ -85,6 +85,8 @@ type AccountDialogProps = {
   open: boolean;
   onClose: () => void;
   onDone: (message: string) => void;
+  /** Lo abrió, y recibe el foco si se cancela. */
+  openerRef: RefObject<HTMLElement | null>;
   /** Recibe el foco al terminar, porque el botón que abrió ya no existe. */
   noticeRef: RefObject<HTMLElement | null>;
 };
@@ -94,6 +96,7 @@ export function AccountDialog({
   open,
   onClose,
   onDone,
+  openerRef,
   noticeRef,
 }: AccountDialogProps) {
   const { account, action } = request;
@@ -141,7 +144,7 @@ export function AccountDialog({
     >
       <AlertDialogContent
         className="max-w-[calc(100%-2rem)]! sm:max-w-md!"
-        finalFocus={() => (isDone.current ? noticeRef.current : true)}
+        finalFocus={() => (isDone.current ? noticeRef : openerRef).current}
       >
         {password ? (
           <TemporaryPassword name={account.fullName} password={password} />

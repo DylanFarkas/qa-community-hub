@@ -1,4 +1,12 @@
-import { expect, expectAccessible, field, openAs, test } from "./support/test";
+import {
+  chooseRowAction,
+  expect,
+  expectAccessible,
+  field,
+  openAdminSection,
+  openAs,
+  test,
+} from "./support/test";
 
 test("un administrador crea, renombra y desactiva una categoría", async ({
   page,
@@ -14,18 +22,10 @@ test("un administrador crea, renombra y desactiva una categoría", async ({
   const member = await accounts.create("Prueba Activa", { status: "active" });
 
   await openAs(page, accounts, admin, "/admin/accounts");
-  await page
-    .getByRole("navigation", { name: "Administración" })
-    .getByRole("link", { name: "Categorías" })
-    .click();
+  await openAdminSection(page, "Categorías");
   await expect(
     page.getByRole("heading", { level: 1, name: "Categorías" }),
   ).toBeVisible();
-  await expect(
-    page
-      .getByRole("navigation", { name: "Administración" })
-      .getByRole("link", { name: "Categorías" }),
-  ).toHaveAttribute("aria-current", "page");
   await expectAccessible(page);
 
   const dialog = page.getByRole("alertdialog");
@@ -41,7 +41,7 @@ test("un administrador crea, renombra y desactiva una categoría", async ({
   await expectAccessible(page);
   await field(page, "Nombre").fill(first);
   await save.click();
-  await expect(page.getByText(`Creaste la categoría “${first}”.`)).toBeVisible();
+  await expect(page.getByText(`Creaste la categoría “${first}”`)).toBeVisible();
   await expect(create).toBeFocused();
   await create.click();
   await field(page, "Nombre").fill(first.toUpperCase());
@@ -54,10 +54,7 @@ test("un administrador crea, renombra y desactiva una categoría", async ({
   // El nombre nuevo llega a lo que ya está publicado.
   const title = `Prueba en ${first}`;
   const post = await accounts.createPost(member, { title, category: first });
-  await rows
-    .filter({ hasText: first })
-    .getByRole("button", { name: "Renombrar" })
-    .click();
+  await chooseRowAction(rows.filter({ hasText: first }), "Renombrar");
   await expect(field(page, "Nombre")).toHaveValue(first);
   await field(page, "Nombre").fill(name);
   await save.click();
@@ -65,9 +62,9 @@ test("un administrador crea, renombra y desactiva una categoría", async ({
   const row = rows.filter({ hasText: name });
   await expect(row).toContainText("1 publicación");
 
-  await row.getByRole("button", { name: "Desactivar" }).click();
+  await chooseRowAction(row, "Desactivar");
   await expect(row.getByText("Desactivada", { exact: true })).toBeVisible();
-  await expect(row.getByRole("button", { name: "Activar" })).toBeFocused();
+  await expect(row.getByRole("button")).toBeFocused();
   await expectAccessible(page);
 
   // Desactivada: no se ofrece al publicar, pero lo publicado la conserva.
@@ -96,7 +93,7 @@ test("un administrador crea, renombra y desactiva una categoría", async ({
   ).toBeVisible();
   await expect(person.getByRole("link", { name: title })).toBeVisible();
 
-  await row.getByRole("button", { name: "Activar" }).click();
-  await expect(page.getByText(`Activaste “${name}”.`)).toBeVisible();
+  await chooseRowAction(row, "Activar");
+  await expect(page.getByText(`Activaste “${name}”`)).toBeVisible();
   await expect(row.getByText("Desactivada", { exact: true })).toHaveCount(0);
 });
