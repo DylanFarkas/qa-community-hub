@@ -20,17 +20,23 @@ export function formatDateTime(value: string): string {
   return dateAndTime.format(new Date(value));
 }
 
-const dayAndMonth = new Intl.DateTimeFormat("es-CO", {
+const shortDate = new Intl.DateTimeFormat("es-CO", {
   day: "numeric",
   month: "short",
+  year: "numeric",
   timeZone: "America/Bogota",
 });
 
-/** "29 dic" */
-export function formatShortDate(value: string): string {
-  return dayAndMonth
+/** "29 dic", o con el año: "29 dic 2026". */
+export function formatShortDate(
+  value: string,
+  { withYear = false } = {},
+): string {
+  return shortDate
     .formatToParts(new Date(value))
-    .filter(({ type }) => type !== "literal")
-    .map(({ value }) => value)
+    .filter(
+      ({ type }) => type !== "literal" && (withYear || type !== "year"),
+    )
+    .map(({ value }) => value.replace(".", ""))
     .join(" ");
 }

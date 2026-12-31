@@ -1,18 +1,13 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
-import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, Trash2Icon } from "lucide-react";
 import { useRef, useState } from "react";
+import { ActionMenu, ActionMenuItem } from "@/components/action-menu";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
-import { Button } from "@/components/ui/button";
 import { moderateReply } from "@/features/moderation/actions";
 import { ModerateDialog } from "@/features/moderation/components/moderate-dialog";
 import { deleteReply } from "@/features/replies/actions";
 import { messageElementId } from "@/features/replies/message-id";
-import { cn } from "@/lib/utils";
-
-const ITEM_CLASS =
-  "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 outline-none select-none data-highlighted:bg-muted [&>svg]:size-[18px] [&>svg]:stroke-[1.75]";
 
 type MessageMenuProps = {
   id: number;
@@ -33,8 +28,6 @@ export function MessageMenu({
   onRemoved,
 }: MessageMenuProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
-  /** El menú se abre junto a su botón, dentro del contenido de la página. */
-  const portalRef = useRef<HTMLSpanElement>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const dialog = {
     isOpen: isConfirming,
@@ -46,50 +39,22 @@ export function MessageMenu({
 
   return (
     <>
-      <Menu.Root>
-        <Menu.Trigger
-          ref={triggerRef}
-          render={
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Más acciones"
-              aria-describedby={messageElementId(id)}
-              className="text-muted-foreground"
-            />
-          }
-        >
-          <EllipsisIcon aria-hidden />
-        </Menu.Trigger>
-        <Menu.Portal container={portalRef}>
-          <Menu.Positioner
-            align="start"
-            sideOffset={4}
-            collisionPadding={16}
-            className="z-40"
-          >
-            <Menu.Popup className="w-48 rounded-[14px] bg-popover p-1.5 text-sm shadow-xl ring-1 ring-sidebar-border transition-[opacity,translate] duration-150 ease-out outline-none data-ending-style:opacity-0 data-starting-style:-translate-y-1.5 data-starting-style:opacity-0">
-              {isOwn && (
-                <Menu.Item onClick={onEdit} className={ITEM_CLASS}>
-                  <PencilIcon aria-hidden className="text-muted-foreground" />
-                  Editar
-                </Menu.Item>
-              )}
-              <Menu.Item
-                onClick={() => setIsConfirming(true)}
-                className={cn(
-                  ITEM_CLASS,
-                  "text-destructive data-highlighted:bg-destructive/10",
-                )}
-              >
-                <Trash2Icon aria-hidden />
-                {isOwn ? "Eliminar" : "Retirar"}
-              </Menu.Item>
-            </Menu.Popup>
-          </Menu.Positioner>
-        </Menu.Portal>
-      </Menu.Root>
-      <span ref={portalRef} className="absolute" />
+      <ActionMenu
+        label="Más acciones"
+        describedBy={messageElementId(id)}
+        triggerRef={triggerRef}
+      >
+        {isOwn && (
+          <ActionMenuItem onClick={onEdit}>
+            <PencilIcon aria-hidden />
+            Editar
+          </ActionMenuItem>
+        )}
+        <ActionMenuItem isDestructive onClick={() => setIsConfirming(true)}>
+          <Trash2Icon aria-hidden />
+          {isOwn ? "Eliminar" : "Retirar"}
+        </ActionMenuItem>
+      </ActionMenu>
       {isOwn ? (
         <ConfirmDeleteDialog
           {...dialog}
