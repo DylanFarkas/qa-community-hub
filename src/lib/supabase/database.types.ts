@@ -590,6 +590,15 @@ export type Database = {
           username: string
         }[]
       }
+      questions_by_week: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          in_conversation: number
+          pending: number
+          solved: number
+          week: string
+        }[]
+      }
       related_posts: {
         Args: { post_id: number }
         Returns: {
