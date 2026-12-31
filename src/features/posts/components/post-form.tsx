@@ -13,6 +13,7 @@ import {
 } from "react-hook-form";
 import { MarkdownToolbar } from "@/components/markdown-toolbar";
 import { SelectField } from "@/components/select-field";
+import { Pane, PANES_PAGE_CLASS } from "@/components/pane";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,10 +23,8 @@ import { useAttachments } from "@/features/attachments/components/use-attachment
 import { MentionTextarea } from "@/features/members/components/mention-textarea";
 import { createPost, updatePost } from "@/features/posts/actions";
 import {
-  COMPOSER_CLASS,
   COMPOSER_HEADER_CLASS,
   COMPOSER_PANES_CLASS,
-  ComposerPane,
 } from "@/features/posts/components/composer-layout";
 import { POST_KIND_ICONS } from "@/features/posts/components/post-kind-icons";
 import type { PostPreviewProps } from "@/features/posts/components/post-preview";
@@ -137,14 +136,14 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
       onSubmit={onSubmit}
       onPaste={attachments.onPaste}
       noValidate
-      className={cn(COMPOSER_CLASS, "max-md:bg-card")}
+      className={cn(PANES_PAGE_CLASS, "max-md:bg-card")}
     >
       {/* El que se ve está en la hoja del formulario, que puede ocultarse. */}
       <h1 className="sr-only">{heading}</h1>
       <PreviewSwitch isPreviewing={isPreviewing} onChange={setIsPreviewing} />
 
       <div className={COMPOSER_PANES_CLASS}>
-        <ComposerPane
+        <Pane
           aria-label="Formulario"
           className={cn("bg-card", isPreviewing && "hidden @4xl:flex")}
         >
@@ -276,9 +275,9 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
               </Button>
             </div>
           </div>
-        </ComposerPane>
+        </Pane>
 
-        <ComposerPane
+        <Pane
           aria-label="Vista previa"
           className={cn(
             // La hoja es del color del fondo: el código necesita el otro.
@@ -302,7 +301,7 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
               isNew={!post}
             />
           </div>
-        </ComposerPane>
+        </Pane>
       </div>
     </form>
   );
