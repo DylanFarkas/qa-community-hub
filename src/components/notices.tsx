@@ -5,9 +5,10 @@ import type { CSSProperties } from "react";
 import { Toaster } from "sonner";
 
 /**
- * Donde salen los avisos de `notify`: una pastilla abajo, centrada en el
- * contenido y, en el móvil, sobre la barra del menú. Sonner pone sus estilos
- * fuera de las capas de Tailwind; por eso varias clases llevan "!".
+ * Donde salen los avisos de `notify`: una pastilla abajo, centrada en la
+ * pantalla y, en el móvil, sobre la barra del menú. En pantallas medianas
+ * taparía el menú lateral: ahí se centra en el contenido. Sonner pone sus
+ * estilos fuera de las capas de Tailwind; por eso varias clases llevan "!".
  */
 export function Notices() {
   return (
@@ -24,7 +25,7 @@ export function Notices() {
           fontFamily: "inherit",
         } as CSSProperties
       }
-      className="bottom-8! max-md:bottom-22! md:left-[calc(50%+8.375rem)]! md:in-data-[sidebar=collapsed]:left-[calc(50%+2.375rem)]!"
+      className="bottom-8! max-md:bottom-22! md:max-lg:left-[calc(50%+8.375rem)]! md:max-lg:in-data-[sidebar=collapsed]:left-[calc(50%+2.375rem)]!"
       icons={{
         success: (
           <CircleCheckIcon
