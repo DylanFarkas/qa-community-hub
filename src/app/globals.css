@@ -3,6 +3,7 @@
 @import "./shadcn.css";
 @import "./markdown.css";
 @import "./loading.css";
+@import "./contrast.css";
 
 @custom-variant dark (&:is([data-theme="dark"] *));
 /* Menú lateral contraído a iconos. */

@@ -72,15 +72,15 @@ export function QuestionsChart({ weeks }: { weeks: QuestionWeek[] }) {
     <figure aria-labelledby={titleId}>
       <figcaption className="mb-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div>
-          <h2 id={titleId} className="text-[17px]/6 font-semibold">
+          <h2 id={titleId} className="text-[1.0625rem]/6 font-semibold">
             En qué quedaron las preguntas
           </h2>
-          <p className="text-[13px]/5 text-muted-foreground">
+          <p className="text-[0.8125rem]/5 text-muted-foreground">
             Por semana, en las últimas {weeks.length}
           </p>
         </div>
         {max > 0 && (
-          <ul className="flex flex-wrap gap-x-4 text-[13px]/6">
+          <ul className="flex flex-wrap gap-x-4 text-[0.8125rem]/6">
             {SERIES.map(({ key, label, className }) => (
               <li key={key} className="flex items-center gap-2">
                 <Swatch className={className} />
@@ -142,7 +142,7 @@ export function QuestionsChart({ weeks }: { weeks: QuestionWeek[] }) {
                             key={key}
                             style={{ height: `${(100 * week[key]) / top}%` }}
                             className={cn(
-                              "block min-h-0 w-full last:rounded-t",
+                              "block min-h-0 w-full forced-color-adjust-none last:rounded-t",
                               key === "pending" && "rounded",
                               className,
                             )}
@@ -174,7 +174,7 @@ export function QuestionsChart({ weeks }: { weeks: QuestionWeek[] }) {
             )}
           </div>
 
-          <details className="mt-3 text-[13px]/5">
+          <details className="mt-3 text-[0.8125rem]/5">
             <summary className="w-fit cursor-pointer rounded-md py-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
               Ver como tabla
             </summary>
@@ -214,7 +214,7 @@ export function QuestionsChart({ weeks }: { weeks: QuestionWeek[] }) {
 
 function Swatch({ className }: { className: string }) {
   return (
-    <span aria-hidden className={cn("size-3 shrink-0 rounded-[3px]", className)} />
+    <span aria-hidden className={cn("size-3 shrink-0 rounded-[3px] forced-color-adjust-none", className)} />
   );
 }
 
@@ -244,7 +244,7 @@ function WeekDetail({ title, week, index, count }: WeekDetailProps) {
     <div
       aria-hidden
       style={isInFirstHalf ? { left: offset } : { right: offset }}
-      className="pointer-events-none absolute top-2 z-10 rounded-xl bg-popover p-3 text-[13px]/5 whitespace-nowrap shadow-xl ring-1 ring-sidebar-border"
+      className="pointer-events-none absolute top-2 z-10 rounded-xl bg-popover p-3 text-[0.8125rem]/5 whitespace-nowrap shadow-xl ring-1 ring-sidebar-border"
     >
       <p className="text-muted-foreground">{title}</p>
       {total(week) === 0 && <p className="mt-1">Sin preguntas</p>}

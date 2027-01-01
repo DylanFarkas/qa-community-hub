@@ -44,7 +44,7 @@ export function InboxList({
               >
                 <EventAvatar source={source} className="size-8 text-xs" />
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="flex items-baseline gap-3 text-[13px]/5 text-muted-foreground">
+                  <span className="flex items-baseline gap-3 text-[0.8125rem]/5 text-muted-foreground">
                     <span className="min-w-0 flex-1 truncate">
                       <span className="font-medium text-foreground">{who}</span>{" "}
                       {did}
@@ -67,7 +67,7 @@ export function InboxList({
                       {notificationTitle(source)}
                     </span>
                     {!isRead && (
-                      <span className="size-2 shrink-0 rounded-full bg-brand">
+                      <span className="size-2 shrink-0 rounded-full bg-brand forced-color-adjust-none">
                         <span className="sr-only">Sin leer</span>
                       </span>
                     )}

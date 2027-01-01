@@ -66,7 +66,7 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
             ...member,
             key: member.username,
             name: <MemberLink member={member} />,
-            icon: <MemberAvatar member={member} className="size-8 text-[11px]" />,
+            icon: <MemberAvatar member={member} className="size-8 text-[0.6875rem]" />,
           }))}
         />
         <Ranking
@@ -97,11 +97,11 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
           className="mt-3 mb-2 h-2 overflow-hidden rounded-full bg-muted"
         >
           <div
-            className="h-full rounded-full bg-brand"
+            className="h-full rounded-full bg-brand forced-color-adjust-none"
             style={{ width: percent(storage.usedBytes, storage.limitBytes) }}
           />
         </div>
-        <p className="text-[13px]/5 text-muted-foreground">
+        <p className="text-[0.8125rem]/5 text-muted-foreground">
           Al llegar al tope no se pueden subir más archivos
         </p>
       </section>
@@ -120,12 +120,12 @@ type FigureProps = { label: string; value: string | number; detail?: string };
 function Figure({ label, value, detail }: FigureProps) {
   return (
     <div>
-      <dt className="text-[13px]/5 text-muted-foreground">{label}</dt>
+      <dt className="text-[0.8125rem]/5 text-muted-foreground">{label}</dt>
       <dd className="text-2xl/8 font-semibold tracking-[-0.01em] tabular-nums">
         {value}
       </dd>
       {detail && (
-        <dd className="text-[13px]/5 text-muted-foreground">{detail}</dd>
+        <dd className="text-[0.8125rem]/5 text-muted-foreground">{detail}</dd>
       )}
     </div>
   );
@@ -157,7 +157,7 @@ function Ranking({ title, rows }: { title: string; rows: Row[] }) {
               {icon}
               <div className="min-w-0 flex-1">
                 <p className="wrap-anywhere">{name}</p>
-                <p className="text-[13px]/5 text-muted-foreground tabular-nums">
+                <p className="text-[0.8125rem]/5 text-muted-foreground tabular-nums">
                   {posts} {posts === 1 ? "publicación" : "publicaciones"} ·{" "}
                   {messages} {messages === 1 ? "mensaje" : "mensajes"}
                 </p>
