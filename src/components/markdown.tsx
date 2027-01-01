@@ -2,18 +2,13 @@ import type { ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
+import { remarkHeadingLevels } from "@/lib/markdown-headings";
 import { isTooComplex, remarkSafeTree } from "@/lib/markdown-limits";
 import { remarkMentions, type MentionPath } from "@/lib/markdown-mentions";
 
 const EXTERNAL_LINK = /^([a-z][a-z0-9+.-]*:|\/\/)/i;
 
 const components: Components = {
-  // El título de la página es el único h1.
-  h1: "h2",
-  h2: "h3",
-  h3: "h4",
-  h4: "h5",
-  h5: "h6",
   a({ href, children, id }) {
     // Vacío cuando la dirección no era segura, como "javascript:".
     if (!href) return <>{children}</>;
@@ -55,6 +50,7 @@ const noMentions: MentionPath = () => null;
 function render(
   text: string,
   idPrefix: string,
+  headingLevel: number,
   mentionPath: MentionPath,
 ): ReactNode {
   if (isTooComplex(text)) return null;
@@ -67,11 +63,13 @@ function render(
         remarkGfm,
         remarkBreaks,
         remarkSafeTree,
+        [remarkHeadingLevels, headingLevel],
         [remarkMentions, mentionPath],
       ],
       remarkRehypeOptions: {
         clobberPrefix: `${idPrefix}-`,
         footnoteLabel: "Notas",
+        footnoteLabelTagName: `h${headingLevel}`,
         footnoteBackLabel: "Volver al texto",
       },
     });
@@ -87,17 +85,22 @@ function render(
 export function Markdown({
   text,
   idPrefix,
+  headingLevel = 2,
   mentionPath = noMentions,
 }: {
   text: string;
   /** Distinto para cada texto de la página; evita que se repitan los id. */
   idPrefix: string;
+  /** El de sus títulos principales: uno más que el título que lo contiene. */
+  headingLevel?: number;
   /** Para enlazar las menciones; sin ella quedan como texto. */
   mentionPath?: MentionPath;
 }) {
   return (
     <div className="markdown">
-      {render(text, idPrefix, mentionPath) ?? <p className="whitespace-pre-wrap">{text}</p>}
+      {render(text, idPrefix, headingLevel, mentionPath) ?? (
+        <p className="whitespace-pre-wrap">{text}</p>
+      )}
     </div>
   );
 }

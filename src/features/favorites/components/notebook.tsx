@@ -29,7 +29,7 @@ export function NotebookSheet({
       className={cn(!index && "@4xl:grid-cols-[minmax(0,1fr)]")}
     >
       <header className={cn(PAPER_CLASS, "pt-6 @4xl:pt-10")}>
-        <h1 className="text-2xl font-semibold tracking-tight @4xl:text-[32px]/10 @4xl:tracking-[-0.015em]">
+        <h1 className="text-2xl font-semibold tracking-tight @4xl:text-[2rem]/10 @4xl:tracking-[-0.015em]">
           Favoritos
         </h1>
         <p className="mt-1 text-muted-foreground">
@@ -132,13 +132,14 @@ function EntryContent({
           <Markdown
             text={body}
             idPrefix={`favorite-${id}`}
+            headingLevel={4}
             mentionPath={mentionPath}
           />
           <AttachmentList files={attachments} />
         </LongContent>
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]/5 text-muted-foreground">
-        <MemberAvatar member={author} className="size-6 text-[10px]" />
+      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem]/5 text-muted-foreground">
+        <MemberAvatar member={author} className="size-6 text-[0.625rem]" />
         <MemberLink member={author} />
         {isSolution ? (
           <span className="inline-flex items-center gap-1.5 text-status-solved">

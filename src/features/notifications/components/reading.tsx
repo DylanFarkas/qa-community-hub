@@ -67,7 +67,7 @@ export function Reading({
       <h2
         id={READING_TITLE_ID}
         tabIndex={-1}
-        className="mt-1 text-[23px]/[30px] font-semibold tracking-[-0.01em] text-balance wrap-anywhere outline-none @2xl:text-[28px]/9"
+        className="mt-1 text-[1.4375rem]/[1.875rem] font-semibold tracking-[-0.01em] text-balance wrap-anywhere outline-none @2xl:text-[1.75rem]/9"
       >
         {notificationTitle(source)}
       </h2>
@@ -96,6 +96,7 @@ export function Reading({
               <Markdown
                 text={message.body}
                 idPrefix={`notification-${id}`}
+                headingLevel={3}
                 mentionPath={mentionPath}
               />
               <AttachmentList files={message.attachments} />
@@ -121,7 +122,7 @@ export function Reading({
   );
 }
 
-const AVATAR_CLASS = "size-9 text-[13px]";
+const AVATAR_CLASS = "size-9 text-[0.8125rem]";
 
 function InReplyTo({
   inReplyTo: { author, isPost, text },
@@ -139,7 +140,7 @@ function InReplyTo({
           <MemberLink member={author} />
         )}
       </p>
-      <p className="text-[15px]/6 text-pretty wrap-anywhere text-foreground/80">
+      <p className="text-[0.9375rem]/6 text-pretty wrap-anywhere text-foreground/80">
         {text ?? "Mensaje eliminado"}
       </p>
     </Turn>

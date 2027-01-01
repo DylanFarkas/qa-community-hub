@@ -138,10 +138,11 @@ function ThreadMessage({
       {reply.body === null ? (
         <p className="text-sm text-muted-foreground">{deletionNotice(reply)}</p>
       ) : (
-        <div className="text-[15px]">
+        <div className="text-[0.9375rem]">
           <Markdown
             text={reply.body}
             idPrefix={`message-${reply.id}`}
+            headingLevel={3}
             mentionPath={mentionPath}
           />
           <AttachmentList files={reply.attachments} />
@@ -161,17 +162,17 @@ function AnswerHeader({
   return (
     <div className="flex items-center gap-3">
       <span className="relative shrink-0">
-        <MemberAvatar member={reply.author} className="size-9 text-[13px]" />
+        <MemberAvatar member={reply.author} className="size-9 text-[0.8125rem]" />
         {isSolution && (
           <span
             aria-hidden
-            className="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full bg-status-solved text-card ring-2 ring-card"
+            className="absolute -right-1 -bottom-1 grid size-4.5 place-items-center rounded-full bg-status-solved text-card ring-2 ring-card"
           >
             <CheckIcon className="size-3 stroke-3" />
           </span>
         )}
       </span>
-      <div className="min-w-0 text-[13px]/[18px] text-muted-foreground">
+      <div className="min-w-0 text-[0.8125rem]/[1.125rem] text-muted-foreground">
         <p className="truncate text-sm/[18px]">
           <MemberLink member={reply.author} />
         </p>
@@ -188,8 +189,8 @@ function CommentHeader({ reply, now }: HeaderProps) {
 
   return (
     <div className="flex items-start gap-2.5">
-      <MemberAvatar member={reply.author} className="size-6 text-[10px]" />
-      <p className="min-w-0 text-[13px]/6 text-muted-foreground">
+      <MemberAvatar member={reply.author} className="size-6 text-[0.625rem]" />
+      <p className="min-w-0 text-[0.8125rem]/6 text-muted-foreground">
         <span className="mr-1.5 text-sm">
           <MemberLink member={reply.author} />
         </span>
