@@ -66,10 +66,11 @@ export const getParticipation = cache(
         .eq("author_id", memberId)
         .is("parent_id", null)
         .is("deleted_at", null),
+      // Desde las respuestas: al revés recorrería todas las publicaciones.
       supabase
-        .from("posts")
-        .select("id, solution:replies!posts_solution_fkey!inner (id)", count)
-        .eq("solution.author_id", memberId),
+        .from("replies")
+        .select("id, posts!posts_solution_fkey!inner (id)", count)
+        .eq("author_id", memberId),
     ]);
     const error = posts.error ?? replies.error ?? solutions.error;
     if (error) {
