@@ -7,7 +7,7 @@ import { getMentionPath } from "@/features/members/queries";
 import { PostArticle } from "@/features/posts/components/post-article";
 import { PostSheetSkeleton } from "@/features/posts/components/post-sheet";
 import { parsePostId } from "@/features/posts/paths";
-import { getPost } from "@/features/posts/queries";
+import { getPost, listRelatedPosts } from "@/features/posts/queries";
 import { Thread } from "@/features/replies/components/thread";
 import { listReplies } from "@/features/replies/queries";
 import { listParticipants } from "@/features/replies/thread";
@@ -32,6 +32,8 @@ async function PostDetail({ params }: Pick<Props, "params">) {
   const user = await requireActiveUser();
   const id = parsePostId((await params).id);
   if (!id) notFound();
+  // Se adelanta: la lista sale después, pero no depende de lo demás.
+  listRelatedPosts(id).catch(() => {});
   const [post, replies, saved, mentionPath] = await Promise.all([
     getPost(id),
     listReplies(id),
