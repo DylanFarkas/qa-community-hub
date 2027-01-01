@@ -1,10 +1,10 @@
 "use client";
 
-import { ErrorMessage } from "@/components/error-message";
+import { ErrorMessage } from "@/features/errors/components/error-message";
 
 export default function RootError({ retry }: { retry: () => void }) {
   return (
-    <main className="px-4">
+    <main>
       <ErrorMessage retry={retry} />
     </main>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorMessage } from "@/components/error-message";
+import { ErrorMessage } from "@/features/errors/components/error-message";
 
 // El layout ya incluye <main> y el encabezado.
 export default function AppError({ retry }: { retry: () => void }) {
