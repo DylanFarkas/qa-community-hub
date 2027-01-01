@@ -148,13 +148,13 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
           className={cn("bg-card", isPreviewing && "hidden @4xl:flex")}
         >
           <div className={COMPOSER_HEADER_CLASS}>
-            <span aria-hidden className="text-[15px]/6 font-semibold">
+            <span aria-hidden className="text-[0.9375rem]/6 font-semibold">
               {heading}
             </span>
             {!post && <KindSwitch register={register} />}
           </div>
 
-          <div className="relative flex flex-1 flex-col gap-5 px-4 py-5 md:min-h-0 md:overflow-y-auto md:px-5 md:py-6">
+          <div className="relative flex flex-1 flex-col gap-5 px-4 py-5 max-md:[&_:is(input,select,textarea)]:scroll-mb-16 md:min-h-0 md:overflow-y-auto md:px-5 md:py-6">
             <FieldError>{errors.kind?.message}</FieldError>
             <div className="flex flex-col gap-2">
               <Textarea
@@ -173,7 +173,7 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
                   event.preventDefault();
                   setFocus("body");
                 }}
-                className="min-h-7 resize-none rounded-none border-0 bg-transparent p-0 text-[22px]/7 font-semibold wrap-anywhere focus-visible:ring-0 aria-invalid:ring-0 md:text-[22px]/7 dark:bg-transparent"
+                className="min-h-7 resize-none rounded-none border-0 bg-transparent p-0 text-[1.375rem]/7 font-semibold wrap-anywhere focus-visible:ring-0 aria-invalid:ring-0 md:text-[1.375rem]/7 dark:bg-transparent"
                 {...register("title")}
               />
               <FieldError id={`${id}-title-error`}>
@@ -199,7 +199,7 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
                   aria-invalid={Boolean(errors.body)}
                   aria-describedby={`${id}-warning ${id}-body-error`}
                   placeholder={placeholders.body}
-                  className="min-h-50 resize-none rounded-none border-0 bg-transparent px-4 py-3 text-base/6 focus-visible:ring-0 aria-invalid:ring-0 md:text-[15px]/6 dark:bg-transparent"
+                  className="min-h-50 resize-none rounded-none border-0 bg-transparent px-4 py-3 text-base/6 focus-visible:ring-0 aria-invalid:ring-0 md:text-[0.9375rem]/6 dark:bg-transparent"
                   {...register("body")}
                 />
                 <div className="px-3 pb-3 empty:hidden">
@@ -244,13 +244,14 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
             </div>
           </div>
 
-          {/* En el móvil deja lugar para la barra de navegación. */}
-          <div className="sticky bottom-0 z-20 flex shrink-0 flex-col gap-2 border-t border-sidebar-border bg-card px-4 pt-2.5 pb-22 md:static md:rounded-b-[18px] md:px-5 md:py-3">
+          {/* En el móvil deja lugar para la barra de navegación. Con el celular
+              acostado no se queda fija: no dejaría espacio para escribir. */}
+          <div className="sticky bottom-0 [@media(max-height:30rem)]:static z-20 flex shrink-0 flex-col gap-2 border-t border-sidebar-border bg-card px-4 pt-2.5 pb-22 md:static md:rounded-b-[18px] md:px-5 md:py-3">
             <FieldError>{errors.root?.serverError?.message}</FieldError>
             <div className="flex items-center justify-between gap-4">
               <p
                 id={`${id}-warning`}
-                className="flex gap-2 text-xs/4 text-muted-foreground md:text-[13px]/[18px]"
+                className="flex gap-2 text-xs/4 text-muted-foreground md:text-[0.8125rem]/[1.125rem]"
               >
                 <ShieldAlertIcon
                   aria-hidden
@@ -286,7 +287,7 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
           )}
         >
           <div className={cn(COMPOSER_HEADER_CLASS, "@max-4xl:sr-only")}>
-            <h2 className="text-[15px]/6 font-semibold">Vista previa</h2>
+            <h2 className="text-[0.9375rem]/6 font-semibold">Vista previa</h2>
           </div>
           <div
             tabIndex={0}

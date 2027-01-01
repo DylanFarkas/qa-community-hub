@@ -11,6 +11,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { TabScroller } from "@/components/tab-scroller";
 import { Button } from "@/components/ui/button";
 import {
   FilterMenu,
@@ -121,7 +122,7 @@ export function PostSearch({
         >
           <SearchIcon
             aria-hidden
-            className="pointer-events-none absolute top-4.25 left-4.5 size-[18px] stroke-[1.75] text-muted-foreground"
+            className="pointer-events-none absolute top-4.25 left-4.5 size-4.5 stroke-[1.75] text-muted-foreground"
           />
           <input
             ref={inputRef}
@@ -167,9 +168,10 @@ export function PostSearch({
         </form>
 
         <div className="flex items-center gap-2">
-          <nav
+          <TabScroller
+            current={`${shown.kind} ${shown.status}`}
             aria-label="Mostrar"
-            className="no-scrollbar flex min-w-0 flex-1 gap-0.5 overflow-x-auto mask-r-from-[calc(100%-1.5rem)] pr-4"
+            className="min-w-0 flex-1 gap-0.5 mask-r-from-[calc(100%-1.5rem)] pr-4"
           >
             {TABS.map(({ label, kind, status }) => (
               <Link
@@ -189,13 +191,13 @@ export function PostSearch({
               >
                 {label}
                 {status === "pending" && showsCount && (
-                  <span className="text-[13px] font-normal tabular-nums opacity-75">
+                  <span className="text-[0.8125rem] font-normal tabular-nums opacity-75">
                     {pendingCount}
                   </span>
                 )}
               </Link>
             ))}
-          </nav>
+          </TabScroller>
           <FilterMenu
             values={shown}
             onChange={apply}
@@ -217,7 +219,7 @@ export function PostSearch({
                     filterButtonRef.current?.focus();
                     apply({ [name]: null });
                   }}
-                  className="flex h-7 items-center gap-1 rounded-lg bg-muted pr-2 pl-3 text-[13px] transition-colors outline-none hover:bg-border focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-7 items-center gap-1 rounded-lg bg-muted pr-2 pl-3 text-[0.8125rem] transition-colors outline-none hover:bg-border focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {label}
                   <XIcon
