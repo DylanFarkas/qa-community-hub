@@ -40,6 +40,7 @@ import {
 } from "@/features/posts/schemas";
 import { applyActionErrors } from "@/lib/apply-action-errors";
 import { submitAction } from "@/lib/submit-action";
+import { useIsReady } from "@/lib/use-is-ready";
 import { cn } from "@/lib/utils";
 
 // Aparte, para que el formulario responda sin esperar al que interpreta Markdown.
@@ -83,6 +84,15 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
   const [isNavigating, startNavigation] = useTransition();
   /** Solo cuando no caben el formulario y la vista previa. */
   const [isPreviewing, setIsPreviewing] = useState(false);
+  // Los campos también los reciben como defaultValue: así llegan llenos desde el
+  // servidor y la página no salta al llenarse.
+  const initialValues: CreatePostValues = {
+    kind: post?.kind ?? "question",
+    title: post?.title ?? "",
+    body: post?.body ?? "",
+    categoryId: post ? String(post.category.id) : "",
+    tags: post?.tags.join(", ") ?? "",
+  };
   const {
     register,
     control,
@@ -94,18 +104,15 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
     formState,
   } = useForm<CreatePostValues>({
     resolver: zodResolver(createPostSchema),
-    defaultValues: {
-      kind: post?.kind ?? "question",
-      title: post?.title ?? "",
-      body: post?.body ?? "",
-      categoryId: post ? String(post.category.id) : "",
-      tags: post?.tags.join(", ") ?? "",
-    },
+    defaultValues: initialValues,
   });
   const placeholders = PLACEHOLDERS[useWatch({ control, name: "kind" })];
   const { errors, isSubmitting } = formState;
   const attachments = useAttachments(post?.attachments);
   const isBusy = isSubmitting || isNavigating;
+  // Al arrancar, React devuelve a su valor inicial los campos que llegan con
+  // texto: lo que se escribiera antes se perdería.
+  const isReadOnly = !useIsReady() && Boolean(post);
   const heading = post ? "Editar publicación" : "Nueva publicación";
 
   const onSubmit = handleSubmit(async (values) => {
@@ -151,7 +158,7 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
             <span aria-hidden className="text-[0.9375rem]/6 font-semibold">
               {heading}
             </span>
-            {!post && <KindSwitch register={register} />}
+            {!post && <KindSwitch initialKind={initialValues.kind} register={register} />}
           </div>
 
           <div className="relative flex flex-1 flex-col gap-5 px-4 py-5 max-md:[&_:is(input,select,textarea)]:scroll-mb-16 md:min-h-0 md:overflow-y-auto md:px-5 md:py-6">
@@ -174,6 +181,8 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
                   setFocus("body");
                 }}
                 className="min-h-7 resize-none rounded-none border-0 bg-transparent p-0 text-[1.375rem]/7 font-semibold wrap-anywhere focus-visible:ring-0 aria-invalid:ring-0 md:text-[1.375rem]/7 dark:bg-transparent"
+                readOnly={isReadOnly}
+                defaultValue={initialValues.title}
                 {...register("title")}
               />
               <FieldError id={`${id}-title-error`}>
@@ -200,6 +209,8 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
                   aria-describedby={`${id}-warning ${id}-body-error`}
                   placeholder={placeholders.body}
                   className="min-h-50 resize-none rounded-none border-0 bg-transparent px-4 py-3 text-base/6 focus-visible:ring-0 aria-invalid:ring-0 md:text-[0.9375rem]/6 dark:bg-transparent"
+                  readOnly={isReadOnly}
+                  defaultValue={initialValues.body}
                   {...register("body")}
                 />
                 <div className="px-3 pb-3 empty:hidden">
@@ -221,6 +232,7 @@ function PostForm({ categories, author, usernames, post }: PostFormProps) {
                   label: name,
                 }))}
                 error={errors.categoryId?.message}
+                defaultValue={initialValues.categoryId}
                 {...register("categoryId")}
               />
               <Controller
@@ -343,8 +355,10 @@ function PreviewSwitch({
 }
 
 function KindSwitch({
+  initialKind,
   register,
 }: {
+  initialKind: PostKind;
   register: UseFormRegister<CreatePostValues>;
 }) {
   return (
@@ -364,6 +378,7 @@ function KindSwitch({
               <input
                 type="radio"
                 value={kind}
+                defaultChecked={kind === initialKind}
                 className="peer absolute inset-0 m-0 cursor-pointer opacity-0"
                 {...register("kind")}
               />
