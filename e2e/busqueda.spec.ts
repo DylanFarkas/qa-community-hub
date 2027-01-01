@@ -167,6 +167,43 @@ test("los resultados también se paginan y una dirección rara no falla", async 
   await expect(page.getByText("Nada con esos criterios")).toBeVisible();
 });
 
+test("una etiqueta filtra el muro y se combina con lo demás", async ({
+  page,
+  accounts,
+}) => {
+  const [tag, other] = [accounts.newTag(), accounts.newTag()];
+  const ana = await accounts.create("Prueba Temas", { status: "active" });
+  await accounts.createPost(ana, { title: "Con el tema", tags: [tag, other] });
+  await accounts.createPost(ana, {
+    title: "Un aporte con el tema",
+    kind: "contribution",
+    tags: [tag],
+  });
+  await accounts.createPost(ana, { title: "De otro tema", tags: [other] });
+
+  await openAs(page, accounts, ana, `/?tag=${tag}`);
+  await expect(results(page)).toHaveText([
+    "Un aporte con el tema",
+    "Con el tema",
+  ]);
+  await expectAccessible(page);
+  await page
+    .getByRole("navigation", { name: "Mostrar" })
+    .getByRole("link", { name: "Aportes" })
+    .click();
+  await expect(results(page)).toHaveText(["Un aporte con el tema"]);
+  await expect(page).toHaveURL(`/?kind=contribution&tag=${tag}`);
+
+  // También junto con una búsqueda, que pasa por otra consulta.
+  await page.goto(`/?q=tema&tag=${tag}`);
+  await expect(results(page)).toHaveCount(2);
+  await page.getByRole("button", { name: `Quitar filtro: #${tag}` }).click();
+  await expect(page).toHaveURL("/?q=tema");
+
+  await page.goto("/?tag=no-existe-esta-etiqueta");
+  await expect(page.getByText("Nada con esos criterios")).toBeVisible();
+});
+
 test("una publicación muestra las relacionadas, primero por etiqueta", async ({
   page,
   accounts,

@@ -2,16 +2,17 @@ import { ArrowRightIcon, ClockIcon } from "lucide-react";
 import Link from "next/link";
 import { postPath } from "@/features/posts/paths";
 import { getPendingQuestions } from "@/features/posts/queries";
+import { hasWaitedLong } from "@/features/posts/waiting";
 import { formatElapsed } from "@/lib/format-elapsed";
-
-const DAY = 24 * 60 * 60_000;
 
 /** La pregunta que más lleva sin respuesta, si ya pasó al menos un día. */
 export async function WaitingQuestion() {
-  const { oldest } = await getPendingQuestions();
+  const {
+    oldest: [oldest],
+  } = await getPendingQuestions();
   if (!oldest) return null;
   const now = new Date();
-  if (now.getTime() - new Date(oldest.createdAt).getTime() < DAY) return null;
+  if (!hasWaitedLong(oldest.createdAt, now)) return null;
 
   return (
     <Link

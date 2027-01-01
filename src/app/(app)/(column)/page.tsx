@@ -14,6 +14,7 @@ import { filterParams, parseFilters } from "@/features/posts/filters";
 import { feedPath, NEW_POST_PATH } from "@/features/posts/paths";
 import {
   getPendingQuestions,
+  getTagName,
   listCategoriesToFilter,
   listPosts,
   type PostPage,
@@ -53,16 +54,18 @@ async function Feed({ searchParams }: Pick<Props, "searchParams">) {
   const filters = parseFilters(params);
   const query = filterParams(filters);
   const isFiltered = Object.values(query).some((value) => value !== null);
-  const [page, pending, categories, members] = await Promise.all([
+  const [page, pending, categories, members, tagName] = await Promise.all([
     listPosts({ cursor, ...filters }),
     getPendingQuestions(),
     listCategoriesToFilter(),
     listMembers(),
+    filters.tag ? getTagName(filters.tag) : null,
   ]);
 
   return (
     <PostSearch
       filters={filters}
+      tagName={tagName}
       pendingCount={pending.count}
       categories={categories}
       members={members}

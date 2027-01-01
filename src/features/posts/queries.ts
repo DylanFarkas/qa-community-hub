@@ -17,6 +17,7 @@ import { dateRange, type PostFilters } from "@/features/posts/filters";
 import type { QuestionStatus } from "@/features/posts/labels";
 import type { PostOrder } from "@/features/posts/order";
 import type { PostKind } from "@/features/posts/schemas";
+import { mostUsed } from "@/features/posts/tags";
 import { markdownExcerpt } from "@/lib/markdown-excerpt";
 import { createClient } from "@/lib/supabase/server";
 
@@ -62,6 +63,10 @@ const FEED_COLUMNS = `${SUMMARY_COLUMNS}, body, solution_id, ${ATTACHMENT_COLUMN
   favorites (id),
   replies!replies_post_id_fkey (id, author_id, parent_id, deleted_at)` as const;
 
+// Un enlace aparte: filtrar "tags" escondería las demás etiquetas.
+const FEED_BY_TAG_COLUMNS =
+  `${FEED_COLUMNS}, topic:tags!inner (slug)` as const;
+
 /** Categorías en las que se puede publicar, en el orden en que se muestran. */
 export async function listCategories(): Promise<Category[]> {
   const supabase = await createClient();
@@ -105,6 +110,7 @@ export async function listPosts({
   kind,
   status,
   category,
+  tag,
   author,
   from = null,
   to = null,
@@ -123,7 +129,12 @@ export async function listPosts({
     ? (supabase
         .rpc("search_posts", { query: q })
         .select(FEED_COLUMNS) as unknown as typeof all)
-    : all;
+    : tag
+      ? (supabase
+          .from("posts")
+          .select(FEED_BY_TAG_COLUMNS)
+          .eq("topic.slug", tag) as unknown as typeof all)
+      : all;
   let query = source
     .order("id", { referencedTable: "replies" })
     .order("created_at", { ascending })
@@ -133,6 +144,8 @@ export async function listPosts({
   if (kind) query = query.eq("kind", kind);
   if (status) query = query.eq("status", status);
   if (category) query = query.eq("category_id", category);
+  // En una búsqueda, la API no admite filtrar por la etiqueta.
+  if (q && tag) query = query.in("id", await listPostIdsByTag(tag));
   if (authorId) query = query.eq("author_id", authorId);
   const { since, until } = dateRange({ from, to });
   if (since) query = query.gte("created_at", since);
@@ -191,6 +204,23 @@ export async function listPosts({
   };
 }
 
+// Los ids van en la dirección de la consulta, que tiene un largo máximo.
+const MAX_TAGGED = 500;
+
+/** Lo último que se publicó con esa etiqueta. */
+async function listPostIdsByTag(slug: string): Promise<number[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select("id, topic:tags!inner (slug)")
+    .eq("topic.slug", slug)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(MAX_TAGGED);
+  if (error) throw new Error("No se pudo leer la etiqueta", { cause: error });
+  return data.map(({ id }) => id);
+}
+
 /** El texto de esas respuestas, por id. */
 async function listFeedAnswers(
   ids: number[],
@@ -234,33 +264,66 @@ async function listFeedAnswers(
 
 export type PendingQuestions = {
   count: number;
-  /** La que más tiempo lleva sin respuesta, o null si no hay. */
-  oldest: { id: number; title: string; createdAt: string } | null;
+  /** Las tres que más tiempo llevan sin respuesta, desde la más antigua. */
+  oldest: { id: number; title: string; createdAt: string; authorId: string }[];
 };
 
-/** Cuántas preguntas esperan respuesta y cuál espera desde hace más. */
+/** Cuántas preguntas esperan respuesta y cuáles esperan desde hace más. */
 export const getPendingQuestions = cache(
   async (): Promise<PendingQuestions> => {
     const supabase = await createClient();
     const { data, count, error } = await supabase
       .from("posts")
-      .select("id, title, created_at", { count: "exact" })
+      .select("id, title, created_at, author_id", { count: "exact" })
       .eq("status", "pending")
       .order("created_at")
       .order("id")
-      .limit(1);
+      .limit(3);
     if (error) {
       throw new Error("No se pudieron contar las pendientes", { cause: error });
     }
-    const [oldest] = data;
     return {
       count: count ?? 0,
-      oldest: oldest
-        ? { id: oldest.id, title: oldest.title, createdAt: oldest.created_at }
-        : null,
+      oldest: data.map(({ id, title, created_at, author_id }) => ({
+        id,
+        title,
+        createdAt: created_at,
+        authorId: author_id,
+      })),
     };
   },
 );
+
+export type Topic = { slug: string; name: string };
+
+const MAX_TOPICS = 7;
+// De cuántas publicaciones salen: lo de hoy, no lo de siempre.
+const TOPIC_SAMPLE = 100;
+
+/** Las etiquetas más usadas en lo último que se publicó. */
+export async function listTopics(): Promise<Topic[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select("tags (slug, name)")
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(TOPIC_SAMPLE);
+  if (error) throw new Error("No se pudieron leer los temas", { cause: error });
+  return mostUsed(data.flatMap(({ tags }) => tags)).slice(0, MAX_TOPICS);
+}
+
+/** El nombre de una etiqueta, o null si no existe. */
+export async function getTagName(slug: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tags")
+    .select("name")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw new Error("No se pudo leer la etiqueta", { cause: error });
+  return data?.name ?? null;
+}
 
 /** Hasta cinco que comparten etiquetas o categoría, de más a menos afines. */
 export const listRelatedPosts = cache(

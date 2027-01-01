@@ -17,8 +17,8 @@ async function renderWithOldest(createdAt: string | null) {
   vi.mocked(getPendingQuestions).mockResolvedValue({
     count: createdAt ? 3 : 0,
     oldest: createdAt
-      ? { id: 7, title: "¿Cómo borro un registro?", createdAt }
-      : null,
+      ? [{ id: 7, title: "¿Cómo borro un registro?", createdAt, authorId: "ana" }]
+      : [],
   });
   render(await WaitingQuestion());
 }

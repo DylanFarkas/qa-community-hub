@@ -1,6 +1,7 @@
 import type { QuestionStatus } from "@/features/posts/labels";
 import { parsePostId } from "@/features/posts/paths";
 import type { PostKind } from "@/features/posts/schemas";
+import { TAG_SLUG } from "@/features/posts/tags";
 import { z } from "@/lib/zod";
 
 export const MAX_SEARCH_LENGTH = 200;
@@ -11,6 +12,8 @@ export type PostFilters = {
   kind: PostKind | null;
   status: QuestionStatus | null;
   category: number | null;
+  /** Etiqueta, sin tildes: "automatizacion". */
+  tag: string | null;
   /** Nombre de usuario. */
   author: string | null;
   /** Días de Colombia, ambos incluidos: "2026-12-29". */
@@ -30,6 +33,7 @@ const filtersSchema = z.object({
     .transform((value) => parsePostId(value))
     .nullable()
     .catch(null),
+  tag: z.string().max(60).regex(TAG_SLUG).nullable().catch(null),
   author: z
     .string()
     .regex(/^[a-z0-9.]{2,30}$/)

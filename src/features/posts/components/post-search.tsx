@@ -39,6 +39,8 @@ const TABS = [
 
 type PostSearchProps = FilterOptions & {
   filters: PostFilters;
+  /** Nombre de la etiqueta por la que se filtra; null si no existe. */
+  tagName: string | null;
   /** Preguntas del equipo que esperan respuesta. */
   pendingCount: number;
   /** Los resultados. */
@@ -51,6 +53,7 @@ type PostSearchProps = FilterOptions & {
  */
 export function PostSearch({
   filters,
+  tagName,
   pendingCount,
   categories,
   members,
@@ -65,6 +68,26 @@ export function PostSearch({
 
   useEffect(() => {
     if (window.location.hash === `#${POST_SEARCH_ID}`) focusPostSearch();
+  }, []);
+
+  // "/" lleva al buscador, salvo que se esté escribiendo o haya algo abierto.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      const { target } = event;
+      if (
+        target instanceof Element &&
+        target.closest("input, textarea, select, [contenteditable], [role=dialog], [role=menu]")
+      ) {
+        return;
+      }
+      event.preventDefault();
+      focusPostSearch();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
 
   // El texto cambia con la dirección, por ejemplo al volver atrás, salvo que
@@ -104,7 +127,7 @@ export function PostSearch({
     if (shown.q) apply({});
   }
 
-  const chips = activeFilters(shown, { categories, members });
+  const chips = activeFilters(shown, { categories, members, tagName });
   // El total es de todo el equipo: con otros filtros no coincidiría.
   const showsCount = pendingCount > 0 && chips.length === 0 && !shown.q;
 
@@ -129,6 +152,7 @@ export function PostSearch({
             type="search"
             name="q"
             aria-label="Buscar"
+            aria-keyshortcuts="/"
             placeholder="Busca una pregunta o un tema"
             enterKeyHint="search"
             autoComplete="off"
@@ -167,11 +191,12 @@ export function PostSearch({
           )}
         </form>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-start gap-2">
           <TabScroller
             current={`${shown.kind} ${shown.status}`}
             aria-label="Mostrar"
-            className="min-w-0 flex-1 gap-0.5 mask-r-from-[calc(100%-1.5rem)] pr-4"
+            // En el móvil pasan a otra línea, para que se vean todas.
+            className="min-w-0 flex-1 gap-1 @max-[530px]/page:flex-wrap @min-[531px]/page:gap-0.5 @min-[531px]/page:mask-r-from-[calc(100%-1.5rem)] @min-[531px]/page:pr-4"
           >
             {TABS.map(({ label, kind, status }) => (
               <Link
@@ -187,7 +212,10 @@ export function PostSearch({
                   event.preventDefault();
                   apply({ kind, status });
                 }}
-                className={TAB_CLASS}
+                className={cn(
+                  TAB_CLASS,
+                  "@max-[530px]/page:grow @max-[530px]/page:justify-center @max-[530px]/page:px-1.5 @max-[530px]/page:text-[0.8125rem] @max-[530px]/page:not-aria-[current]:bg-well @min-[861px]/page:@max-[980px]/page:px-2",
+                )}
               >
                 {label}
                 {status === "pending" && showsCount && (
@@ -219,13 +247,10 @@ export function PostSearch({
                     filterButtonRef.current?.focus();
                     apply({ [name]: null });
                   }}
-                  className="flex h-7 items-center gap-1 rounded-lg bg-muted pr-2 pl-3 text-[0.8125rem] transition-colors outline-none hover:bg-border focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-8 items-center gap-2 rounded-lg bg-accent px-2 text-[0.8125rem] text-link transition-colors outline-none hover:bg-well focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {label}
-                  <XIcon
-                    aria-hidden
-                    className="size-3.5 text-muted-foreground"
-                  />
+                  <XIcon aria-hidden className="size-4 stroke-[1.75]" />
                 </button>
               </li>
             ))}
@@ -248,8 +273,12 @@ export function PostSearch({
 
 /** Los filtros puestos que no se ven en las pestañas, con su texto. */
 function activeFilters(
-  { kind, status, category, author, from, to }: FilterParams,
-  { categories, members }: FilterOptions,
+  { kind, status, category, tag, author, from, to }: FilterParams,
+  {
+    categories,
+    members,
+    tagName,
+  }: FilterOptions & Pick<PostSearchProps, "tagName">,
 ): { name: keyof FilterParams; label: string }[] {
   const chips: { name: keyof FilterParams; label: string }[] = [];
   if (kind === "question" && !status) {
@@ -259,6 +288,7 @@ function activeFilters(
     const match = categories.find(({ id }) => String(id) === category);
     chips.push({ name: "category", label: match?.name ?? "Otra categoría" });
   }
+  if (tag) chips.push({ name: "tag", label: `#${tagName ?? tag}` });
   if (author) {
     const match = members.find(({ username }) => username === author);
     chips.push({ name: "author", label: match?.fullName ?? `@${author}` });
