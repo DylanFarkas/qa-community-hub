@@ -44,7 +44,7 @@ export function TemporaryPassword({
         </AlertDialogDescription>
       </AlertDialogHeader>
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-background p-3 pl-4">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-well p-3 pl-4">
           <input
             ref={inputRef}
             aria-label="Contraseña temporal"

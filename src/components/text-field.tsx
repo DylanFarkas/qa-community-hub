@@ -36,7 +36,7 @@ export function TextField({
             className={cn(
               "h-10",
               isPassword && "pr-11",
-              pill && "h-11 rounded-full bg-background px-5 md:text-[15px]",
+              pill && "h-11 rounded-full bg-well px-5 md:text-[15px]",
               pill && isPassword && "pr-13",
               className,
             )}

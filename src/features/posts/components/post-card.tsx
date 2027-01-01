@@ -91,7 +91,7 @@ export function PostCard({ post, now, isOwn }: PostCardProps) {
             </p>
           )}
           {post.excerpt.code && (
-            <pre className="mt-3 overflow-hidden rounded-[10px] bg-background px-4 py-3 font-mono text-[13px]/5 text-ellipsis text-foreground/80 ring-1 ring-sidebar-border ring-inset">
+            <pre className="mt-3 overflow-hidden rounded-[10px] bg-well px-4 py-3 font-mono text-[13px]/5 text-ellipsis text-foreground/80 ring-1 ring-sidebar-border ring-inset">
               {post.excerpt.code}
             </pre>
           )}
