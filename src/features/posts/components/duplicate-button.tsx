@@ -19,6 +19,7 @@ import { FieldError } from "@/components/ui/field";
 import { setDuplicate } from "@/features/posts/actions";
 import { duplicateSchema, type DuplicateValues } from "@/features/posts/schemas";
 import { applyActionErrors } from "@/lib/apply-action-errors";
+import { notify } from "@/lib/notify";
 import { submitAction } from "@/lib/submit-action";
 
 /** Marca una pregunta como duplicada de otra, o quita la marca. */
@@ -31,7 +32,6 @@ export function DuplicateButton({
 }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [unmarkError, setUnmarkError] = useState<string>();
   const [isPending, startTransition] = useTransition();
   const { register, handleSubmit, setError, reset, formState } =
     useForm<DuplicateValues>({
@@ -42,7 +42,7 @@ export function DuplicateButton({
 
   function press() {
     if (isPending) return;
-    setUnmarkError(undefined);
+    notify.clear();
     if (!isDuplicate) {
       reset();
       setIsOpen(true);
@@ -50,11 +50,7 @@ export function DuplicateButton({
     }
     startTransition(async () => {
       const result = await submitAction(() => setDuplicate(postId, null));
-      if (!result.ok) {
-        setUnmarkError(
-          result.message ?? "No se pudo quitar la marca. Inténtalo de nuevo.",
-        );
-      }
+      if (!result.ok) notify.error(result.message);
     });
   }
 
@@ -82,7 +78,6 @@ export function DuplicateButton({
         <CopyIcon aria-hidden className="text-muted-foreground" />
         {isDuplicate ? "Ya no es duplicada" : "Marcar como duplicada"}
       </Button>
-      <FieldError>{unmarkError}</FieldError>
       <AlertDialog
         open={isOpen}
         onOpenChange={(nextOpen) => {

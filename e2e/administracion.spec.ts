@@ -76,9 +76,14 @@ test("un administrador aprueba una cuenta y luego la desactiva", async ({
   await dialog.getByRole("button", { name: "Activar" }).click();
   const notice = page.getByText("Activaste la cuenta de Prueba Nueva");
   await expect(notice).toBeVisible();
-  // Sin esperar: el aviso y la lista deben cambiar a la vez.
-  expect(await pending.count()).toBe(0);
-  await expect(notice).toBeFocused();
+  await expect(pending).toHaveCount(0);
+  // El botón que se usó ya no existe: el foco queda en la lista que se ve.
+  const shownTab = page.getByRole("button", { name: /^Activas/ });
+  await expect(shownTab).toBeFocused();
+  // El aviso se puede cerrar antes de que se vaya solo.
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Cerrar", exact: true }).click();
+  await expect(notice).toHaveCount(0);
   const active = accountRow(page, "Activas", email);
   await expect(active).toBeVisible();
 
@@ -96,7 +101,8 @@ test("un administrador aprueba una cuenta y luego la desactiva", async ({
   await dialog.getByRole("button", { name: "Desactivar" }).click();
   await expect(
     page.getByText("Desactivaste la cuenta de Prueba Nueva"),
-  ).toBeFocused();
+  ).toBeVisible();
+  await expect(shownTab).toBeFocused();
   await expect(active).toHaveCount(0);
   await page.getByRole("button", { name: /^Desactivadas/ }).click();
   await expect(accountRow(page, "Desactivadas", email)).toBeVisible();
@@ -245,7 +251,8 @@ test("un administrador corrige los datos de otra persona y le da el rol", async 
   await dialog.getByRole("radio", { name: /^Administrador/ }).check();
   await save.click();
   const notice = page.getByText("Guardaste los datos de Prueba Corregida");
-  await expect(notice).toBeFocused();
+  await expect(notice).toBeVisible();
+  await expect(row.getByRole("button")).toBeFocused();
   await expect(row).toContainText("Prueba Corregida");
   await expect(row).toContainText("Analista QA");
   await expect(row.getByText("Administrador", { exact: true })).toBeVisible();
@@ -260,7 +267,7 @@ test("un administrador corrige los datos de otra persona y le da el rol", async 
   await chooseRowAction(row, "Editar");
   await dialog.getByRole("radio", { name: /^Integrante/ }).check();
   await save.click();
-  await expect(notice).toBeFocused();
+  await expect(row.getByText("Administrador", { exact: true })).toHaveCount(0);
   await person.reload();
   await expect(
     person.getByRole("heading", { name: "No encontramos esta página" }),
@@ -327,7 +334,7 @@ test("se busca una cuenta por el nombre, sin tildes", async ({
     .click();
   await expect(
     page.getByText("Activaste la cuenta de Prueba Úrsula"),
-  ).toBeFocused();
+  ).toBeVisible();
   await page.getByRole("button", { name: "Activas 1" }).click();
   await expect(accountRow(page, "Activas", email)).toBeVisible();
 });

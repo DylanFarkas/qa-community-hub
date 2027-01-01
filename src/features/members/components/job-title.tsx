@@ -5,21 +5,18 @@ import { PencilIcon } from "lucide-react";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { Detail } from "@/components/details-panel";
-import { SavedStatus } from "@/components/saved-status";
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { updateProfile } from "@/features/members/actions";
 import { profileSchema, type ProfileValues } from "@/features/members/schemas";
 import { applyActionErrors } from "@/lib/apply-action-errors";
+import { notify } from "@/lib/notify";
 import { submitAction } from "@/lib/submit-action";
 
 /** El cargo propio, que se cambia en el mismo lugar. Va dentro de una <dl>. */
 export function JobTitle({ jobTitle }: { jobTitle: string | null }) {
-  const [view, setView] = useState<"idle" | "editing" | "canceled" | "saved">(
-    "idle",
-  );
-
+  const [view, setView] = useState<"idle" | "editing" | "closed">("idle");
   const isEditing = view === "editing";
 
   return (
@@ -30,14 +27,13 @@ export function JobTitle({ jobTitle }: { jobTitle: string | null }) {
       {isEditing ? (
         <JobTitleForm
           jobTitle={jobTitle}
-          onCancel={() => setView("canceled")}
-          onSaved={() => setView("saved")}
+          onClose={() => setView("closed")}
         />
       ) : (
         <button
           type="button"
           // Al cerrar el formulario, el foco vuelve aquí.
-          autoFocus={view !== "idle"}
+          autoFocus={view === "closed"}
           onClick={() => setView("editing")}
           className="-mx-2 -my-1.5 inline-flex max-w-[calc(100%+1rem)] items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         >
@@ -55,18 +51,16 @@ export function JobTitle({ jobTitle }: { jobTitle: string | null }) {
           )}
         </button>
       )}
-      <SavedStatus>{view === "saved" ? "Cargo guardado" : ""}</SavedStatus>
     </Detail>
   );
 }
 
 type JobTitleFormProps = {
   jobTitle: string | null;
-  onCancel: () => void;
-  onSaved: () => void;
+  onClose: () => void;
 };
 
-function JobTitleForm({ jobTitle, onCancel, onSaved }: JobTitleFormProps) {
+function JobTitleForm({ jobTitle, onClose }: JobTitleFormProps) {
   const [isPending, startTransition] = useTransition();
   const { register, handleSubmit, setError, formState } =
     useForm<ProfileValues>({
@@ -83,7 +77,8 @@ function JobTitleForm({ jobTitle, onCancel, onSaved }: JobTitleFormProps) {
         return;
       }
       // En otra transición, para cerrar cuando la página ya esté actualizada.
-      startTransition(onSaved);
+      startTransition(onClose);
+      notify.success("Cargo guardado");
     });
   });
 
@@ -92,7 +87,7 @@ function JobTitleForm({ jobTitle, onCancel, onSaved }: JobTitleFormProps) {
       method="post"
       onSubmit={onSubmit}
       onKeyDown={({ key }) => {
-        if (key === "Escape" && !isPending) onCancel();
+        if (key === "Escape" && !isPending) onClose();
       }}
       noValidate
       className="grid max-w-sm gap-3"
@@ -114,7 +109,7 @@ function JobTitleForm({ jobTitle, onCancel, onSaved }: JobTitleFormProps) {
           type="button"
           variant="ghost"
           disabled={isPending}
-          onClick={onCancel}
+          onClick={onClose}
         >
           Cancelar
         </Button>

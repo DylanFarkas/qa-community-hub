@@ -135,9 +135,8 @@ test("un administrador retira la fotografía de otra persona", async ({
     .getByRole("alertdialog")
     .getByRole("button", { name: "Retirar" })
     .click();
-  const done = page.getByText("Retiraste la fotografía");
-  await expect(done).toBeVisible();
-  await expect(done).toBeFocused();
+  await expect(page.getByText("Retiraste la fotografía")).toBeVisible();
+  await expect(page.getByRole("main")).toBeFocused();
   await expect(page.locator("header img:visible")).toHaveCount(0);
   await expect.poll(() => accounts.filesOf(ana)).toEqual([]);
 

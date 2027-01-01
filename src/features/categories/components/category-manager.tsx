@@ -3,13 +3,12 @@
 import { CheckIcon, PencilIcon, PlusIcon, XIcon } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { ActionMenu, ActionMenuItem } from "@/components/action-menu";
-import { SavedStatus } from "@/components/saved-status";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
 import { AdminHeader } from "@/features/admin/components/admin-header";
 import { setCategoryActive } from "@/features/categories/actions";
 import { CategoryDialog } from "@/features/categories/components/category-dialog";
 import type { ManagedCategory } from "@/features/categories/queries";
+import { notify } from "@/lib/notify";
 import { submitAction } from "@/lib/submit-action";
 
 export function CategoryManager({
@@ -20,8 +19,6 @@ export function CategoryManager({
   const [edited, setEdited] = useState<ManagedCategory | null>(null);
   const [openCount, setOpenCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   const openerRef = useRef<HTMLElement>(null);
 
@@ -32,31 +29,24 @@ export function CategoryManager({
     openerRef.current = opener;
     setEdited(category);
     setOpenCount((count) => count + 1);
-    setNotice("");
-    setError("");
+    notify.clear();
     setIsOpen(true);
   }
 
   function toggle({ id, name, isActive }: ManagedCategory) {
     if (isPending) return;
-    setNotice("");
-    setError("");
+    notify.clear();
     startTransition(async () => {
       const result = await submitAction(() => setCategoryActive(id, !isActive));
-      startTransition(() => {
-        if (result.ok) {
-          setNotice(
-            isActive
-              ? `Desactivaste “${name}”. Lo ya publicado la conserva`
-              : `Activaste “${name}”`,
-          );
-        } else {
-          setError(
-            result.message ??
-              "No se pudo completar la acción. Inténtalo de nuevo.",
-          );
-        }
-      });
+      if (!result.ok) {
+        notify.error(result.message);
+        return;
+      }
+      notify.success(
+        isActive
+          ? `Desactivaste “${name}”. Lo ya publicado la conserva`
+          : `Activaste “${name}”`,
+      );
     });
   }
 
@@ -78,12 +68,8 @@ export function CategoryManager({
           </Button>
         }
       />
-      <div className="mt-3 mb-4">
-        <SavedStatus>{notice}</SavedStatus>
-        <FieldError>{error}</FieldError>
-      </div>
 
-      <ul aria-label="Categorías">
+      <ul aria-label="Categorías" className="mt-7">
         {categories.map((category) => (
           <CategoryRow
             key={category.id}
@@ -102,7 +88,7 @@ export function CategoryManager({
         onClose={() => setIsOpen(false)}
         onDone={(message) => {
           setIsOpen(false);
-          setNotice(message);
+          notify.success(message);
         }}
         finalFocus={openerRef}
       />

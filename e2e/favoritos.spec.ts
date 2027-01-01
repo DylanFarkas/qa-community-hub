@@ -35,10 +35,19 @@ test("cada persona guarda, consulta y retira sus favoritos", async ({
   await expect(saved).toBeFocused();
   // Cambia antes de guardarse; las dos a la vez podrían quedar en otro orden.
   await expect(saved).toHaveAttribute("aria-disabled", "false");
-  await answer.getByRole("button", { name: "Guardar en favoritos" }).click();
-  await expect(
-    answer.getByRole("button", { name: "Quitar de favoritos" }),
-  ).toBeVisible();
+
+  // Sin conexión lo dice un aviso, que se queda hasta volver a intentarlo.
+  const saveAnswer = answer.getByRole("button", { name: /favoritos/ });
+  const failure = page.getByText(/^No se pudo conectar/);
+  await page.context().setOffline(true);
+  await saveAnswer.click();
+  await expect(failure).toBeVisible();
+  await expect(saveAnswer).toHaveAccessibleName("Guardar en favoritos");
+  await expectAccessible(page);
+  await page.context().setOffline(false);
+  await saveAnswer.click();
+  await expect(failure).toHaveCount(0);
+  await expect(saveAnswer).toHaveAccessibleName("Quitar de favoritos");
 
   await openSection(page, "Favoritos");
   await expect(page).toHaveURL("/favorites");

@@ -3,7 +3,6 @@
 import { SearchIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { SavedStatus } from "@/components/saved-status";
 import {
   AccountDialog,
   type AccountAction,
@@ -15,6 +14,7 @@ import { PendingAccounts } from "@/features/accounts/components/pending-accounts
 import type { AccountSummary } from "@/features/accounts/queries";
 import { searchAccounts } from "@/features/accounts/search";
 import { TAB_CLASS } from "@/features/posts/components/tab-class";
+import { notify } from "@/lib/notify";
 
 const TABS = [
   { status: "active", label: "Activas", empty: "No hay cuentas activas" },
@@ -46,9 +46,8 @@ export function AccountManager({
   /** Distingue cada vez que se abre un diálogo, para empezarlo de cero. */
   const [openCount, setOpenCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
-  const [notice, setNotice] = useState("");
-  const noticeRef = useRef<HTMLParagraphElement>(null);
   const openerRef = useRef<HTMLElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
 
   const found = searchAccounts(accounts, searchText);
   const shown = found.filter(({ status }) => status === tab.status);
@@ -58,7 +57,7 @@ export function AccountManager({
     setRequest(action === "edit" ? null : { account, action });
     setEdited(action === "edit" ? account : null);
     setOpenCount((count) => count + 1);
-    setNotice("");
+    notify.clear();
     setIsOpen(true);
   };
 
@@ -67,25 +66,30 @@ export function AccountManager({
     onClose: () => setIsOpen(false),
     onDone: (message: string) => {
       setIsOpen(false);
-      setNotice(message);
+      notify.success(message);
     },
-    openerRef,
-    noticeRef,
+    /** Al botón que lo abrió o, si su cuenta cambió de lista, a la pestaña. */
+    finalFocus: () =>
+      openerRef.current?.isConnected
+        ? openerRef.current
+        : (tabsRef.current?.querySelector<HTMLElement>("[aria-current]") ??
+          null),
   };
 
   return (
     <>
-      <div className="mt-3">
-        <SavedStatus ref={noticeRef}>{notice}</SavedStatus>
-      </div>
-
       <PendingAccounts
         accounts={accounts.filter(({ status }) => status === "pending")}
         onAction={openDialog}
       />
 
-      <div className="mt-8 mb-2 flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Mostrar" className="flex gap-0.5">
+      <div className="mt-10 mb-2 flex flex-wrap items-center justify-between gap-3">
+        <div
+          ref={tabsRef}
+          role="group"
+          aria-label="Mostrar"
+          className="flex gap-0.5"
+        >
           {TABS.map((option) => (
             <button
               key={option.status}

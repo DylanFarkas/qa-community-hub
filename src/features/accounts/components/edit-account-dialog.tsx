@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef, useTransition, type RefObject } from "react";
+import { useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { TextField } from "@/components/text-field";
 import {
@@ -39,10 +39,8 @@ type EditAccountDialogProps = {
   open: boolean;
   onClose: () => void;
   onDone: (message: string) => void;
-  /** Lo abrió, y recibe el foco si se cancela. */
-  openerRef: RefObject<HTMLElement | null>;
-  /** Recibe el foco al guardar, para que se lea el aviso. */
-  noticeRef: RefObject<HTMLElement | null>;
+  /** Lo que recibe el foco al cerrarse. */
+  finalFocus: () => HTMLElement | null;
 };
 
 export function EditAccountDialog({
@@ -50,11 +48,9 @@ export function EditAccountDialog({
   open,
   onClose,
   onDone,
-  openerRef,
-  noticeRef,
+  finalFocus,
 }: EditAccountDialogProps) {
   const [isPending, startTransition] = useTransition();
-  const isDone = useRef(false);
   const { register, handleSubmit, setError, formState } =
     useForm<AccountValues>({
       resolver: zodResolver(accountSchema),
@@ -75,7 +71,6 @@ export function EditAccountDialog({
         applyActionErrors(setError, result, ["fullName", "jobTitle", "role"]);
         return;
       }
-      isDone.current = true;
       // En otra transición, para cerrar cuando la lista ya esté actualizada.
       startTransition(() =>
         onDone(`Guardaste los datos de ${values.fullName}`),
@@ -92,7 +87,7 @@ export function EditAccountDialog({
     >
       <AlertDialogContent
         className="max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)]! overflow-y-auto sm:max-w-md!"
-        finalFocus={() => (isDone.current ? noticeRef : openerRef).current}
+        finalFocus={finalFocus}
       >
         <form
           method="post"

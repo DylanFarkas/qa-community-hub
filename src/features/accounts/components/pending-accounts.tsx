@@ -15,7 +15,7 @@ export function PendingAccounts({
   return (
     <section
       aria-labelledby="pending-accounts"
-      className="mt-5 rounded-[14px] px-4 pt-4 pb-1 ring-1 ring-border ring-inset @2xl:px-5 @2xl:pt-5 @2xl:pb-2"
+      className="mt-8 rounded-[14px] px-4 pt-4 pb-1 ring-1 ring-border ring-inset @2xl:px-5 @2xl:pt-5 @2xl:pb-2"
     >
       <h2 id="pending-accounts" className="font-semibold">
         Por aprobar

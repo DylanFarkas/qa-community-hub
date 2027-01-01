@@ -1,10 +1,10 @@
 "use client";
 
 import { CheckCheckIcon } from "lucide-react";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
 import { markAllNotificationsRead } from "@/features/notifications/actions";
+import { notify } from "@/lib/notify";
 import { submitAction } from "@/lib/submit-action";
 
 /** Título de la bandeja, con el botón para marcarlas todas. */
@@ -15,18 +15,17 @@ export function InboxTitle({
   latestUnreadId?: number | null;
 }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const [error, setError] = useState<string>();
   const [isPending, startTransition] = useTransition();
 
   function markAll(upTo: number) {
     startTransition(async () => {
-      setError(undefined);
+      notify.clear();
       const result = await submitAction(() => markAllNotificationsRead(upTo));
       if (result.ok) {
         // El botón, que tenía el foco, desaparece.
         titleRef.current?.focus();
       } else {
-        setError(result.message);
+        notify.error(result.message);
       }
     });
   }
@@ -55,7 +54,6 @@ export function InboxTitle({
           Marcar todas como leídas
         </Button>
       )}
-      <FieldError className="basis-full">{error}</FieldError>
     </div>
   );
 }

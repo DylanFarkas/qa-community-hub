@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition, type RefObject } from "react";
+import { useState, useTransition } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -85,10 +85,8 @@ type AccountDialogProps = {
   open: boolean;
   onClose: () => void;
   onDone: (message: string) => void;
-  /** Lo abrió, y recibe el foco si se cancela. */
-  openerRef: RefObject<HTMLElement | null>;
-  /** Recibe el foco al terminar, porque el botón que abrió ya no existe. */
-  noticeRef: RefObject<HTMLElement | null>;
+  /** Lo que recibe el foco al cerrarse. */
+  finalFocus: () => HTMLElement | null;
 };
 
 export function AccountDialog({
@@ -96,15 +94,13 @@ export function AccountDialog({
   open,
   onClose,
   onDone,
-  openerRef,
-  noticeRef,
+  finalFocus,
 }: AccountDialogProps) {
   const { account, action } = request;
   const content = contentFor(request);
   const [error, setError] = useState<string>();
   const [password, setPassword] = useState<string>();
   const [isPending, startTransition] = useTransition();
-  const isDone = useRef(false);
 
   function confirm() {
     startTransition(async () => {
@@ -124,7 +120,6 @@ export function AccountDialog({
         setAccountStatus({ accountId: account.id, status }),
       );
       if (result.ok) {
-        isDone.current = true;
         // En otra transición, para cerrar cuando la lista ya esté actualizada.
         startTransition(() => onDone(content.done));
       } else {
@@ -144,7 +139,7 @@ export function AccountDialog({
     >
       <AlertDialogContent
         className="max-w-[calc(100%-2rem)]! sm:max-w-md!"
-        finalFocus={() => (isDone.current ? noticeRef : openerRef).current}
+        finalFocus={finalFocus}
       >
         {password ? (
           <TemporaryPassword name={account.fullName} password={password} />

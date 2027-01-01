@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
-import { SavedStatus } from "@/components/saved-status";
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
@@ -14,45 +13,31 @@ import {
   type ReplacePasswordValues,
 } from "@/features/auth/schemas";
 import { applyActionErrors } from "@/lib/apply-action-errors";
+import { notify } from "@/lib/notify";
 import { submitAction } from "@/lib/submit-action";
 
 /** Botón que se cambia por el formulario, en el mismo lugar. */
 export function ReplacePassword() {
-  const [view, setView] = useState<"idle" | "editing" | "canceled" | "saved">(
-    "idle",
-  );
+  const [view, setView] = useState<"idle" | "editing" | "closed">("idle");
 
+  if (view === "editing") {
+    return <ReplacePasswordForm onClose={() => setView("closed")} />;
+  }
   return (
-    <div className="grid justify-items-start gap-2">
-      {view === "editing" ? (
-        <ReplacePasswordForm
-          onCancel={() => setView("canceled")}
-          onSaved={() => setView("saved")}
-        />
-      ) : (
-        <Button
-          variant="outline"
-          size="lg"
-          className="px-3.5"
-          // Al cerrar el formulario, el foco vuelve aquí.
-          autoFocus={view !== "idle"}
-          onClick={() => setView("editing")}
-        >
-          Cambiar contraseña
-        </Button>
-      )}
-      <SavedStatus>{view === "saved" ? "Contraseña guardada" : ""}</SavedStatus>
-    </div>
+    <Button
+      variant="outline"
+      size="lg"
+      className="justify-self-start px-3.5"
+      // Al cerrar el formulario, el foco vuelve aquí.
+      autoFocus={view === "closed"}
+      onClick={() => setView("editing")}
+    >
+      Cambiar contraseña
+    </Button>
   );
 }
 
-function ReplacePasswordForm({
-  onCancel,
-  onSaved,
-}: {
-  onCancel: () => void;
-  onSaved: () => void;
-}) {
+function ReplacePasswordForm({ onClose }: { onClose: () => void }) {
   const [isPending, startTransition] = useTransition();
   const { register, handleSubmit, setError, formState } =
     useForm<ReplacePasswordValues>({
@@ -68,7 +53,8 @@ function ReplacePasswordForm({
         applyActionErrors(setError, result, ["currentPassword", "password"]);
         return;
       }
-      startTransition(onSaved);
+      notify.success("Contraseña guardada");
+      startTransition(onClose);
     });
   });
 
@@ -77,7 +63,7 @@ function ReplacePasswordForm({
       method="post"
       onSubmit={onSubmit}
       onKeyDown={({ key }) => {
-        if (key === "Escape" && !isPending) onCancel();
+        if (key === "Escape" && !isPending) onClose();
       }}
       noValidate
       className="grid w-full max-w-sm gap-4"
@@ -109,7 +95,7 @@ function ReplacePasswordForm({
           size="lg"
           className="px-3.5"
           disabled={isPending}
-          onClick={onCancel}
+          onClick={onClose}
         >
           Cancelar
         </Button>

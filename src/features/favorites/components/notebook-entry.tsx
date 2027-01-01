@@ -2,11 +2,11 @@
 
 import { BookmarkIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
 import { setFavorite, type FavoriteTarget } from "@/features/favorites/actions";
 import { useRemoved } from "@/features/favorites/components/removed-favorites";
+import { notify } from "@/lib/notify";
 import { submitAction } from "@/lib/submit-action";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +36,6 @@ export function NotebookEntry({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const noticeRef = useRef<HTMLParagraphElement>(null);
   const hasChanged = useRef(false);
-  const [error, setError] = useState<string>();
   const [isPending, startTransition] = useTransition();
   const titleId = `favorite-${id}`;
 
@@ -48,12 +47,12 @@ export function NotebookEntry({
 
   function change() {
     startTransition(async () => {
-      setError(undefined);
+      notify.clear();
       const result = await submitAction(() =>
         setFavorite(target, isRemoved, false),
       );
       if (!result.ok) {
-        setError(result.message);
+        notify.error(result.message);
         return;
       }
       hasChanged.current = true;
@@ -122,7 +121,6 @@ export function NotebookEntry({
           {children}
         </>
       )}
-      <FieldError className="mt-2">{error}</FieldError>
     </article>
   );
 }

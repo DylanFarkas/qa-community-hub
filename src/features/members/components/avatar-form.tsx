@@ -2,13 +2,13 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { CameraIcon, Trash2Icon } from "lucide-react";
-import { useOptimistic, useRef, useState, useTransition } from "react";
-import { SavedStatus } from "@/components/saved-status";
+import { useOptimistic, useRef, useTransition } from "react";
 import { cropToSquare } from "@/features/attachments/compress-image";
 import { setAvatar } from "@/features/members/actions";
 import { MemberAvatar } from "@/features/members/components/member-avatar";
 import { avatarUrl } from "@/features/members/paths";
 import type { ActionResult } from "@/lib/action-result";
+import { notify } from "@/lib/notify";
 import { submitAction } from "@/lib/submit-action";
 import { cn } from "@/lib/utils";
 
@@ -23,33 +23,28 @@ type AvatarFormProps = {
 
 /**
  * La fotografía propia, que se toca para cambiarla. Se guarda al elegir la
- * imagen, sin otro botón. Va en una cuadrícula: el aviso ocupa la última fila.
+ * imagen, sin otro botón. Va en una cuadrícula: mientras guarda, lo dice en la última fila.
  */
 export function AvatarForm({ member, className }: AvatarFormProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   /** El menú se abre junto a su botón, dentro del contenido de la página. */
   const portalRef = useRef<HTMLDivElement>(null);
-  const [error, setError] = useState("");
-  const [status, setStatus] = useState("");
   const [isPending, startTransition] = useTransition();
   /** La imagen elegida, mientras se guarda. */
   const [preview, setPreview] = useOptimistic<string | null>(null);
 
   function save(photo: File | null) {
-    setError("");
-    setStatus("");
+    notify.clear();
     startTransition(async () => {
       const previewUrl = photo && URL.createObjectURL(photo);
       setPreview(previewUrl);
       const result = await savePhoto(photo);
       if (previewUrl) URL.revokeObjectURL(previewUrl);
-      startTransition(() => {
-        if (result.ok) {
-          setStatus(photo ? "Fotografía guardada" : "Fotografía quitada");
-        } else {
-          setError(result.message ?? "No se pudo guardar. Inténtalo de nuevo.");
-        }
-      });
+      if (result.ok) {
+        notify.success(photo ? "Fotografía guardada" : "Fotografía quitada");
+      } else {
+        notify.error(result.message);
+      }
     });
   }
 
@@ -121,15 +116,11 @@ export function AvatarForm({ member, className }: AvatarFormProps) {
           }}
         />
       </div>
-      <div className="order-last col-span-full text-[13px]/5 *:mt-3">
-        {isPending && <p className="text-muted-foreground">Guardando…</p>}
-        <SavedStatus>{status}</SavedStatus>
-        {error && (
-          <p role="alert" className="text-destructive">
-            {error}
-          </p>
-        )}
-      </div>
+      {isPending && (
+        <p className="order-last col-span-full mt-3 text-[13px]/5 text-muted-foreground">
+          Guardando…
+        </p>
+      )}
     </>
   );
 }

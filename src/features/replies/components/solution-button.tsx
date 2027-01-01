@@ -1,10 +1,10 @@
 "use client";
 
 import { CircleCheckIcon } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
 import { setSolution } from "@/features/replies/actions";
+import { notify } from "@/lib/notify";
 import { submitAction } from "@/lib/submit-action";
 import { cn } from "@/lib/utils";
 
@@ -26,17 +26,16 @@ export function SolutionButton({
   isProminent,
   onChanged,
 }: SolutionButtonProps) {
-  const [error, setError] = useState<string>();
   const [isPending, startTransition] = useTransition();
 
   function toggle() {
     startTransition(async () => {
-      setError(undefined);
+      notify.clear();
       const result = await submitAction(() =>
         setSolution({ postId, replyId: isSolution ? null : replyId }),
       );
       if (!result.ok) {
-        setError(result.message ?? "No se pudo guardar. Inténtalo de nuevo.");
+        notify.error(result.message);
         return;
       }
       startTransition(onChanged);
@@ -44,21 +43,18 @@ export function SolutionButton({
   }
 
   return (
-    <>
-      <Button
-        variant={isProminent ? "outline" : "ghost"}
-        className={cn("text-[13px]", isProminent ? "mr-1 ml-2.5" : "font-normal")}
-        aria-disabled={isPending}
-        onClick={isPending ? undefined : toggle}
-      >
-        <CircleCheckIcon aria-hidden className="text-muted-foreground" />
-        {isPending
-          ? "Guardando…"
-          : isSolution
-            ? "Quitar solución"
-            : "Marcar como solución"}
-      </Button>
-      <FieldError className="order-last basis-full pl-2.5">{error}</FieldError>
-    </>
+    <Button
+      variant={isProminent ? "outline" : "ghost"}
+      className={cn("text-[13px]", isProminent ? "mr-1 ml-2.5" : "font-normal")}
+      aria-disabled={isPending}
+      onClick={isPending ? undefined : toggle}
+    >
+      <CircleCheckIcon aria-hidden className="text-muted-foreground" />
+      {isPending
+        ? "Guardando…"
+        : isSolution
+          ? "Quitar solución"
+          : "Marcar como solución"}
+    </Button>
   );
 }

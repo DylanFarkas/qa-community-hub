@@ -1,10 +1,10 @@
 import { Suspense } from "react";
+import { Notices } from "@/components/notices";
 import {
   Navigation,
   NavigationFallback,
 } from "@/features/navigation/components/navigation";
-
-const CONTENT_ID = "content";
+import { CONTENT_ID } from "@/lib/content-id";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -25,6 +25,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       >
         {children}
       </main>
+      <Notices />
     </div>
   );
 }
