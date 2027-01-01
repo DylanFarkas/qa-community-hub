@@ -1,0 +1,100 @@
+/*
+ * Siluetas mientras carga la página (src/components/skeleton.tsx). Entran una
+ * tras otra, respiran en cadena y un mismo brillo las recorre a todas: el
+ * fondo es del tamaño de la ventana, no de cada pieza.
+ */
+@layer components {
+  .skeleton {
+    background:
+      linear-gradient(
+          100deg,
+          transparent 38%,
+          color-mix(in oklab, var(--brand) 16%, transparent) 46%,
+          color-mix(in oklab, var(--card) 75%, transparent) 50%,
+          color-mix(in oklab, var(--brand) 16%, transparent) 54%,
+          transparent 62%
+        )
+        130vw 0 / 260vw 100vh fixed,
+      var(--muted);
+    animation: skeleton-sweep 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  [data-theme="dark"] .skeleton {
+    background-image: linear-gradient(
+      100deg,
+      transparent 38%,
+      color-mix(in oklab, var(--brand) 22%, transparent) 46%,
+      oklch(1 0 0 / 14%) 50%,
+      color-mix(in oklab, var(--brand) 22%, transparent) 54%,
+      transparent 62%
+    );
+  }
+
+  /* La espera es para que, si la página llega enseguida, no se alcancen a ver. */
+  .loading > * {
+    --delay: calc(150ms + var(--order, 0) * 70ms);
+    animation:
+      skeleton-rise 450ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay) backwards,
+      skeleton-breathe 1.5s ease-in-out calc(var(--delay) + 450ms) infinite;
+  }
+  .loading > .skeleton {
+    animation:
+      skeleton-rise 450ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay) backwards,
+      skeleton-breathe 1.5s ease-in-out calc(var(--delay) + 450ms) infinite,
+      skeleton-sweep 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+  .loading > :nth-child(2) {
+    --order: 1;
+  }
+  .loading > :nth-child(3) {
+    --order: 2;
+  }
+  .loading > :nth-child(4) {
+    --order: 3;
+  }
+  .loading > :nth-child(5) {
+    --order: 4;
+  }
+  .loading > :nth-child(n + 6) {
+    --order: 5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      background: var(--muted);
+      animation: none;
+    }
+    .loading > *,
+    .loading > .skeleton {
+      animation: skeleton-fade 200ms 150ms backwards;
+    }
+  }
+}
+
+@keyframes skeleton-sweep {
+  from {
+    background-position: 130vw 0, 0 0;
+  }
+  to {
+    background-position: -130vw 0, 0 0;
+  }
+}
+
+@keyframes skeleton-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes skeleton-breathe {
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes skeleton-fade {
+  from {
+    opacity: 0;
+  }
+}

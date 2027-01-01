@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { DetailsSkeleton, Loading, Skeleton } from "@/components/skeleton";
 import { cn } from "@/lib/utils";
 
 /** Ancho cómodo para leer, centrado en la hoja. */
@@ -31,26 +32,25 @@ export function PostSheet({
 export function PostSheetSkeleton() {
   return (
     <PostSheet>
-      <div className={cn(PAPER_CLASS, "pt-20")}>
-        <p className="sr-only">Cargando…</p>
-        <div aria-hidden className="flex flex-col gap-4">
-          <div className="h-7 w-4/5 rounded-full bg-muted" />
-          <div className="mt-4 h-3 w-full rounded-full bg-muted" />
-          <div className="h-3 w-full rounded-full bg-muted" />
-          <div className="h-3 w-2/3 rounded-full bg-muted" />
+      <Loading className={cn(PAPER_CLASS, "pt-20 @4xl:pt-22")}>
+        <Skeleton className="h-7 w-full @4xl:h-8" />
+        <Skeleton className="mt-3 h-7 w-3/5 @4xl:h-8" />
+        <div className="mt-10 flex flex-col gap-3.5">
+          <Skeleton className="h-3.5 w-full" />
+          <Skeleton className="h-3.5 w-11/12" />
+          <Skeleton className="h-3.5 w-2/3" />
         </div>
-      </div>
-      <div
-        aria-hidden
-        className="hidden flex-col gap-5 border-l px-5 py-7 @4xl:row-span-2 @4xl:flex"
-      >
-        {[0, 1, 2, 3].map((index) => (
-          <div key={index} className="flex gap-8">
-            <div className="h-3 w-14 rounded-full bg-muted" />
-            <div className="h-3 w-28 rounded-full bg-muted" />
-          </div>
-        ))}
-      </div>
+        <Skeleton className="mt-8 h-36 w-full rounded-xl" />
+        <div className="mt-10 flex items-center gap-3 border-t pt-8">
+          <Skeleton className="size-9 shrink-0 rounded-full" />
+          <Skeleton className="h-3.5 w-36" />
+        </div>
+        <div className="mt-4 flex flex-col gap-3.5 pl-12">
+          <Skeleton className="h-3.5 w-full" />
+          <Skeleton className="h-3.5 w-1/2" />
+        </div>
+      </Loading>
+      <DetailsSkeleton />
     </PostSheet>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { Loading, WritingSkeleton } from "@/components/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { HOME_PATH } from "@/features/auth/paths";
 import { requireActiveUser } from "@/features/auth/session";
@@ -21,13 +22,11 @@ export default function FavoritesPage({ searchParams }: Props) {
     <Suspense
       fallback={
         <NotebookSheet>
-          <p className="sr-only">Cargando…</p>
-          <div aria-hidden className="flex flex-col gap-4 pt-14">
-            <div className="h-5 w-3/5 rounded-full bg-muted" />
-            <div className="mt-2 h-3 w-full rounded-full bg-muted" />
-            <div className="h-3 w-full rounded-full bg-muted" />
-            <div className="h-3 w-2/3 rounded-full bg-muted" />
-          </div>
+          <Loading className="divide-y divide-sidebar-border pt-16">
+            <WritingSkeleton />
+            <WritingSkeleton />
+            <WritingSkeleton />
+          </Loading>
         </NotebookSheet>
       }
     >

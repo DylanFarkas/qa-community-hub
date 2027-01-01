@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { TabsSkeleton } from "@/components/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser } from "@/features/auth/session";
 import { listMembers } from "@/features/members/queries";
@@ -32,8 +33,9 @@ export default function HomePage({ searchParams }: Props) {
           <>
             <div
               aria-hidden
-              className="mb-13 h-13 rounded-[14px] bg-card ring-1 ring-sidebar-border"
+              className="h-13 rounded-[14px] bg-card ring-1 ring-sidebar-border"
             />
+            <TabsSkeleton widths={["w-16", "w-24", "w-32", "w-24"]} />
             <PostFeedSkeleton />
           </>
         }

@@ -1,16 +1,18 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireActiveUser } from "@/features/auth/session";
-import { MemberSheet } from "@/features/members/components/member-sheet";
+import {
+  MemberSheet,
+  MemberSheetSkeleton,
+} from "@/features/members/components/member-sheet";
 import { getMember, getParticipation } from "@/features/members/queries";
-import { PostSheetSkeleton } from "@/features/posts/components/post-sheet";
 
 type Props = LayoutProps<"/members/[username]">;
 
 /** La hoja sigue ahí al pasar de sus publicaciones a sus respuestas. */
 export default function MemberLayout(props: Props) {
   return (
-    <Suspense fallback={<PostSheetSkeleton />}>
+    <Suspense fallback={<MemberSheetSkeleton />}>
       <MemberProfile {...props} />
     </Suspense>
   );

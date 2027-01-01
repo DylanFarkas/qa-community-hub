@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
 import { Detail, DetailsPanel } from "@/components/details-panel";
+import {
+  DetailsSkeleton,
+  Loading,
+  Skeleton,
+  TabsSkeleton,
+  WritingSkeleton,
+} from "@/components/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ReplacePassword } from "@/features/auth/components/replace-password";
 import { AvatarForm } from "@/features/members/components/avatar-form";
@@ -114,6 +121,29 @@ export function MemberSheet({
       <div className={cn(PAPER_CLASS, "pt-5 pb-28 md:pb-16 @4xl:col-start-1 @4xl:pt-2")}>
         {children}
       </div>
+    </PostSheet>
+  );
+}
+
+/** Reserva el lugar del perfil mientras llega. */
+export function MemberSheetSkeleton() {
+  return (
+    <PostSheet as="section">
+      <div className={PAPER_CLASS}>
+        <Loading className="flex items-center gap-4 pt-6 pb-6 @2xl:gap-5 @4xl:pt-10">
+          <Skeleton className={cn("shrink-0 rounded-full", AVATAR_CLASS)} />
+          <div className="flex flex-1 flex-col gap-3">
+            <Skeleton className="h-6 w-3/5 @2xl:h-8" />
+            <Skeleton className="h-4 w-2/5" />
+          </div>
+        </Loading>
+        <TabsSkeleton widths={["w-32", "w-28"]} className="pt-5 @4xl:pt-2" />
+        <Loading className="divide-y divide-sidebar-border">
+          <WritingSkeleton />
+          <WritingSkeleton />
+        </Loading>
+      </div>
+      <DetailsSkeleton />
     </PostSheet>
   );
 }

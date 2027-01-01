@@ -5,6 +5,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Pager } from "@/components/pager";
+import {
+  Loading,
+  TabsSkeleton,
+  WritingSkeleton,
+} from "@/components/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser } from "@/features/auth/session";
 import { WritingList } from "@/features/members/components/writing-list";
@@ -36,12 +41,12 @@ export default function MemberPage(props: Props) {
     <Suspense
       fallback={
         <>
-          <p className="sr-only">Cargando…</p>
-          <div aria-hidden className="flex flex-col gap-4 pt-14">
-            <div className="h-5 w-3/5 rounded-full bg-muted" />
-            <div className="h-3 w-full rounded-full bg-muted" />
-            <div className="h-3 w-2/3 rounded-full bg-muted" />
-          </div>
+          <TabsSkeleton widths={["w-32", "w-28"]} />
+          <Loading className="divide-y divide-sidebar-border">
+            <WritingSkeleton />
+            <WritingSkeleton />
+            <WritingSkeleton />
+          </Loading>
         </>
       }
     >

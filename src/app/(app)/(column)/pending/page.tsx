@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { TabsSkeleton } from "@/components/skeleton";
 import { requireActiveUser } from "@/features/auth/session";
 import { PostFeed } from "@/features/posts/components/post-feed";
 import { PostFeedSkeleton } from "@/features/posts/components/post-feed-skeleton";
@@ -33,9 +34,10 @@ export default function PendingPage({ searchParams }: Props) {
       </div>
       <Suspense
         fallback={
-          <div className="pt-14">
+          <>
+            <TabsSkeleton widths={["w-44", "w-44"]} />
             <PostFeedSkeleton />
-          </div>
+          </>
         }
       >
         <PendingQuestions searchParams={searchParams} />

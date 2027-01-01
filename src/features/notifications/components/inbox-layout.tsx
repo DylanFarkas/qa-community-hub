@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Pane, PANES_PAGE_CLASS } from "@/components/pane";
+import { Loading, Skeleton, TabsSkeleton } from "@/components/skeleton";
 import { cn } from "@/lib/utils";
 
 /**
@@ -61,19 +62,18 @@ export function InboxSkeleton({ title }: { title: ReactNode }) {
       isReading={false}
       list={
         <>
-          <InboxHeader title={title} tabs={<div aria-hidden className="h-9" />} />
-          <p className="sr-only">Cargando…</p>
-          <div aria-hidden className="flex flex-col gap-7 px-5 py-5">
-            {[0, 1, 2, 3, 4].map((index) => (
+          <InboxHeader title={title} tabs={<TabsSkeleton widths={["w-18", "w-20"]} />} />
+          <Loading className="flex flex-col gap-7 px-5 py-5">
+            {[0, 1, 2, 3, 4, 5].map((index) => (
               <div key={index} className="flex items-center gap-3">
-                <div className="size-8 shrink-0 rounded-full bg-muted" />
+                <Skeleton className="size-8 shrink-0 rounded-full" />
                 <div className="flex flex-1 flex-col gap-2.5">
-                  <div className="h-2.5 w-3/5 rounded-full bg-muted" />
-                  <div className="h-2.5 w-4/5 rounded-full bg-muted" />
+                  <Skeleton className="h-3 w-3/5" />
+                  <Skeleton className="h-3 w-4/5" />
                 </div>
               </div>
             ))}
-          </div>
+          </Loading>
         </>
       }
     >
