@@ -18,7 +18,7 @@ export async function WaitingQuestion() {
       href={postPath(oldest.id)}
       className="mx-3 mt-2 mb-3 block w-58 shrink-0 rounded-xl p-3 text-sm ring-1 ring-sidebar-border transition-[background-color,opacity] outline-none ring-inset hover:bg-sidebar-hover focus-visible:ring-2 focus-visible:ring-ring rail:invisible rail:opacity-0 [@media(max-height:720px)]:hidden"
     >
-      <span className="flex items-center gap-2 text-[13px] text-status-pending">
+      <span className="flex items-center gap-2 text-[0.8125rem] text-status-pending">
         <ClockIcon aria-hidden className="size-4 stroke-[1.75]" />
         {formatElapsed(oldest.createdAt, now)} sin respuesta
         <ArrowRightIcon

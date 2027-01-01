@@ -50,8 +50,8 @@ export function PostDetails({
       label="Detalles de la publicación"
       summary={
         <>
-          <MemberAvatar member={post.author} className="size-9 text-[13px]" />
-          <span className="min-w-0 text-[13px]/5 text-muted-foreground">
+          <MemberAvatar member={post.author} className="size-9 text-[0.8125rem]" />
+          <span className="min-w-0 text-[0.8125rem]/5 text-muted-foreground">
             <span className="block truncate">
               <span className="text-sm font-medium text-foreground">
                 {post.author.fullName}
@@ -77,12 +77,12 @@ export function PostDetails({
           <span className="flex gap-2">
             <MemberAvatar
               member={post.author}
-              className="-my-0.5 size-6 text-[10px]"
+              className="-my-0.5 size-6 text-[0.625rem]"
             />
             <span className="min-w-0">
               <MemberLink member={post.author} />
               {post.author.jobTitle && (
-                <span className="block text-[13px]/[18px] text-muted-foreground">
+                <span className="block text-[0.8125rem]/[1.125rem] text-muted-foreground">
                   {post.author.jobTitle}
                 </span>
               )}
@@ -110,11 +110,11 @@ export function PostDetails({
                 <MemberAvatar
                   key={member.id}
                   member={member}
-                  className="size-6 text-[10px]"
+                  className="size-6 text-[0.625rem]"
                 />
               ))}
               {participants.length > MAX_AVATARS && (
-                <span className="ml-1 text-[13px] text-muted-foreground">
+                <span className="ml-1 text-[0.8125rem] text-muted-foreground">
                   +{participants.length - MAX_AVATARS}
                 </span>
               )}
@@ -169,7 +169,7 @@ export function PostDetails({
         )}
         {isAuthor && !hasReplies && <DeletePostButton postId={post.id} />}
         {isAuthor && hasReplies && (
-          <p className="px-2.5 py-1 text-[13px]/[18px] text-muted-foreground">
+          <p className="px-2.5 py-1 text-[0.8125rem]/[1.125rem] text-muted-foreground">
             No puedes eliminarla porque ya tiene respuestas
           </p>
         )}

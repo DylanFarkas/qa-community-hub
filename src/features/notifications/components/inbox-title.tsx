@@ -43,7 +43,7 @@ export function InboxTitle({
         <Button
           variant="ghost"
           size="lg"
-          className="-mr-2.5 text-[13px] font-normal md:mr-0"
+          className="-mr-2.5 text-[0.8125rem] font-normal md:mr-0"
           aria-disabled={isPending}
           onClick={isPending ? undefined : () => markAll(latestUnreadId)}
         >

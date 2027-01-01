@@ -24,7 +24,7 @@ export function AttachmentsButton({
       title={HELP}
       className="relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:pointer-events-none has-disabled:opacity-50"
     >
-      <PaperclipIcon aria-hidden className="size-[18px] stroke-[1.75]" />
+      <PaperclipIcon aria-hidden className="size-4.5 stroke-[1.75]" />
       <input
         type="file"
         multiple

@@ -38,7 +38,7 @@ export function DetailsPanel({
           <ChevronDownIcon
             aria-hidden
             className={cn(
-              "ml-auto size-[18px] shrink-0 stroke-[1.75] text-muted-foreground transition-transform",
+              "ml-auto size-4.5 shrink-0 stroke-[1.75] text-muted-foreground transition-transform",
               isOpen && "rotate-180",
             )}
           />
@@ -71,7 +71,7 @@ export function Detail({
         className,
       )}
     >
-      <dt className="text-[13px]/5 text-muted-foreground">{label}</dt>
+      <dt className="text-[0.8125rem]/5 text-muted-foreground">{label}</dt>
       <dd className="min-w-0 wrap-anywhere">{children}</dd>
     </div>
   );

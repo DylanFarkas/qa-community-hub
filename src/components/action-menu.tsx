@@ -70,7 +70,7 @@ export function ActionMenuItem({
   return (
     <Menu.Item
       className={cn(
-        "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 outline-none select-none [&>svg]:size-[18px] [&>svg]:stroke-[1.75]",
+        "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 outline-none select-none [&>svg]:size-4.5 [&>svg]:stroke-[1.75]",
         isDestructive
           ? "text-destructive data-highlighted:bg-destructive/10"
           : "data-highlighted:bg-muted [&>svg]:text-muted-foreground",

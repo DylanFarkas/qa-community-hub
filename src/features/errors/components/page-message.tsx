@@ -24,10 +24,10 @@ export function PageMessage({
           drawing={drawing}
           className="mb-10 h-auto w-full overflow-visible"
         />
-        <h1 className="text-[26px]/[34px] font-semibold tracking-[-0.01em] text-balance">
+        <h1 className="text-[1.625rem]/[2.125rem] font-semibold tracking-[-0.01em] text-balance">
           {title}
         </h1>
-        <p className="mt-2 max-w-105 text-[15px]/6 text-pretty text-muted-foreground">
+        <p className="mt-2 max-w-105 text-[0.9375rem]/6 text-pretty text-muted-foreground">
           {description}
         </p>
         <div className="mt-6 flex flex-wrap gap-2">{children}</div>

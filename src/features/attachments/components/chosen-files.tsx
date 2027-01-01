@@ -23,7 +23,7 @@ export function ChosenFiles({
       {files.map((selected) => (
         <li
           key={selected.key}
-          className="flex h-13 max-w-full items-center gap-2.5 rounded-xl bg-muted p-1.5 text-[13px]/[18px]"
+          className="flex h-13 max-w-full items-center gap-2.5 rounded-xl bg-muted p-1.5 text-[0.8125rem]/[1.125rem]"
         >
           <span className="grid h-10 w-14 shrink-0 place-items-center overflow-hidden rounded-md bg-card text-muted-foreground">
             {isImageName(selected.name) ? (
@@ -35,7 +35,7 @@ export function ChosenFiles({
             ) : (
               <FileTextIcon
                 aria-hidden
-                className="size-[18px] stroke-[1.75]"
+                className="size-4.5 stroke-[1.75]"
               />
             )}
           </span>

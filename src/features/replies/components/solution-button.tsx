@@ -45,7 +45,7 @@ export function SolutionButton({
   return (
     <Button
       variant={isProminent ? "outline" : "ghost"}
-      className={cn("text-[13px]", isProminent ? "mr-1 ml-2.5" : "font-normal")}
+      className={cn("text-[0.8125rem]", isProminent ? "mr-1 ml-2.5" : "font-normal")}
       aria-disabled={isPending}
       onClick={isPending ? undefined : toggle}
     >

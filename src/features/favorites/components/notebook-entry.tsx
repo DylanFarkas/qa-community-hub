@@ -93,7 +93,7 @@ export function NotebookEntry({
           <div className="flex items-start gap-3">
             <h3
               id={titleId}
-              className="min-w-0 flex-1 pt-1 text-[17px]/6 font-semibold tracking-[-0.005em] text-balance wrap-anywhere @2xl:text-[19px]/7"
+              className="min-w-0 flex-1 pt-1 text-[1.0625rem]/6 font-semibold tracking-[-0.005em] text-balance wrap-anywhere @2xl:text-[1.1875rem]/7"
             >
               <Link
                 href={path}
@@ -112,7 +112,7 @@ export function NotebookEntry({
               <BookmarkIcon
                 aria-hidden
                 className={cn(
-                  "size-[18px] fill-current stroke-[1.75] text-brand transition-opacity",
+                  "size-4.5 fill-current stroke-[1.75] text-brand transition-opacity",
                   isPending && "opacity-40",
                 )}
               />

@@ -68,7 +68,7 @@ export function SignUpForm() {
           {...register("password")}
         />
         <FieldError>{errors.root?.serverError?.message}</FieldError>
-        <Button type="submit" className="h-11 w-full rounded-full text-[15px]" disabled={isBusy}>
+        <Button type="submit" className="h-11 w-full rounded-full text-[0.9375rem]" disabled={isBusy}>
           {isBusy ? "Creando la cuenta…" : "Crear cuenta"}
         </Button>
       </FieldGroup>

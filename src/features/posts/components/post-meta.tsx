@@ -32,7 +32,7 @@ export function PostStatus({
   return (
     <span
       className={cn(
-        "inline-flex items-start gap-1.5 align-top text-[13px]/5",
+        "inline-flex items-start gap-1.5 align-top text-[0.8125rem]/5",
         className,
       )}
     >

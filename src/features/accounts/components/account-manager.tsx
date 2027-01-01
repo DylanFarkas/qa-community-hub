@@ -99,7 +99,7 @@ export function AccountManager({
               className={TAB_CLASS}
             >
               {option.label}
-              <span className="text-[13px] font-normal tabular-nums opacity-75">
+              <span className="text-[0.8125rem] font-normal tabular-nums opacity-75">
                 {found.filter(({ status }) => status === option.status).length}
               </span>
             </button>
@@ -108,7 +108,7 @@ export function AccountManager({
         <div className="relative w-full @2xl:w-60">
           <SearchIcon
             aria-hidden
-            className="pointer-events-none absolute top-2.25 left-3 size-[18px] stroke-[1.75] text-muted-foreground"
+            className="pointer-events-none absolute top-2.25 left-3 size-4.5 stroke-[1.75] text-muted-foreground"
           />
           <input
             type="search"

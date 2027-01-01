@@ -13,7 +13,7 @@ export function ThemeSwitch() {
 
   return (
     <div className="flex h-11 items-center gap-3 pr-1 pl-[11px] text-sidebar-muted">
-      <SunMoonIcon aria-hidden className="size-[18px] stroke-[1.75]" />
+      <SunMoonIcon aria-hidden className="size-4.5 stroke-[1.75]" />
       Tema
       <div
         role="group"

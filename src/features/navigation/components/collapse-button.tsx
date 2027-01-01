@@ -19,7 +19,7 @@ export function CollapseButton() {
         }
         className="grid size-10 shrink-0 place-items-center rounded-[10px] text-sidebar-muted transition-colors outline-none hover:bg-sidebar-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
-        <Icon aria-hidden className="size-[18px] stroke-[1.75]" />
+        <Icon aria-hidden className="size-4.5 stroke-[1.75]" />
       </button>
     </RailTooltip>
   );

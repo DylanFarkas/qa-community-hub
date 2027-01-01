@@ -59,7 +59,7 @@ export function Sidebar({
         <CollapseButton />
         <Link
           href={HOME_PATH}
-          className="rounded-md px-1 text-[15px] font-medium whitespace-nowrap text-sidebar-foreground transition-[opacity,visibility] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring rail:invisible rail:opacity-0"
+          className="rounded-md px-1 text-[0.9375rem] font-medium whitespace-nowrap text-sidebar-foreground transition-[opacity,visibility] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring rail:invisible rail:opacity-0"
         >
           Calidosos QA Hub
         </Link>
@@ -73,7 +73,7 @@ export function Sidebar({
           >
             <SquarePenIcon
               aria-hidden
-              className="size-[18px] shrink-0 stroke-[1.75]"
+              className="size-4.5 shrink-0 stroke-[1.75]"
             />
             <span className={LABEL_CLASS}>Nueva publicación</span>
           </Link>

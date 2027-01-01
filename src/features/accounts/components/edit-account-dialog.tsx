@@ -130,7 +130,7 @@ export function EditAccountDialog({
                 />
                 <span>
                   <span className="block font-medium">{label}</span>
-                  <span className="block text-[13px]/5 text-muted-foreground">
+                  <span className="block text-[0.8125rem]/5 text-muted-foreground">
                     {description}
                   </span>
                 </span>

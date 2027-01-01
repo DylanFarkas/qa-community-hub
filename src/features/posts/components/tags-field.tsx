@@ -66,7 +66,7 @@ export function TagsField({
               {tags.map((tag) => (
                 <li
                   key={tag}
-                  className="flex min-h-7 max-w-full items-center rounded-md bg-muted pl-2.5 text-[13px]/5 text-foreground"
+                  className="flex min-h-7 max-w-full items-center rounded-md bg-muted pl-2.5 text-[0.8125rem]/5 text-foreground"
                 >
                   <span className="min-w-0 wrap-anywhere">{tag}</span>
                   <button

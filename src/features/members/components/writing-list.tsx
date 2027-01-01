@@ -22,7 +22,7 @@ export function WritingList({
     <ul aria-label={label} className="divide-y divide-sidebar-border">
       {items.map(({ id, href, title, text, meta }) => (
         <li key={id} className="group relative py-5">
-          <h2 className="text-[17px]/6 font-semibold text-balance wrap-anywhere">
+          <h2 className="text-[1.0625rem]/6 font-semibold text-balance wrap-anywhere">
             {/* El enlace ocupa toda la fila. */}
             <Link
               href={href}
@@ -32,11 +32,11 @@ export function WritingList({
             </Link>
           </h2>
           {text && (
-            <p className="mt-1 line-clamp-2 text-[15px]/6 text-pretty wrap-anywhere text-foreground/80">
+            <p className="mt-1 line-clamp-2 text-[0.9375rem]/6 text-pretty wrap-anywhere text-foreground/80">
               {text}
             </p>
           )}
-          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]/5 text-muted-foreground">
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem]/5 text-muted-foreground">
             {meta}
           </p>
         </li>

@@ -20,7 +20,7 @@ export function PendingAccounts({
       <h2 id="pending-accounts" className="font-semibold">
         Por aprobar
       </h2>
-      <p className="text-[13px]/5 text-pretty text-muted-foreground">
+      <p className="text-[0.8125rem]/5 text-pretty text-muted-foreground">
         Confirma por Teams que el correo es de esa persona. La aplicación no lo
         verifica
       </p>
@@ -33,11 +33,11 @@ export function PendingAccounts({
             <MemberAvatar member={account} className="size-9 text-xs" />
             <div className="min-w-0 flex-1 text-sm/5">
               <p className="font-medium wrap-anywhere">{account.fullName}</p>
-              <p className="text-[13px]/5 wrap-anywhere text-muted-foreground">
+              <p className="text-[0.8125rem]/5 wrap-anywhere text-muted-foreground">
                 {account.email}
               </p>
             </div>
-            <p className="shrink-0 text-[13px] text-muted-foreground @2xl:mr-3">
+            <p className="shrink-0 text-[0.8125rem] text-muted-foreground @2xl:mr-3">
               <span className="sr-only">Se registró el </span>
               {account.registeredOn}
             </p>

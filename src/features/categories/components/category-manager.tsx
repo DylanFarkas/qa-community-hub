@@ -125,7 +125,7 @@ function CategoryRow({
           {name}
         </span>
         {!isActive && (
-          <span className="block text-[13px]/5 text-muted-foreground">
+          <span className="block text-[0.8125rem]/5 text-muted-foreground">
             Desactivada
           </span>
         )}

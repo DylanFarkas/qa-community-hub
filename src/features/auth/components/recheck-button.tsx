@@ -13,7 +13,7 @@ export function RecheckButton() {
   return (
     <>
       <Button
-        className="h-11 w-full rounded-full text-[15px]"
+        className="h-11 w-full rounded-full text-[0.9375rem]"
         disabled={isPending}
         onClick={() => {
           setHasChecked(true);
@@ -24,7 +24,7 @@ export function RecheckButton() {
       </Button>
       <p
         role="status"
-        className="order-last text-center text-[13px]/5 text-muted-foreground"
+        className="order-last text-center text-[0.8125rem]/5 text-muted-foreground"
       >
         {hasChecked && !isPending ? "Todavía no la han aprobado" : ""}
       </p>

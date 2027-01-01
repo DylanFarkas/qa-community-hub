@@ -39,7 +39,7 @@ export function LongContent({ children }: { children: ReactNode }) {
       {isLong && (
         <Button
           variant="ghost"
-          className="mt-2 -ml-2.5 text-[13px] font-normal text-link hover:text-link"
+          className="mt-2 -ml-2.5 text-[0.8125rem] font-normal text-link hover:text-link"
           aria-expanded={isExpanded}
           onClick={() => setIsExpanded(!isExpanded)}
         >

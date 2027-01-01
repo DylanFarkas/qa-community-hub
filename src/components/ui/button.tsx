@@ -31,7 +31,7 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
-        row: "h-9 w-full justify-start gap-2.5 px-2.5 font-normal [&_svg]:stroke-[1.75] [&_svg:not([class*='size-'])]:size-[18px]",
+        row: "h-9 w-full justify-start gap-2.5 px-2.5 font-normal [&_svg]:stroke-[1.75] [&_svg:not([class*='size-'])]:size-4.5",
       },
     },
     defaultVariants: {

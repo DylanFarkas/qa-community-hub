@@ -30,7 +30,7 @@ type MemberSheetProps = {
   children: ReactNode;
 };
 
-const AVATAR_CLASS = "size-18 text-2xl @2xl:size-20 @2xl:text-[26px]";
+const AVATAR_CLASS = "size-18 text-2xl @2xl:size-20 @2xl:text-[1.625rem]";
 
 /** El perfil de una persona; en el propio, también lo de su cuenta. */
 export function MemberSheet({
@@ -56,7 +56,7 @@ export function MemberSheet({
           <MemberAvatar member={member} className={AVATAR_CLASS} />
         )}
         <div>
-          <h1 className="text-[22px]/7 font-semibold tracking-tight wrap-anywhere @2xl:text-[32px]/10 @2xl:tracking-[-0.015em]">
+          <h1 className="text-[1.375rem]/7 font-semibold tracking-tight wrap-anywhere @2xl:text-[2rem]/10 @2xl:tracking-[-0.015em]">
             {member.fullName}
           </h1>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground empty:hidden @2xl:text-base">
@@ -101,11 +101,11 @@ export function MemberSheet({
               Cuenta
             </h2>
             <dl className="text-sm/5">
-              <dt className="text-[13px]/5 text-muted-foreground">Correo</dt>
+              <dt className="text-[0.8125rem]/5 text-muted-foreground">Correo</dt>
               <dd className="wrap-anywhere">{ownEmail}</dd>
             </dl>
             <ReplacePassword />
-            <p className="text-[13px]/[18px] text-muted-foreground">
+            <p className="text-[0.8125rem]/[1.125rem] text-muted-foreground">
               Tu nombre lo cambia un administrador
             </p>
           </section>

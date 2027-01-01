@@ -112,7 +112,7 @@ export function ReplyForm<T>({
         aria-invalid={Boolean(errors.body)}
         aria-describedby={`${id}-help ${id}-warning ${id}-error`}
         className={cn(
-          "max-h-96 resize-none rounded-[14px] border-0 bg-transparent px-4 py-3 text-base/6 focus-visible:ring-0 aria-invalid:ring-0 md:text-[15px]/6 dark:bg-transparent",
+          "max-h-96 resize-none rounded-[14px] border-0 bg-transparent px-4 py-3 text-base/6 focus-visible:ring-0 aria-invalid:ring-0 md:text-[0.9375rem]/6 dark:bg-transparent",
           isOpen ? "min-h-21" : "min-h-12",
         )}
         {...register("body")}
@@ -131,7 +131,7 @@ export function ReplyForm<T>({
           <p
             id={`${id}-help`}
             className={cn(
-              "min-w-0 text-[13px]/[18px] text-muted-foreground",
+              "min-w-0 text-[0.8125rem]/[1.125rem] text-muted-foreground",
               onCancel && "hidden @md:block",
             )}
           >
@@ -157,7 +157,7 @@ export function ReplyForm<T>({
         </div>
         <p
           id={`${id}-warning`}
-          className="border-t border-sidebar-border px-4 py-2 text-[13px]/[18px] text-muted-foreground"
+          className="border-t border-sidebar-border px-4 py-2 text-[0.8125rem]/[1.125rem] text-muted-foreground"
         >
           Sin datos de clientes, credenciales ni información interna del banco
         </p>

@@ -78,7 +78,7 @@ export function MarkdownToolbar({
               onClick={() => apply(format)}
               className="grid h-9 w-8 place-items-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-50 @sm:w-9"
             >
-              <Icon aria-hidden className="size-[18px] stroke-[1.75]" />
+              <Icon aria-hidden className="size-4.5 stroke-[1.75]" />
             </Toolbar.Button>
           ))}
         </Toolbar.Group>

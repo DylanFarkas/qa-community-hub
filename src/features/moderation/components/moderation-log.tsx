@@ -36,7 +36,7 @@ export function ModerationLog({ actions }: { actions: ModerationAction[] }) {
                 aria-hidden
                 className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"
               >
-                <Icon className="size-[18px] stroke-[1.75]" />
+                <Icon className="size-4.5 stroke-[1.75]" />
               </span>
               <div className="min-w-0 wrap-anywhere">
                 <p>
@@ -57,7 +57,7 @@ export function ModerationLog({ actions }: { actions: ModerationAction[] }) {
                 <p className="mt-1 whitespace-pre-line text-foreground/80">
                   {reason}
                 </p>
-                <p className="mt-1 text-[13px]/5 text-muted-foreground">
+                <p className="mt-1 text-[0.8125rem]/5 text-muted-foreground">
                   {moderator && `${moderator.fullName} · `}
                   <time dateTime={createdAt}>{formatDateTime(createdAt)}</time>
                 </p>

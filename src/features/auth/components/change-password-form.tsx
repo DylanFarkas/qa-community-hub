@@ -50,7 +50,7 @@ export function ChangePasswordForm() {
           {...register("password")}
         />
         <FieldError>{errors.root?.serverError?.message}</FieldError>
-        <Button type="submit" className="h-11 w-full rounded-full text-[15px]" disabled={isBusy}>
+        <Button type="submit" className="h-11 w-full rounded-full text-[0.9375rem]" disabled={isBusy}>
           {isBusy ? "Guardando…" : "Guardar y continuar"}
         </Button>
       </FieldGroup>

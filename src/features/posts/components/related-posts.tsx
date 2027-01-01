@@ -18,7 +18,7 @@ export async function RelatedPosts({
 
   return (
     <section className={className}>
-      <h2 className="text-lg/6 font-semibold @4xl:text-[13px]/5 @4xl:font-medium">
+      <h2 className="text-lg/6 font-semibold @4xl:text-[0.8125rem]/5 @4xl:font-medium">
         Relacionadas
       </h2>
       <ul

@@ -30,7 +30,7 @@ export function AccountIdentity({
           {fullName}
         </span>
         {jobTitle && (
-          <span className="block truncate text-[13px] text-sidebar-muted">
+          <span className="block truncate text-[0.8125rem] text-sidebar-muted">
             {jobTitle}
           </span>
         )}

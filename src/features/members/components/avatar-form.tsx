@@ -13,7 +13,7 @@ import { submitAction } from "@/lib/submit-action";
 import { cn } from "@/lib/utils";
 
 const ITEM_CLASS =
-  "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-muted [&>svg]:size-[18px] [&>svg]:stroke-[1.75] [&>svg]:text-muted-foreground";
+  "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-muted [&>svg]:size-4.5 [&>svg]:stroke-[1.75] [&>svg]:text-muted-foreground";
 
 type AvatarFormProps = {
   member: { fullName: string; avatarPath: string | null };
@@ -96,7 +96,7 @@ export function AvatarForm({ member, className }: AvatarFormProps) {
                     Quitar fotografía
                   </Menu.Item>
                 )}
-                <p className="px-2.5 py-2 text-[13px]/[18px] text-muted-foreground">
+                <p className="px-2.5 py-2 text-[0.8125rem]/[1.125rem] text-muted-foreground">
                   La ve todo el equipo. Se recorta al centro
                 </p>
               </Menu.Popup>
@@ -117,7 +117,7 @@ export function AvatarForm({ member, className }: AvatarFormProps) {
         />
       </div>
       {isPending && (
-        <p className="order-last col-span-full mt-3 text-[13px]/5 text-muted-foreground">
+        <p className="order-last col-span-full mt-3 text-[0.8125rem]/5 text-muted-foreground">
           Guardando…
         </p>
       )}

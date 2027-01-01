@@ -31,13 +31,13 @@ export function Notices() {
           <CircleCheckIcon
             aria-hidden
             // Los colores del otro tema, porque la pastilla va al contrario.
-            className="size-[18px] stroke-[1.75] text-[oklch(0.8_0.13_150)] dark:text-[oklch(0.46_0.11_150)]"
+            className="size-4.5 stroke-[1.75] text-[oklch(0.8_0.13_150)] dark:text-[oklch(0.46_0.11_150)]"
           />
         ),
         error: (
           <CircleAlertIcon
             aria-hidden
-            className="size-[18px] stroke-[1.75] text-[oklch(0.78_0.13_22)] dark:text-[oklch(0.505_0.213_27.5)]"
+            className="size-4.5 stroke-[1.75] text-[oklch(0.78_0.13_22)] dark:text-[oklch(0.505_0.213_27.5)]"
           />
         ),
         close: <XIcon aria-hidden className="size-4 stroke-[1.75]" />,

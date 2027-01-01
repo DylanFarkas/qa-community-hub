@@ -28,7 +28,7 @@ export function AccountTable({
   return (
     <table aria-label={label} className="w-full text-left text-sm/5">
       <thead className="sr-only @2xl:not-sr-only @2xl:table-header-group">
-        <tr className="text-[13px] text-muted-foreground *:h-10 *:pr-4 *:font-normal">
+        <tr className="text-[0.8125rem] text-muted-foreground *:h-10 *:pr-4 *:font-normal">
           <th scope="col">Persona</th>
           <th scope="col" className="hidden @2xl:table-cell">
             Correo
@@ -83,7 +83,7 @@ function AccountRow({
           <MemberAvatar member={account} className="size-9 text-xs" />
           <div className="min-w-0">
             <p className="font-medium wrap-anywhere">{account.fullName}</p>
-            <p className="flex flex-wrap text-[13px]/5 wrap-anywhere text-muted-foreground *:not-first:before:mx-1.5 *:not-first:before:content-['·']">
+            <p className="flex flex-wrap text-[0.8125rem]/5 wrap-anywhere text-muted-foreground *:not-first:before:mx-1.5 *:not-first:before:content-['·']">
               {notes.map((note) => (
                 <span key={note}>{note}</span>
               ))}
@@ -93,7 +93,7 @@ function AccountRow({
                 </span>
               )}
             </p>
-            <p className="text-[13px]/5 wrap-anywhere text-muted-foreground @2xl:hidden">
+            <p className="text-[0.8125rem]/5 wrap-anywhere text-muted-foreground @2xl:hidden">
               {account.email}
             </p>
           </div>

@@ -55,21 +55,21 @@ export function PostPreview({
 
   return (
     <div onClickCapture={openInNewTab}>
-      <p className="flex items-center gap-1.5 text-[13px]/5 text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-[0.8125rem]/5 text-muted-foreground">
         <KindIcon aria-hidden className="size-4 stroke-[1.75]" />
         {POST_KIND_LABELS[kind]}
       </p>
       <h3
         className={cn(
-          "mt-3 mb-4 text-[22px]/[29px] font-semibold tracking-[-0.01em] text-balance wrap-anywhere @4xl:text-[26px]/[34px]",
+          "mt-3 mb-4 text-[1.375rem]/[1.8125rem] font-semibold tracking-[-0.01em] text-balance wrap-anywhere @4xl:text-[1.625rem]/[2.125rem]",
           !title && "text-muted-foreground",
         )}
       >
         {title || "Sin título"}
       </h3>
       <div className="mb-5 flex items-center gap-3">
-        <MemberAvatar member={author} className="size-9 text-[13px]" />
-        <p className="min-w-0 text-[13px]/[18px] text-muted-foreground">
+        <MemberAvatar member={author} className="size-9 text-[0.8125rem]" />
+        <p className="min-w-0 text-[0.8125rem]/[1.125rem] text-muted-foreground">
           <span className="block">
             <span className="text-sm/[18px] font-medium text-foreground">
               {author.fullName}
@@ -103,7 +103,7 @@ export function PostPreview({
         </ul>
       )}
       {tags.length > 0 && (
-        <p className="mt-5 flex flex-wrap gap-x-3 gap-y-1 text-[13px]/5 text-muted-foreground">
+        <p className="mt-5 flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem]/5 text-muted-foreground">
           {tags.map((tag) => (
             <span key={tag} className="wrap-anywhere">
               #{tag}

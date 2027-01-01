@@ -33,7 +33,7 @@ async function ChangePassword() {
       <ChangePasswordForm />
       <SignOutButton
         variant="ghost"
-        className="h-11 w-full rounded-full text-[15px]"
+        className="h-11 w-full rounded-full text-[0.9375rem]"
       />
     </>
   );

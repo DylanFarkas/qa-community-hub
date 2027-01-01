@@ -167,7 +167,7 @@ export function MentionTextarea({
                 <span className="block truncate font-medium">
                   {member.fullName}
                 </span>
-                <span className="block truncate text-[13px] text-muted-foreground">
+                <span className="block truncate text-[0.8125rem] text-muted-foreground">
                   @{member.username}
                 </span>
               </span>

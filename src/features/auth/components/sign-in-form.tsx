@@ -58,7 +58,7 @@ export function SignInForm() {
           {...register("password")}
         />
         <FieldError>{errors.root?.serverError?.message}</FieldError>
-        <Button type="submit" className="h-11 w-full rounded-full text-[15px]" disabled={isBusy}>
+        <Button type="submit" className="h-11 w-full rounded-full text-[0.9375rem]" disabled={isBusy}>
           {isBusy ? "Ingresando…" : "Ingresar"}
         </Button>
       </FieldGroup>

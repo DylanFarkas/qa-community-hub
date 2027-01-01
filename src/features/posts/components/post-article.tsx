@@ -59,7 +59,7 @@ export function PostArticle({
         </div>
         <h1
           id={TITLE_ID}
-          className="mt-4 mb-3 text-[23px]/[30px] font-semibold tracking-[-0.01em] text-balance wrap-anywhere @2xl:text-[28px]/9 @4xl:mt-7 @4xl:mb-5 @4xl:text-[32px]/10 @4xl:tracking-[-0.015em]"
+          className="mt-4 mb-3 text-[1.4375rem]/[1.875rem] font-semibold tracking-[-0.01em] text-balance wrap-anywhere @2xl:text-[1.75rem]/9 @4xl:mt-7 @4xl:mb-5 @4xl:text-[2rem]/10 @4xl:tracking-[-0.015em]"
         >
           {post.title}
         </h1>

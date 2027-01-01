@@ -50,7 +50,7 @@ export function FavoriteButton({
         aria-hidden
         className={cn(
           "stroke-[1.75]",
-          size === "icon-lg" && "size-[18px]",
+          size === "icon-lg" && "size-4.5",
           isSaved ? "fill-current text-brand" : "text-muted-foreground",
         )}
       />

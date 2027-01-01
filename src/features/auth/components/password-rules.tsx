@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /** Lo que pide la contraseña; se va marcando mientras se escribe. */
 export function PasswordRules({ password }: { password: string }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-1 pl-5 text-[13px]/5 text-muted-foreground">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-1 pl-5 text-[0.8125rem]/5 text-muted-foreground">
       {PASSWORD_RULES.map(({ label, isMet }) => {
         const met = isMet(password);
         const Icon = met ? CircleCheckIcon : CircleDashedIcon;

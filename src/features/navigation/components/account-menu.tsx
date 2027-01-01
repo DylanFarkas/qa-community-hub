@@ -37,7 +37,7 @@ export function AccountMenu({ profileHref, children }: AccountMenuProps) {
           </span>
           <ChevronsUpDownIcon
             aria-hidden
-            className="size-[18px] shrink-0 stroke-[1.75] text-sidebar-muted transition-opacity duration-200 rail:opacity-0"
+            className="size-4.5 shrink-0 stroke-[1.75] text-sidebar-muted transition-opacity duration-200 rail:opacity-0"
           />
         </button>
       }

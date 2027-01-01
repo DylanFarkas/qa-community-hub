@@ -107,7 +107,7 @@ export function Message({
             {!isSolved && solutionButton}
             <Button
               variant="ghost"
-              className="text-[13px] font-normal"
+              className="text-[0.8125rem] font-normal"
               onClick={() => setMode("replying")}
             >
               <MessageCircleIcon
