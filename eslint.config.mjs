@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/lib/zod.ts"],
+    ignores: ["src/lib/zod.ts", "src/lib/zod-used.ts"],
     rules: {
       "no-restricted-imports": [
         "error",

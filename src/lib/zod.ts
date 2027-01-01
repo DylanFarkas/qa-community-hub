@@ -1,8 +1,8 @@
-import * as z from "zod";
+import { config } from "zod";
 import es from "zod/v4/locales/es.js";
 
 // Mensajes en español para las reglas que no definan uno propio.
 // Importar siempre desde aquí y no desde "zod".
-z.config(es());
+config(es());
 
-export { z };
+export * as z from "@/lib/zod-used";
