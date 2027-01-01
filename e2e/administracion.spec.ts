@@ -267,6 +267,8 @@ test("un administrador corrige los datos de otra persona y le da el rol", async 
   await chooseRowAction(row, "Editar");
   await dialog.getByRole("radio", { name: /^Integrante/ }).check();
   await save.click();
+  // Abierto, el diálogo oculta la fila y lo siguiente se cumpliría sin guardar.
+  await expect(dialog).toBeHidden();
   await expect(row.getByText("Administrador", { exact: true })).toHaveCount(0);
   await person.reload();
   await expect(
