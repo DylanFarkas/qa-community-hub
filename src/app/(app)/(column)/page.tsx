@@ -6,6 +6,10 @@ import { TabsSkeleton } from "@/components/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { requireActiveUser } from "@/features/auth/session";
 import { listMembers } from "@/features/members/queries";
+import {
+  ExplorePanel,
+  ExplorePanelSkeleton,
+} from "@/features/posts/components/explore-panel";
 import { PostFeed } from "@/features/posts/components/post-feed";
 import { PostFeedSkeleton } from "@/features/posts/components/post-feed-skeleton";
 import { PostSearch } from "@/features/posts/components/post-search";
@@ -17,6 +21,7 @@ import {
   getTagName,
   listCategoriesToFilter,
   listPosts,
+  listTopics,
   type PostPage,
 } from "@/features/posts/queries";
 import { cn } from "@/lib/utils";
@@ -27,22 +32,33 @@ export const metadata: Metadata = { title: "Publicaciones" };
 
 export default function HomePage({ searchParams }: Props) {
   return (
-    <div className="mx-auto flex max-w-180 flex-col gap-5">
-      <h1 className="text-2xl font-semibold tracking-tight">Publicaciones</h1>
-      <Suspense
-        fallback={
-          <>
-            <div
-              aria-hidden
-              className="h-13 rounded-[14px] bg-card ring-1 ring-sidebar-border"
-            />
-            <TabsSkeleton widths={["w-16", "w-24", "w-32", "w-24"]} />
-            <PostFeedSkeleton />
-          </>
-        }
+    <div className="mx-auto grid max-w-180 items-start gap-5 @min-[861px]/page:max-w-none @min-[861px]/page:grid-cols-[minmax(0,1fr)_15.5rem] @min-[981px]/page:grid-cols-[minmax(0,1fr)_17.75rem] @min-[981px]/page:gap-8">
+      <div className="flex min-w-0 flex-col gap-5">
+        <h1 className="text-2xl font-semibold tracking-tight">Publicaciones</h1>
+        <Suspense
+          fallback={
+            <>
+              <div
+                aria-hidden
+                className="h-13 rounded-[14px] bg-card ring-1 ring-sidebar-border"
+              />
+              <TabsSkeleton widths={["w-16", "w-24", "w-32", "w-24"]} />
+              <PostFeedSkeleton />
+            </>
+          }
+        >
+          <Feed searchParams={searchParams} />
+        </Suspense>
+      </div>
+      {/* Solo si cabe al lado: en el móvil alejaría las publicaciones. */}
+      <aside
+        aria-label="Para explorar"
+        className="sticky top-8 hidden @min-[861px]/page:block [@media(max-height:680px)]:static"
       >
-        <Feed searchParams={searchParams} />
-      </Suspense>
+        <Suspense fallback={<ExplorePanelSkeleton />}>
+          <Explore />
+        </Suspense>
+      </aside>
     </div>
   );
 }
@@ -81,6 +97,22 @@ async function Feed({ searchParams }: Pick<Props, "searchParams">) {
         empty={isFiltered ? <NoResults /> : <NoPosts />}
       />
     </PostSearch>
+  );
+}
+
+async function Explore() {
+  const user = await requireActiveUser();
+  const [pending, topics] = await Promise.all([
+    getPendingQuestions(),
+    listTopics(),
+  ]);
+  return (
+    <ExplorePanel
+      pending={pending}
+      topics={topics}
+      now={new Date()}
+      userId={user.id}
+    />
   );
 }
 
