@@ -17,7 +17,7 @@ import { answerPath, postPath } from "@/features/posts/paths";
 import { formatWhen } from "@/lib/format-elapsed";
 import { cn } from "@/lib/utils";
 
-const AVATAR_CLASS = "size-8 text-xs @lg:size-9 @lg:text-[13px]";
+const AVATAR_CLASS = "size-8 text-xs @lg:size-9 @lg:text-[0.8125rem]";
 
 type PostCardProps = {
   post: FeedPost;
@@ -43,7 +43,7 @@ export function PostCard({ post, now, isOwn }: PostCardProps) {
           line={isWaiting ? "dashed" : answer ? "solid" : undefined}
         >
           <div className="flex min-h-9 items-center gap-2">
-            <div className="min-w-0 flex-1 text-[13px]/[18px] text-muted-foreground">
+            <div className="min-w-0 flex-1 text-[0.8125rem]/[1.125rem] text-muted-foreground">
               <p className="truncate text-sm/[18px]">
                 <span className="relative z-10">
                   <MemberLink member={post.author} />
@@ -75,7 +75,7 @@ export function PostCard({ post, now, isOwn }: PostCardProps) {
           </div>
           <h2
             id={titleId}
-            className="mt-1 text-[17px]/6 font-semibold tracking-[-0.005em] text-balance wrap-anywhere @lg:text-[19px]/7"
+            className="mt-1 text-[1.0625rem]/6 font-semibold tracking-[-0.005em] text-balance wrap-anywhere @lg:text-[1.1875rem]/7"
           >
             {/* El enlace ocupa toda la tarjeta. */}
             <Link
@@ -86,12 +86,12 @@ export function PostCard({ post, now, isOwn }: PostCardProps) {
             </Link>
           </h2>
           {post.excerpt.text && (
-            <p className="mt-1 line-clamp-2 text-[15px]/6 text-pretty wrap-anywhere text-foreground/80">
+            <p className="mt-1 line-clamp-2 text-[0.9375rem]/6 text-pretty wrap-anywhere text-foreground/80">
               {post.excerpt.text}
             </p>
           )}
           {post.excerpt.code && (
-            <pre className="mt-3 overflow-hidden rounded-[10px] bg-well px-4 py-3 font-mono text-[13px]/5 text-ellipsis text-foreground/80 ring-1 ring-sidebar-border ring-inset">
+            <pre className="mt-3 overflow-hidden rounded-[10px] bg-well px-4 py-3 font-mono text-[0.8125rem]/5 text-ellipsis text-foreground/80 ring-1 ring-sidebar-border ring-inset">
               {post.excerpt.code}
             </pre>
           )}
@@ -107,7 +107,7 @@ export function PostCard({ post, now, isOwn }: PostCardProps) {
               <Link
                 href={postPath(post.id)}
                 aria-describedby={titleId}
-                className="relative z-10 mt-2 inline-block rounded-sm text-[13px]/5 text-link underline-offset-3 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative z-10 mt-1 -mb-1 inline-block rounded-sm py-1 text-[0.8125rem]/5 text-link underline-offset-3 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {post.answerCount === 2
                   ? "Ver la otra respuesta"
@@ -184,7 +184,7 @@ function Turn({ speaker, line, children }: TurnProps) {
 function Answer({ answer, now }: { answer: FeedAnswer; now: Date }) {
   return (
     <>
-      <p className="flex min-h-9 flex-wrap items-center gap-x-2 text-[13px]/5 text-muted-foreground">
+      <p className="flex min-h-9 flex-wrap items-center gap-x-2 text-[0.8125rem]/5 text-muted-foreground">
         <span className="relative z-10 text-sm">
           <MemberLink member={answer.author} />
         </span>
@@ -199,7 +199,7 @@ function Answer({ answer, now }: { answer: FeedAnswer; now: Date }) {
           </time>
         )}
       </p>
-      <p className="line-clamp-3 text-[15px]/6 text-pretty wrap-anywhere">
+      <p className="line-clamp-3 text-[0.9375rem]/6 text-pretty wrap-anywhere">
         {answer.text}
       </p>
     </>

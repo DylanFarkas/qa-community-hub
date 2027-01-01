@@ -207,7 +207,10 @@ export async function expectAccessible(page: Page) {
         .map(({ finished }) => finished),
     ),
   );
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await new AxeBuilder({ page })
+    // Viene apagada: que lo que se pulsa mida al menos 24 píxeles.
+    .options({ rules: { "target-size": { enabled: true } } })
+    .analyze();
   expect(violations).toEqual([]);
 }
 
